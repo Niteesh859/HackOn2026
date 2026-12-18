@@ -76,7 +76,8 @@ Full plan: `context/testing.md`. Your part:
 - **Unit tests** in `tests/agent/`:
   - **B3 composing:** given fixed labelled segments, steps come out in the right order and corrections are dropped. No LLM.
   - **B5 packaging:** a recipe file is accepted or rejected against the schema. Use `tests/fixtures/recipe_file.json`.
-  - Now: `tests/agent/test_check.py` (16), `test_extract.py` (7), `test_contracts.py` (4); fake model; 0.4 s.
+  - Now: one file per module in `tests/agent/` (check 28, extract 18, contracts 13, schema 62, config 19, model 9, prompts 7, run_local 6 = 162); fake model and fake `strands` modules; 0.5 s.
+  - Every function lists its cases in a `Cases:` docstring; every fixed bug has a regression test.
 - **Never test LLM output in the suite.** Check prompt changes by hand with `run_local.py`, then score them on `evals/dataset/release/v1` (see `evals/NOTES.md`).
 - **Fakes only:** no real Bedrock, no real Transcribe.
 
@@ -95,6 +96,7 @@ What an agent with no prior context needs to start work here.
 - **Install:** `uv venv agent/.venv --python 3.14 && uv pip install --python agent/.venv/bin/python -r agent/requirements.txt pytest`
 - **Run locally (real model):** `aws login`, set `BEDROCK_MODEL_ID`, then `agent/.venv/bin/python -m agent.run_local evals/cases/C01/segments.json`
 - **Tests:** `agent/.venv/bin/python -m pytest tests/agent -q` (from repo root)
+- **Logging:** `contracts` writes one INFO line per step: `recipe=<id> step=extract|check outcome=<ok|reason> duration=`; per-attempt lines in `extract` are DEBUG
 - **Retry budget:** `extract.extract` makes at most 2 model calls; an attempt is invalid on schema errors or any `check.rule_errors` (passed in as `accept`)
 - **Optional items:** check requires a question for every null amount, incl. optional ones (e.g. tulsi); evals excuse those questions
 - **Transcribe settings:** language identification over `hi-IN`, `en-IN`; speaker labels on (spec §3; `hear.py` not built yet)
@@ -112,6 +114,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-18 · Every function cased and tested
+- Did: `Cases:` docstrings on every function; tests for every module (162); 9 bugs fixed, each with a regression test
+- Did: schema rejects end<start segments, blank amount, null amount marked certain, inconsistent PipelineResult
+- Exposes: none (RecipeFile shape unchanged)
+- Affects: tests (suite now 356 tests, above the ~35 target in `context/testing.md`, by request)
+- Open: Python version still an Open decision (3.14 tested)
 
 ### 2026-12-18 · Extraction pipeline v0, build steps 1–4
 - Did: `schema.py`, `check.py`, `prompts/extract.py`, `model.py`, `config.py`, `extract.py`, `contracts.py`, `run_local.py` per `context/extraction-pipeline.md`

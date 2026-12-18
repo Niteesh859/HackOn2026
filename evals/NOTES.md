@@ -76,6 +76,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-18 · Every function cased and tested
+- Did: `Cases:` docstrings; tests `tests/evals/` test_score 113, test_build_cases 34, test_fake 30, test_run 17
+- Did: 16 bugs fixed (amount parsing ½/a half/a few/kg, holdout guard on `--cases`, repeated clip ids, empty split)
+- Exposes: `run.py` refuses holdout ids unless `--split holdout|all`
+- Affects: none
+- Open: none
+
 ### 2026-12-18 · Scoring harness
 - Did: `evals/build_cases.py`, `score.py`, `fake.py`, `run.py`, `README.md`; cases C01–C12 from `release/v1`
 - Exposes: `python -m evals.run [--split dev|holdout|all] [--cases ..] [--fake]` — CLI — working

@@ -74,7 +74,9 @@ Text is normalised before matching: lowercase, letters only, and plural endings 
 
 **Ingredients.** Similarity is the best score over the truth name and its aliases: 1.0 for the same token set, otherwise shared tokens / max(token counts). Prep words (`chopped`, `finely`, `crushed`, ...) are dropped first. Matching is greedy and one-to-one, best score first, with a threshold of 0.5. So `black salt` and `plain salt` (alias `salt`) never swap.
 
-**Amounts.** `parse_amount` reads the first quantity: digits, `1 1/2`, `½`, English and Hindi number words (`half`, `dedh`, `do`, ...) and `and a half`. Then it reads a measuring unit (tsp, tbsp, cup, glass, inch, pinch, ml, l, g, min, sec). `small spoon` and `chhote chammach` count as tsp. Two amounts are equal when the quantities are equal and the units are equal. A count noun (`cloves`, `cubes`) counts as no unit, so `4 cloves == 4` but `2 ≠ 2 tsp`. `null` equals only `null`.
+**Fixed-topic questions** (servings, vessel, heat) match keywords as whole words, so `pan`/`pot`/`gas` do not match `paneer`/`potato`.
+
+**Amounts.** `parse_amount` reads the first quantity: digits, `1 1/2`, `½`, English and Hindi number words (`half`, `dedh`, `do`, ...) and `and a half`. Then it reads a measuring unit (tsp, tbsp, cup, glass, inch, pinch, ml/millilitre, l/litre/liter, g, kg/kilo, min, sec); `a half` = 0.5, `a few`/`a little` = no quantity, `1½` = 1.5. `small spoon` and `chhote chammach` count as tsp. Two amounts are equal when the quantities are equal and the units are equal. A count noun (`cloves`, `cubes`) counts as no unit, so `4 cloves == 4` but `2 ≠ 2 tsp`. `null` equals only `null`.
 
 **Amounts right.** For each non-optional truth ingredient: matched, and the amount equals `expected_amount`. That is the truth amount, or `null` when a U or X label hides it. A missing ingredient is wrong. Optional items are not scored.
 

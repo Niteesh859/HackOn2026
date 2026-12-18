@@ -170,4 +170,4 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 Newest first: `YYYY-MM-DD · <spec file> · <change> · Affects: <folders>`
 
-_None yet._
+- 2026-12-18 · `context/extraction-pipeline.md` §7 · recipe file shape defined (`agent/schema.py`); shared fixture renamed `sample-recipe.json` → `tests/fixtures/recipe_file.json` · Affects: backend, frontend, agent, evals, tests
