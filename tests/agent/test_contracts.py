@@ -312,3 +312,40 @@ def test_build_recipe_logs_steps_without_transcript(hear_module, caplog):
     assert all(l.startswith("recipe=abc123 ") for l in lines)
     for seg in load_segments():
         assert all(seg.text not in l for l in lines)
+
+
+# ---------- transcribe_for_eval (hear + prepare only, for evals/hearing) ----------
+
+def test_transcribe_for_eval_returns_raw_and_real_prepare_segments():
+    raw = json.loads((FIX / "transcribe_result.json").read_text())
+    calls = []
+
+    def hear_fn(audio, recipe_id):
+        calls.append((audio.key, recipe_id))
+        return raw
+
+    got_raw, segments = contracts.transcribe_for_eval(
+        contracts.AudioRef(bucket="b", key="audio/eval/multi-C01-v1.wav"), "multi-C01-v1", hear_fn=hear_fn)
+    assert got_raw is raw and calls == [("audio/eval/multi-C01-v1.wav", "multi-C01-v1")]
+    assert segments and all(isinstance(s, Segment) for s in segments)
+
+
+@pytest.mark.parametrize("key,recipe_id", [("audio/eval.wav", "eval"), ("audio/eval/multi-C01-v1.wav", "other")])
+def test_transcribe_for_eval_bad_key_raises_before_hear(key, recipe_id):
+    with pytest.raises(ValueError):
+        contracts.transcribe_for_eval(contracts.AudioRef(bucket="b", key=key), recipe_id,
+                                      hear_fn=lambda a, r: pytest.fail("hear called"))
+
+
+def test_transcribe_for_eval_errors_propagate_unmapped():
+    audio = contracts.AudioRef(bucket="b", key="audio/eval/r1.wav")
+
+    def hear_fn(a, r):
+        raise FakeHearError("job FAILED")
+    with pytest.raises(FakeHearError):
+        contracts.transcribe_for_eval(audio, "r1", hear_fn=hear_fn, prepare_fn=lambda raw: [])
+
+    def prepare_fn(raw):
+        raise ValueError("no items")
+    with pytest.raises(ValueError, match="no items"):
+        contracts.transcribe_for_eval(audio, "r1", hear_fn=lambda a, r: {}, prepare_fn=prepare_fn)

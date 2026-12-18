@@ -15,8 +15,8 @@ from . import check, config, extract
 from .hear import parse_audio_key as _parse_key  # the one audio-key parser; hear needs no credentials to import
 from .schema import AudioRef, Failure, PipelineFailure, PipelineResult, RecipeFile, Segment
 
-__all__ = ["build_recipe", "build_recipe_from_segments", "prepare_local_run", "ConfigError", "AudioRef", "PipelineResult",
-           "RecipeFile", "Segment", "PipelineFailure"]
+__all__ = ["build_recipe", "build_recipe_from_segments", "transcribe_for_eval", "prepare_local_run",
+           "ConfigError", "AudioRef", "PipelineResult", "RecipeFile", "Segment", "PipelineFailure"]
 
 log = logging.getLogger(__name__)
 
@@ -217,6 +217,35 @@ def build_recipe(audio: AudioRef, recipe_id: str, *, hear_fn=None, prepare_fn=No
     _put_json(s3, audio.bucket, recipe_key, recipe.model_dump_json(indent=2))
     log.info("recipe=%s step=write outcome=ok duration=%.3fs", recipe_id, time.monotonic() - t2)
     return PipelineResult(ok=True, recipe_key=recipe_key, question_count=len(recipe.questions))
+
+
+def transcribe_for_eval(audio: AudioRef, recipe_id: str, *, hear_fn=None,
+                        prepare_fn=None) -> tuple[dict, list[Segment]]:
+    """Steps 1 and 2 only (hear -> prepare), for the hearing eval (evals/hearing/run.py).
+
+    No model call and no writes of our own (Transcribe itself writes its output under
+    transcripts/{user_id}/{recipe_id}/ in the audio's bucket, as in build_recipe). Unlike
+    build_recipe, failures are raised, not mapped to a PipelineResult: the eval records them.
+    The language mode comes from TRANSCRIBE_LANGUAGE_MODE at call time (config.load()).
+
+    Injection points: hear_fn(audio, recipe_id) -> raw dict (default agent.hear.transcribe);
+    prepare_fn(raw) -> list[Segment] (default agent.prepare.prepare).
+
+    Cases:
+    - key not audio/<user_id>/<recipe_id>.<ext> -> ValueError, before any hear call
+    - recipe_id argument differs from the one in the key (incl. blank) -> ValueError, before any hear call
+    - hear raises (HearError, ConfigError, a bug) -> propagates unchanged
+    - prepare raises ValueError (malformed Transcribe result) -> propagates
+    - silence (prepare gives []) -> (raw, []); no no_speech check here, that is step 3's rule
+    - success -> (raw dict exactly as hear returned it, segments)
+    """
+    _user_id, key_recipe_id = parse_audio_key(audio.key)
+    if recipe_id != key_recipe_id:
+        raise ValueError(f"recipe_id {recipe_id!r} does not match the audio key {audio.key!r}")
+    hear_fn = hear_fn or _default_hear()
+    prepare_fn = prepare_fn or _default_prepare()
+    raw = hear_fn(audio, recipe_id)
+    return raw, prepare_fn(raw)
 
 
 def _write_debug_segments(s3, bucket: str, key: str, segments: list[Segment], recipe_id: str) -> None:
