@@ -45,6 +45,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Language | Python | _TBD_ | decided | same version as agent |
 | Scoring method | rule-based `evals/score.py` | | decided | unsure matches flagged `needs_judge` (count as missed); rules in `evals/README.md` |
 | Test-clip TTS | google-genai, `gemini-3.8-flash-tts` | >=2.25.0 (3.11.1 tested) | decided | `dataset/` only; key `GEMINI_API_KEY` in repo-root `.env` |
+| Transliteration | `indic-transliteration` | 2.7.4 | decided | hearing eval: Devanagari → Roman (`evals/hearing/normalise.py`); `evals/requirements.txt` |
 | Dataset tools | stdlib only (`dataset/*.py`), local venv `dataset/.venv` | Python 3.14 tested | decided | `pip install -r dataset/requirements.txt` |
 
 ## Handoff
@@ -55,6 +56,7 @@ What other folders need to know about this one.
 - **Change since last run:** _TBD_ (gains and drops, with the cases that moved)
 - **Run command:** `agent/.venv/bin/python -m evals.run` (dev split; `--fake` = perfect output, no model; results in `evals/runs/`, gitignored)
 - **Cases:** `evals/cases/C01..C12/{segments,truth,labels}.json`, built by `python -m evals.build_cases` (`--check` to verify)
+- **Hearing eval:** `python -m evals.hearing.run --mode identify|multi` (needs `EVAL_BUCKET` + AWS creds; `--fake` = perfect hearing, `--offline` = rescore saved runs); cases `evals/hearing/cases/` from `terms.json` — working (not yet run on AWS)
 
 ## Dev context
 What an agent with no prior context needs to start work here.
@@ -75,6 +77,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-18 · Hearing (Transcribe) eval
+- Did: `evals/hearing/`: normalise (Devanagari → Roman, phonetic keys), score (5 metrics), terms.json (168 critical terms), run CLI, perfect-hearing fake
+- Did: metrics chosen by user: critical-term recall, label-evidence survival, speaker attribution, confidence flags, timing; modes `identify` vs `multi`
+- Exposes: `agent.contracts.transcribe_for_eval` used by `evals/hearing/run.py`
+- Needs: an eval S3 bucket without the app's `audio/` trigger; Transcribe + S3 IAM
+- Open: first real run; boundary recall counts only splits prepare can make
 
 ### 2026-12-18 · Every function cased and tested
 - Did: `Cases:` docstrings; tests `tests/evals/` test_score 113, test_build_cases 34, test_fake 30, test_run 17

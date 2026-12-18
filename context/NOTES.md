@@ -65,7 +65,7 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
 | backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
 | agent/ | Python 3.14, Strands Agents 1.70, Amazon Bedrock, Amazon Transcribe, pydantic; design `context/extraction-pipeline.md`; model TBD | decided |
-| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); rule-based scoring (`evals/run.py`) | decided |
+| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); rule-based scoring (`evals/run.py`); hearing eval with `indic-transliteration` (`evals/hearing/`) | decided |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
 | CI | GitHub Actions, `.github/workflows/ci.yml`; placeholder, checks nothing yet | decided |
@@ -130,10 +130,10 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** see Open decisions (transcription owner, `apply_answer()`)
 
 ### evals/
-- **Does:** measures recipe quality by hand. Owns the synthetic test-clip pipeline (`evals/dataset/`) and the frozen datasets it exports.
-- **Exposes:** `evals/dataset/release/v1/clips.jsonl` (12 clips: audio, transcript, truth, labels with a scoring `action`, expected questions, dev/holdout split); eval design in `evals/dataset/release/README.md`.
-- **Needs:** the agent's entry point (`agent/contracts.py`); `recipe-schema.md` to turn judge checks into rule checks.
-- **Open:** scoring method (rules vs LLM judge); run harness not built yet
+- **Does:** measures recipe quality (extraction) and transcription quality (hearing) by hand, on the 12-clip dataset v1 (`evals/dataset/`).
+- **Exposes:** `python -m evals.run` (extraction score table); `python -m evals.hearing.run --mode identify|multi` (term recall, evidence, speakers, confidence flags, timing).
+- **Needs:** `agent.contracts` (`build_recipe_from_segments`, `transcribe_for_eval`); Bedrock model id; an eval S3 bucket + Transcribe access.
+- **Open:** no real run yet (baseline and Transcribe comparison waiting on AWS setup)
 
 ### infra/
 - **Does:** CDK app that creates and wires every AWS resource.
