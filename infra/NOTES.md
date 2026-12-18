@@ -6,13 +6,15 @@
 ## Instructions for agents
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
+- **After each deploy, run the smoke check** (`context/testing.md`): sign in, list recipes, get one. It lives in `tests/smoke/` and runs against the real stack, so it isn't part of the suite. Log the result under **Deployed now**.
 - Keep this file current while you work, not only at the end:
   - Replace `_TBD_` as soon as you know the answer. If you don't know, leave it. Never guess.
   - When you add a library, tool or version, add it to **Tech stack** in the same commit.
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Before you push:** run the tests in `tests/infra/`, and they must all pass. If that folder doesn't exist or has no tests, skip this. Also make sure `cdk synth` succeeds. Then update this file and the `infra/` block in `context/NOTES.md`.
+- **Every error becomes a test.** If you hit an error (crash, wrong result, bad reply) and it can be tested, add a test that reproduces it to `tests/infra/` with the fix, so it can never come back. Never fix a testable error without one.
+- **Before you open a PR to `dev`:** make sure `cdk synth` succeeds, and run `tests/infra/` if it exists. Then update this file and the `infra/` block in `context/NOTES.md`.
 
 ## Format
 
@@ -42,6 +44,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | IaC | AWS CDK | _TBD_ | decided | |
 | CDK language | _TBD_ | | TBD | TypeScript or Python |
 | Node.js | _TBD_ | _TBD_ | decided | the CDK CLI needs it |
+| Flask API hosting | _TBD_ | | TBD | decided in `backend/NOTES.md` |
 | Frontend hosting | _TBD_ | | TBD | e.g. S3 + CloudFront or Amplify Hosting |
 
 ## Handoff
@@ -59,12 +62,13 @@ What an agent with no prior context needs to start work here.
 - **First-time setup:** _TBD_ (bootstrap command, AWS profile name)
 - **Stages:** _TBD_ (e.g. dev, prod)
 - **Packaging:** _TBD_ (how each Lambda is bundled, including `agent/` into `run_agent`)
-- **Deployed now:** _TBD_ (stage and date)
+- **Deployed now:** _TBD_ (stage, date, smoke check pass or fail)
 - **Idle cost:** _TBD_ (resources that cost money while unused)
 
 Rules:
 - Every env var a Lambda reads must be listed in `.env.example`.
 - Give each function only the IAM permissions that `backend/NOTES.md` says it needs.
+
 
 ## Open
 
