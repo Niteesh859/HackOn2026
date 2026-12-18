@@ -136,3 +136,62 @@ def test_env_file_quoted_value_keeps_hash(tmp_path, monkeypatch):
     f.write_text('ODD="a #b"\n')
     config.load_env_file(f)
     assert os.environ["ODD"] == "a #b"
+
+
+# ---- Transcribe settings (hear.py) ----
+
+TRANSCRIBE_ENV = ("TRANSCRIBE_LANGUAGE_MODE", "TRANSCRIBE_MAX_SPEAKERS", "TRANSCRIBE_POLL_SECONDS",
+                  "TRANSCRIBE_TIMEOUT_SECONDS")
+
+
+@pytest.fixture(autouse=True)
+def clean_transcribe_env(monkeypatch):
+    for name in TRANSCRIBE_ENV:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_transcribe_defaults():
+    s = config.load()
+    assert (s.transcribe_language_mode, s.transcribe_max_speakers) == ("multi", 2)
+    assert (s.transcribe_poll_seconds, s.transcribe_timeout_seconds) == (5.0, 840.0)
+
+
+@pytest.mark.parametrize("mode", ["multi", "identify", "hi-IN", "en-IN", " multi "])
+def test_transcribe_language_mode_values(monkeypatch, mode):
+    monkeypatch.setenv("TRANSCRIBE_LANGUAGE_MODE", mode)
+    assert config.load().transcribe_language_mode == mode.strip()
+
+
+@pytest.mark.parametrize("mode", ["auto", "MULTI", "hi-in", "en-US"])
+def test_bad_transcribe_language_mode_raises(monkeypatch, mode):
+    monkeypatch.setenv("TRANSCRIBE_LANGUAGE_MODE", mode)
+    with pytest.raises(config.ConfigError):
+        config.load()
+
+
+@pytest.mark.parametrize("raw, expected", [("2", 2), ("30", 30), (" 4 ", 4), ("", 2)])
+def test_transcribe_max_speakers_values(monkeypatch, raw, expected):
+    monkeypatch.setenv("TRANSCRIBE_MAX_SPEAKERS", raw)
+    assert config.load().transcribe_max_speakers == expected
+
+
+@pytest.mark.parametrize("raw", ["1", "31", "2.5", "two", "-2"])
+def test_bad_transcribe_max_speakers_raises(monkeypatch, raw):
+    monkeypatch.setenv("TRANSCRIBE_MAX_SPEAKERS", raw)
+    with pytest.raises(config.ConfigError):
+        config.load()
+
+
+@pytest.mark.parametrize("name", ["TRANSCRIBE_POLL_SECONDS", "TRANSCRIBE_TIMEOUT_SECONDS"])
+def test_transcribe_seconds_values(monkeypatch, name):
+    monkeypatch.setenv(name, "2.5")
+    s = config.load()
+    assert getattr(s, name.lower()) == 2.5
+
+
+@pytest.mark.parametrize("name", ["TRANSCRIBE_POLL_SECONDS", "TRANSCRIBE_TIMEOUT_SECONDS"])
+@pytest.mark.parametrize("raw", ["0", "-1", "nan", "inf", "soon"])
+def test_bad_transcribe_seconds_raise(monkeypatch, name, raw):
+    monkeypatch.setenv(name, raw)
+    with pytest.raises(config.ConfigError, match=name):
+        config.load()
