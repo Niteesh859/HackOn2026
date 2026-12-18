@@ -96,7 +96,15 @@ ALIASES: dict[str, list[str]] = {
 
 
 def parse_item(item: str) -> tuple[str, str | None, str | None]:
-    """'ginger 1 inch piece, crushed' -> ('ginger', '1 inch piece', 'crushed')."""
+    """'ginger 1 inch piece, crushed' -> ('ginger', '1 inch piece', 'crushed').
+
+    Cases:
+    - item in ITEM_OVERRIDES -> the override, as is
+    - "<name> <amount>" -> (name, amount, None)
+    - "<name> <amount>, <prep>" -> (name, amount, prep); only the first comma splits
+    - amount starts at the first digit ("1/2 cup", "1.5 cups", "2 strands")
+    - no digit and no override ("salt to taste") -> ValueError
+    """
     if item in ITEM_OVERRIDES:
         return ITEM_OVERRIDES[item]
     m = re.match(r"^(?P<name>[^0-9]+?)\s+(?P<amount>[0-9][^,]*?)(?:,\s*(?P<prep>.+))?$", item)
@@ -224,9 +232,16 @@ ANNOTATIONS: dict[str, dict] = {
 }
 
 LABEL_KEYS = ("ingredient", "step", "keywords", "correction", "hidden_amount")
+CORRECTION_KINDS = ("amount", "swap", "order")
 
 
 def turn_number(turn: str) -> int:
+    """'T3' -> 3.
+
+    Cases:
+    - "T<digits>" -> the number ("T01" -> 1)
+    - anything else ("3", "t3", "T", "T3a", "") -> ValueError
+    """
     m = re.fullmatch(r"T(\d+)", turn)
     if not m:
         raise ValueError(f"bad turn id {turn!r}")
@@ -234,6 +249,27 @@ def turn_number(turn: str) -> int:
 
 
 def build_case(clip: dict) -> dict[str, dict | list]:
+    """One dataset clip -> {"segments.json": [...], "truth.json": {...}, "labels.json": {...}}.
+
+    Cases:
+    - clip id with no entry in ANNOTATIONS -> ValueError
+    - turns not T1..Tn in order (gap, repeat, bad id) -> ValueError
+    - turn n -> segment id n; Dadi -> "main", any other speaker -> "other"
+    - solo clip (Dadi only: C04 C05 C08 C09) -> every segment "main", no "other"
+    - zero turns -> [] segments (then any step annotation fails as non-main)
+    - annotated label ids != dataset label ids (missing, extra or repeated) -> ValueError
+    - clip with no labels (C11) -> labels [] and no expected questions
+    - ingredient name without ALIASES entry -> ValueError; duplicate names -> ValueError
+    - expected_amount null when: the amount is hidden by a label, no amount, or optional
+      with a non-numeric amount ("a few"); else the truth amount
+    - step annotation count != truth step count -> ValueError
+    - step annotated with a non-main or unknown segment -> ValueError
+    - ask_question labels count != expected_questions count -> ValueError; else paired in order
+    - label annotation with an unknown key, unknown ingredient, step out of range,
+      correction ingredient not in truth, unknown correction kind, or order correction
+      with after_step out of range -> ValueError
+    - label turn is an `other` turn or no turn at all -> ValueError
+    """
     cid = clip["id"]
     ann = ANNOTATIONS.get(cid)
     if ann is None:
@@ -257,7 +293,10 @@ def build_case(clip: dict) -> dict[str, dict | list]:
 
     labels_in = clip["labels"]
     label_ann = ann["labels"]
-    if set(label_ann) != {l["id"] for l in labels_in}:
+    label_ids = [l["id"] for l in labels_in]
+    if len(set(label_ids)) != len(label_ids):
+        raise ValueError(f"{cid}: repeated label ids in dataset {label_ids}")
+    if set(label_ann) != set(label_ids):
         raise ValueError(f"{cid}: annotated labels {sorted(label_ann)} != dataset labels")
 
     # hidden amounts -> those ingredients are expected to come back with amount null
@@ -314,6 +353,10 @@ def build_case(clip: dict) -> dict[str, dict | list]:
         corr = a.get("correction")
         if corr and corr["ingredient"] not in names:
             raise ValueError(f"{l['id']}: correction ingredient {corr['ingredient']!r} not in truth")
+        if corr and corr.get("kind") not in CORRECTION_KINDS:
+            raise ValueError(f"{l['id']}: unknown correction kind {corr.get('kind')!r}")
+        if corr and corr["kind"] == "order" and not 0 <= corr.get("after_step", -1) < len(steps):
+            raise ValueError(f"{l['id']}: correction after_step {corr.get('after_step')} out of range")
         seg_id = turn_number(l["turn"])
         if seg_id not in main_ids:
             raise ValueError(f"{l['id']}: label turn is not a main-speaker turn")
@@ -358,53 +401,112 @@ def build_case(clip: dict) -> dict[str, dict | list]:
 
 
 def dump(obj) -> str:
+    """Stable JSON text: 2-space indent, UTF-8 kept (no \\u escapes), trailing newline."""
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
 def load_clips(path: Path = DATASET) -> list[dict]:
+    """One dict per non-blank line of a JSONL file.
+
+    Cases:
+    - blank lines (incl. a trailing newline) -> skipped
+    - a malformed line -> json.JSONDecodeError
+    - missing file -> FileNotFoundError
+    """
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
 def build_all(path: Path = DATASET) -> dict[str, dict[str, str]]:
-    """case id -> file name -> file text."""
+    """case id -> file name -> file text.
+
+    Cases:
+    - dataset clip ids == ANNOTATIONS keys -> one entry per clip, in dataset order
+    - a clip id twice in the dataset -> ValueError (would silently keep only one)
+    - a clip missing from the dataset, or a clip with no annotation -> ValueError
+    - any build_case error -> propagates
+    """
     clips = load_clips(path)
     ids = [c["id"] for c in clips]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"dataset has repeated clip ids {sorted(ids)}")
     if set(ids) != set(ANNOTATIONS):
         raise ValueError(f"dataset clips {sorted(ids)} != annotated clips {sorted(ANNOTATIONS)}")
     return {c["id"]: {name: dump(obj) for name, obj in build_case(c).items()} for c in clips}
 
 
+def _show(p: Path) -> str:
+    """Repo-relative path when inside the repo, else the path as is."""
+    try:
+        return str(p.relative_to(ROOT.parent))
+    except ValueError:
+        return str(p)
+
+
+def check_cases(built: dict[str, dict[str, str]], cases_dir: Path) -> list[str]:
+    """Differences between `built` and the files under cases_dir; [] = up to date.
+
+    Cases:
+    - every file present and byte-identical -> []
+    - cases_dir missing -> one "missing" per built file
+    - a built file missing -> "missing <path>"
+    - a file whose text differs (any byte) -> "differs <path>"
+    - a folder in cases_dir that is not a built case -> "extra case folder <path>"
+    - an extra file inside a case folder, or a stray non-folder file -> ignored by design
+    """
+    problems = []
+    for cid, files in built.items():
+        for name, text in files.items():
+            p = cases_dir / cid / name
+            if not p.exists():
+                problems.append(f"missing {_show(p)}")
+            elif p.read_text(encoding="utf-8") != text:
+                problems.append(f"differs {_show(p)}")
+    if cases_dir.exists():
+        for d in sorted(cases_dir.iterdir()):
+            if d.is_dir() and d.name not in built:
+                problems.append(f"extra case folder {_show(d)}")
+    return problems
+
+
+def write_cases(built: dict[str, dict[str, str]], cases_dir: Path) -> None:
+    """Write every built file under cases_dir/<ID>/, creating folders.
+
+    Cases:
+    - cases_dir or a case folder missing -> created
+    - existing files -> overwritten; extra folders are left (`--check` reports them)
+    """
+    for cid, files in built.items():
+        d = cases_dir / cid
+        d.mkdir(parents=True, exist_ok=True)
+        for name, text in files.items():
+            (d / name).write_text(text, encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
+    """CLI. Exit 0 on success; with --check, exit 1 when evals/cases/ is stale.
+
+    Cases:
+    - no flag -> write all cases, print a count, 0
+    - --check, cases up to date -> prints "0 problem(s)", 0
+    - --check, any missing / differing file or extra case folder -> prints each, 1
+    - dataset or annotation error -> ValueError (nothing is written)
+    - unknown flag -> argparse exits 2
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if evals/cases/ differs from a rebuild")
     args = ap.parse_args(argv)
 
     built = build_all()
     if args.check:
-        problems = []
-        for cid, files in built.items():
-            for name, text in files.items():
-                p = CASES / cid / name
-                if not p.exists():
-                    problems.append(f"missing {p.relative_to(ROOT.parent)}")
-                elif p.read_text(encoding="utf-8") != text:
-                    problems.append(f"differs {p.relative_to(ROOT.parent)}")
-        if CASES.exists():
-            for d in sorted(CASES.iterdir()):
-                if d.is_dir() and d.name not in built:
-                    problems.append(f"extra case folder {d.relative_to(ROOT.parent)}")
+        problems = check_cases(built, CASES)
         for p in problems:
             print(p)
         print(f"{len(problems)} problem(s)")
         return 1 if problems else 0
 
-    for cid, files in built.items():
-        d = CASES / cid
-        d.mkdir(parents=True, exist_ok=True)
-        for name, text in files.items():
-            (d / name).write_text(text, encoding="utf-8")
-    print(f"wrote {len(built)} cases to {CASES.relative_to(ROOT.parent)}/")
+    write_cases(built, CASES)
+    print(f"wrote {len(built)} cases to {_show(CASES)}/")
     return 0
 
 

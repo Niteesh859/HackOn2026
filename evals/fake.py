@@ -15,9 +15,30 @@ _ABOUT_TIME = re.compile(r"\s*\(?\babout \d+(?:\.\d+)? (?:minutes?|seconds?)\)?"
 
 
 def fake_recipe(case: dict) -> dict:
+    """The RecipeFile (as a dict) an ideal engine would return for `case` (see load_case).
+
+    Cases:
+    - steps: truth text and order; from_segments = the step's annotated (main) segments;
+      a keep_cue step gets the label phrase as cue and loses "(about N minutes)"
+    - ingredient amount = expected_amount (null when hidden or unsaid); certain = amount not null
+    - ingredient from_segments: first truth step naming it (name or alias), else its first
+      label's segment, else the first main segment; always main segments
+    - solo clip (no `other` segments) -> same; nothing cites an `other` segment anyway
+    - move_to_notes labels -> one note each; drop / tangent labels -> nothing
+    - ask_question: hidden amount -> fills amount about the ingredient; else about the step
+      (fills note), else about the ingredient or null (fills note)
+    - every null amount without a question gets one "How much <name>?" amount question
+      (check.py rule: exactly one per null amount; optional items too)
+    - clip with no labels (C11) -> no notes, no questions
+    - no main segment at all -> ValueError
+    - two hidden-amount ask_question labels on one ingredient -> two amount questions,
+      which check.py would refuse; not handled (none in v1)
+    """
     truth, labels = case["truth"], case["labels"]["labels"]
     seg_start = {s["id"]: s["start"] for s in case["segments"]}
-    first_main = next(s["id"] for s in case["segments"] if s["speaker"] == "main")
+    first_main = next((s["id"] for s in case["segments"] if s["speaker"] == "main"), None)
+    if first_main is None:
+        raise ValueError(f"{case['id']}: no main-speaker segment")
 
     cue_for_step = {l["step"]: l["phrase"] for l in labels if l["action"] == "keep_cue"}
     steps = []

@@ -63,7 +63,7 @@ A check that `needs_judge` counts as **missed** until a person or an LLM judge d
 
 ## Rules
 
-- **Holdout:** C06, C07, C09 and C12. The default split is `dev`. Never tune prompts on holdout, and run it only to confirm a change. Report dev and holdout separately, with the dataset version and the agent commit.
+- **Holdout:** C06, C07, C09 and C12. The default split is `dev`. Never tune prompts on holdout, and run it only to confirm a change. Report dev and holdout separately, with the dataset version and the agent commit. `--cases` with a holdout id is refused unless `--split holdout` or `--split all` is given.
 - **C11 (clean control, role `clean_control`):** every question is a false alarm, including servings, vessel and heat questions.
 - **Fixed topics:** on other clips, a question that matches no label but names servings, vessel or heat (by keyword) goes under `fixed_topic`, not false alarms.
 - **Excused:** a `fills: amount` question about an optional ingredient whose amount was never said (tulsi in C02, soda in C08). `check.py` forces that question, because every `null` amount needs one, so it does not count as a false alarm.
