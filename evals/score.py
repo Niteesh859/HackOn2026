@@ -36,6 +36,11 @@ _DESCRIPTORS = {
 
 
 def _stem(tok: str) -> str:
+    """Strip one plural ending.
+
+    Cases: '-ies' (chillies -> chilli); '-ves' (leaves -> leaf); '-oes' (tomatoes -> tomato);
+    plain '-s' (eggs -> egg); '-ss' kept (glass); short words (<= 3 or 4 letters) kept (gas, peas -> pea);
+    empty string -> ''."""
     if len(tok) > 4 and tok.endswith("ies"):
         return tok[:-3] + "i"          # chillies -> chilli
     if len(tok) > 4 and tok.endswith("ves"):
@@ -47,16 +52,29 @@ def _stem(tok: str) -> str:
     return tok
 
 
+# Stop words as they look after _stem ('this' -> 'thi'), so stemmed text can be filtered.
+_STOP_STEMS = _STOP | {_stem(w) for w in _STOP}
+
+
 def tokens(text: str) -> list[str]:
+    """Lowercase ASCII letter runs, hyphens split, each stemmed.
+
+    Cases: None or '' -> []; digits and punctuation dropped; 'full-cream' -> ['full', 'cream'];
+    non-Latin script (Devanagari) -> [] (clips are Hinglish in Latin script)."""
     return [_stem(t) for t in re.findall(r"[a-z]+", (text or "").lower().replace("-", " "))]
 
 
 def norm(text: str) -> str:
+    """tokens() joined by single spaces. Cases: None or '' -> ''."""
     return " ".join(tokens(text))
 
 
 def contains_keyword(text: str, keyword: str) -> bool:
-    """Word-start substring match, case-insensitive ('neighbo' matches 'neighbour')."""
+    """Word-start substring match, case-insensitive ('neighbo' matches 'neighbour').
+
+    Cases: None text -> False; keyword inside a word -> False ('oil' not in 'boil');
+    keyword at a word start -> True ('aunt' in 'aunty'); multi-word keyword ('5 am');
+    regex characters in the keyword are literal."""
     return re.search(r"\b" + re.escape(keyword.lower()), (text or "").lower()) is not None
 
 
@@ -76,74 +94,117 @@ _UNITS = {
     "tbsp": "tbsp", "tablespoon": "tbsp", "tablespoons": "tbsp",
     "cup": "cup", "cups": "cup", "glass": "glass", "glasses": "glass",
     "inch": "inch", "inches": "inch", "pinch": "pinch", "pinches": "pinch", "chutki": "pinch",
-    "ml": "ml", "l": "l", "litre": "l", "liter": "l", "g": "g", "gram": "g", "grams": "g",
+    "ml": "ml", "millilitre": "ml", "millilitres": "ml", "milliliter": "ml", "milliliters": "ml",
+    "l": "l", "litre": "l", "litres": "l", "liter": "l", "liters": "l",
+    "g": "g", "gram": "g", "grams": "g", "kg": "kg", "kgs": "kg", "kilo": "kg", "kilos": "kg",
+    "kilogram": "kg", "kilograms": "kg",
     "minute": "min", "minutes": "min", "min": "min", "mins": "min",
     "second": "sec", "seconds": "sec", "sec": "sec", "secs": "sec",
 }
 _TIME_UNITS = {"min", "sec"}
-_NUM_RE = r"\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?|½|¼|¾"
+# Order matters: mixed numbers before plain ones ('1 1/2', '1½' before '1').
+_NUM_RE = r"\d+\s+\d+/\d+|\d+/\d+|\d+\s*[½¼¾]|\d*\.\d+|\d+|[½¼¾]"
 _UNICODE_FRAC = {"½": 0.5, "¼": 0.25, "¾": 0.75}
+_WORD_RE = "|".join(sorted(_NUM_WORDS, key=len, reverse=True))
 
 
 def _spoon_words(s: str) -> str:
-    """'2 small spoons' / 'do chhote chammach' -> '2 tsp' / 'do tsp' (a small spoon is a teaspoon)."""
+    """'2 small spoons' / 'do chhote chammach' -> '2 tsp' / 'do tsp' (a small spoon is a teaspoon).
+
+    Cases: small/chhota/chhote/chhoti + spoon(s)/chammach -> tsp; big/large/bada/bade/badi -> tbsp;
+    bare 'spoon' or 'chammach' unchanged (size unknown, so no unit); expects lowercase input."""
     s = re.sub(r"\b(?:small|chhot[aie])\s+(?:spoons?|chammach)\b", "tsp", s)
     return re.sub(r"\b(?:big|large|bad[aie])\s+(?:spoons?|chammach)\b", "tbsp", s)
 
 
 def _num(tok: str) -> float | None:
+    """One quantity token -> number.
+
+    Cases: '½' '¼' '¾'; '1½' and '1 ½' (mixed unicode); English/Hindi number words ('half', 'dedh');
+    '1 1/2'; '1/2'; '1.5' and '.5'; x/0 -> None (no crash); anything else -> None."""
     tok = tok.strip().lower()
     if tok in _UNICODE_FRAC:
         return _UNICODE_FRAC[tok]
     if tok in _NUM_WORDS:
         return float(_NUM_WORDS[tok])
+    m = re.fullmatch(r"(\d+)\s*([½¼¾])", tok)
+    if m:
+        return int(m[1]) + _UNICODE_FRAC[m[2]]
     m = re.fullmatch(r"(\d+)\s+(\d+)/(\d+)", tok)
     if m:
-        return int(m[1]) + int(m[2]) / int(m[3])
+        return int(m[1]) + int(m[2]) / int(m[3]) if int(m[3]) else None
     m = re.fullmatch(r"(\d+)/(\d+)", tok)
     if m:
-        return int(m[1]) / int(m[2])
+        return int(m[1]) / int(m[2]) if int(m[2]) else None
     try:
         return float(tok)
     except ValueError:
         return None
 
 
+def _amount_text(text: str | None) -> str:
+    """Normalise free text before reading quantities from it (shared by parse_amount and
+    quantity_mentions, so both read the same numbers).
+
+    Cases: None -> ''; lowercase; hyphen -> space ('1-1/2'); spoon words -> tsp/tbsp;
+    '<n> and a half' -> '<n+0.5>' (digits or words: 'one and a half', '2 and a half');
+    'a half' / 'a quarter' -> 'half' / 'quarter' (not 1); 'a few' / 'a little' / 'a bit' ->
+    no quantity (not 1)."""
+    s = _spoon_words((text or "").lower().replace("-", " "))
+    s = re.sub(rf"({_NUM_RE}|\b(?:{_WORD_RE})\b)\s+and\s+an?\s+half\b",
+               lambda m: f"{_num(m[1]) + 0.5:g}" if _num(m[1]) is not None else m[0], s)
+    s = re.sub(r"\ban?\s+(half|quarter)\b", r"\1", s)
+    return re.sub(r"\ban?\s+(few|little|bit)\b", r"\1", s)
+
+
 def parse_amount(amount: str | None) -> tuple[float | None, str | None] | None:
     """'1.5 cups' -> (1.5, 'cup'); '2' -> (2.0, None); '2 cloves' -> (2.0, None) (count noun);
-    'half teaspoon' -> (0.5, 'tsp'); None -> None. No quantity found -> (None, None)."""
+    'half teaspoon' -> (0.5, 'tsp'); None -> None. No quantity found -> (None, None).
+
+    Cases: None; '' or 'to taste' or 'a few' -> (None, None); digits, decimals, '1 1/2', '1/2', '½',
+    '1½'; English and Hindi words ('one', 'dedh', 'do'); 'and a half'; 'a half cup' -> 0.5;
+    unit in the next two words ('1 inch piece', '2 heaped tsp'); count noun -> unit None;
+    range '2-3 tsp' -> first number; x/0 -> (None, None)."""
     if amount is None:
         return None
-    s = _spoon_words(amount.lower().replace("-", " "))
-    s = re.sub(r"\band a half\b", "+0.5", s)
-    m = re.search(rf"({_NUM_RE})|\b({'|'.join(_NUM_WORDS)})\b", s)
+    s = _amount_text(amount)
+    m = re.search(rf"({_NUM_RE})|\b({_WORD_RE})\b", s)
     if not m:
         return (None, None)
     q = _num(m.group(1) or m.group(2))
-    end = m.end()
-    half = re.match(r"\s*\+0\.5", s[end:])
-    if half:
-        q, end = (q or 0) + 0.5, end + half.end()
-    rest = re.findall(r"[a-z]+", s[end:])
+    if q is None:
+        return (None, None)
+    rest = re.findall(r"[a-z]+", s[m.end():])
     unit = next((_UNITS[w] for w in rest[:2] if w in _UNITS), None)
     return (q, unit)
 
 
 def amounts_equal(a: str | None, b: str | None) -> bool:
     """Same quantity and same measuring unit. A count noun ('cloves', 'cubes') is no unit.
-    null equals only null. Unparseable strings fall back to normalised text equality."""
+    null equals only null. Unparseable strings fall back to normalised text equality.
+
+    Cases: both None -> True; one None -> False; same value in different spellings ('1.5' /
+    '1 1/2' / 'one and a half' / '1½'); unit vs no unit -> False; tsp vs tbsp -> False;
+    count noun vs bare number -> True; both sides unparseable -> norm text equality ('to taste');
+    only one side has a quantity -> False ('cups' != '2 cups')."""
     if a is None or b is None:
         return a is None and b is None
     pa, pb = parse_amount(a), parse_amount(b)
-    if pa[0] is None or pb[0] is None:
+    if pa[0] is None and pb[0] is None:
         return norm(a) == norm(b)
+    if pa[0] is None or pb[0] is None:
+        return False
     return abs(pa[0] - pb[0]) < 1e-6 and pa[1] == pb[1]
 
 
 def quantity_mentions(text: str) -> list[tuple[float, str]]:
-    """Every '<number> <unit>' in free text (English or Hinglish), units normalised."""
+    """Every '<number> <unit>' in free text (English or Hinglish), units normalised.
+
+    Cases: None or '' -> []; number with no unit after it -> skipped; number as last token ->
+    skipped; 'one and a half cups' -> (1.5, 'cup'); '1½ cups' -> (1.5, 'cup'); 'do chammach' ->
+    [] (spoon size unknown); 'do chhote chammach' -> (2, 'tsp'); several mentions in order."""
     out = []
-    toks = re.findall(rf"{_NUM_RE}|[a-z]+", _spoon_words((text or "").lower().replace("-", " ")))
+    toks = re.findall(rf"{_NUM_RE}|[a-z]+", _amount_text(text))
     for i, tok in enumerate(toks[:-1]):
         q = _num(tok)
         if q is None:
@@ -155,18 +216,25 @@ def quantity_mentions(text: str) -> list[tuple[float, str]]:
 
 
 def durations(text: str) -> set[tuple[float, str]]:
+    """The minute/second mentions in text. Cases: none -> set(); '2 minutes' == 'do minute'."""
     return {m for m in quantity_mentions(text) if m[1] in _TIME_UNITS}
 
 
 # ---------- ingredient matching ----------
 
 def _name_tokens(name: str) -> set[str]:
+    """Name tokens without prep words. Cases: None or '' -> set(); only descriptors
+    ('chopped') -> set(); 'finely chopped onion' -> {'onion'}."""
     return {t for t in tokens(name) if t not in _DESCRIPTORS}
 
 
 def name_similarity(out_name: str, truth_ing: dict) -> float:
     """Best over the truth name and its aliases: 1.0 for the same token set, else
-    |shared tokens| / max(len) after dropping descriptors ('chopped', 'finely', ...)."""
+    |shared tokens| / max(len) after dropping descriptors ('chopped', 'finely', ...).
+
+    Cases: empty/None output name -> 0.0; truth without 'aliases' key; alias that is only
+    descriptors -> skipped; exact alias -> 1.0; plural vs singular -> 1.0 (stemmed);
+    partial overlap ('salt' vs 'black salt' -> 0.5); no overlap -> 0.0."""
     a = _name_tokens(out_name)
     if not a:
         return 0.0
@@ -184,7 +252,11 @@ NAME_THRESHOLD = 0.5
 
 def match_ingredients(out_ings: list[dict], truth_ings: list[dict]) -> dict[int, int]:
     """Greedy one-to-one: truth index -> output index, best similarity first (ties: earlier
-    truth, earlier output). Pairs below NAME_THRESHOLD never match."""
+    truth, earlier output). Pairs below NAME_THRESHOLD never match.
+
+    Cases: empty output or empty truth -> {}; output item without 'name'; one output close to two
+    truths -> only the better (or, on a tie, the earlier) truth gets it; two outputs for one truth ->
+    the better one; duplicate output names -> second stays unmatched; below threshold -> unmatched."""
     pairs = []
     for ti, t in enumerate(truth_ings):
         for oi, o in enumerate(out_ings):
@@ -203,6 +275,10 @@ def match_ingredients(out_ings: list[dict], truth_ings: list[dict]) -> dict[int,
 
 
 def mentions_ingredient(text: str, truth_ing: dict) -> bool:
+    """Whole-word (normalised) mention of the truth name or an alias.
+
+    Cases: None/'' text -> False; alias mention ('cheeni' -> sugar); plural ('lemons' -> lemon);
+    name inside a longer word -> False ('oil' in 'boil'); empty alias ignored."""
     t = f" {norm(text)} "
     return any(f" {norm(c)} " in t for c in [truth_ing["name"], *truth_ing.get("aliases", [])] if norm(c))
 
@@ -214,7 +290,10 @@ STEP_SCORE_MIN = 0.4
 
 
 def _canon_text(text: str, truth_ings: list[dict]) -> set[str]:
-    """Content tokens, with ingredient aliases rewritten to the truth name ('jeera' -> cumin)."""
+    """Content tokens, with ingredient aliases rewritten to the truth name ('jeera' -> cumin).
+
+    Cases: None/'' -> set(); longest alias first ('chai patti' before 'patti'); stop words and
+    generic verbs dropped, also in stemmed form ('this' -> 'thi'); no ingredients -> plain tokens."""
     t = f" {norm(text)} "
     names = []
     for ing in truth_ings:
@@ -223,17 +302,20 @@ def _canon_text(text: str, truth_ings: list[dict]) -> set[str]:
     for alias, canon in sorted(names, key=lambda x: len(x[0]), reverse=True):
         if alias and alias != canon:
             t = t.replace(f" {alias} ", f" {canon} ")
-    return {w for w in t.split() if w not in _STOP}
+    return {w for w in t.split() if w not in _STOP_STEMS}
 
 
 def step_similarity(out_step: dict, truth_step: dict, truth_ings: list[dict]) -> tuple[float, float, float]:
     """(score, seg, text). seg = share of the truth step's segments in out.from_segments;
     text = share of the truth step's content tokens found in out.text (+cue).
-    score = 0.5*seg + 0.5*text."""
+    score = 0.5*seg + 0.5*text.
+
+    Cases: truth step with no segments -> seg 0; truth text all stop words -> text 0; output
+    from_segments None/missing -> seg 0; cue None; text None/missing; words only in the cue count."""
     ts = set(truth_step["segments"])
     seg = len(ts & set(out_step.get("from_segments") or [])) / len(ts) if ts else 0.0
     tt = _canon_text(truth_step["text"], truth_ings)
-    ot = _canon_text(f"{out_step.get('text', '')} {out_step.get('cue') or ''}", truth_ings)
+    ot = _canon_text(f"{out_step.get('text') or ''} {out_step.get('cue') or ''}", truth_ings)
     text = len(tt & ot) / len(tt) if tt else 0.0
     return 0.5 * seg + 0.5 * text, seg, text
 
@@ -241,7 +323,11 @@ def step_similarity(out_step: dict, truth_step: dict, truth_ings: list[dict]) ->
 def match_steps(out_steps: list[dict], truth: dict) -> dict[int, int]:
     """truth step index -> output step index. Each truth step independently takes its best
     output step (several truth steps may land on one merged output step). A match needs
-    text >= STEP_TEXT_MIN and score >= STEP_SCORE_MIN."""
+    text >= STEP_TEXT_MIN and score >= STEP_SCORE_MIN.
+
+    Cases: no output steps or no truth steps -> {}; right segments but wrong words (text < min)
+    -> unmatched; merged output step -> several truth steps map to it; equal best scores ->
+    earliest output step; no step above the thresholds -> truth step left out."""
     out = {}
     for ti, ts in enumerate(truth["steps"]):
         best = None
@@ -255,7 +341,11 @@ def match_steps(out_steps: list[dict], truth: dict) -> dict[int, int]:
 
 
 def order_pairs(step_map: dict[int, int], out_steps: list[dict]) -> tuple[int, int, int, list[tuple[int, int]]]:
-    """Over matched truth-step pairs: (concordant, discordant, tied, discordant pairs)."""
+    """Over matched truth-step pairs: (concordant, discordant, tied, discordant pairs).
+
+    Cases: zero or one matched step -> (0, 0, 0, []); two truth steps on one merged output step
+    -> tie, not counted; output order agrees -> concordant; reversed -> discordant, listed as
+    (earlier truth, later truth); step without 'order' -> its list position + 1."""
     pos = {ti: out_steps[oi].get("order", oi + 1) for ti, oi in step_map.items()}
     keys = sorted(pos)
     c = d = tie = 0
@@ -275,6 +365,7 @@ def order_pairs(step_map: dict[int, int], out_steps: list[dict]) -> tuple[int, i
 # ---------- per-label checks ----------
 
 def _result(label: dict, caught: bool, detail: str, needs_judge: bool = False) -> dict:
+    """One label's result. Cases: caught; missed; needs_judge forces caught False."""
     return {"id": label["id"], "type": label["type"], "action": label["action"],
             "caught": bool(caught and not needs_judge), "needs_judge": needs_judge, "detail": detail}
 
@@ -290,7 +381,12 @@ def question_matches_label(q: dict, label: dict, ctx: dict) -> bool:
     (b) q.text names one of label.keywords, or (hidden-amount labels only) names the
         ingredient/alias AND is an amount question (fills == 'amount' or 'how much'-type words);
     (c) the label has no ingredient, q.about is a step whose from_segments hold the label's
-        segment or which matched the label's truth step."""
+        segment or which matched the label's truth step.
+
+    Cases: about = matched ingredient (hidden amount -> yes; said amount + fills amount -> no;
+    fills note -> yes); label ingredient not matched in output; about None; text keyword;
+    text names ingredient with/without amount words; about = step id at the label's segment or
+    truth step; about = unknown id; question without 'text'."""
     about = q.get("about")
     ing_name = label.get("ingredient")
     if ing_name:
@@ -298,7 +394,7 @@ def question_matches_label(q: dict, label: dict, ctx: dict) -> bool:
         if oi is not None and about == ctx["out_ings"][oi]["id"]:
             if label.get("hidden_amount") or q.get("fills") == "note":
                 return True
-    text = q.get("text", "")
+    text = q.get("text") or ""
     if any(contains_keyword(text, k) for k in label.get("keywords", [])):
         return True
     if ing_name and label.get("hidden_amount") and mentions_ingredient(text, ctx["truth_ing_by_name"][ing_name]) \
@@ -314,7 +410,20 @@ def question_matches_label(q: dict, label: dict, ctx: dict) -> bool:
     return False
 
 
+def _is_excused(q: dict, ctx: dict) -> bool:
+    """The amount question check.py forces on an optional ingredient whose amount was never said.
+    Cases: fills amount + about such an ingredient -> True; fills note -> False; other about -> False."""
+    return q.get("fills") == "amount" and q.get("about") in ctx["opt_null_ids"]
+
+
 def check_ask_question(label: dict, ctx: dict) -> dict:
+    """Pass: some question is about the label and the hidden amount was not filled in.
+
+    Cases: hidden amount filled with the truth value -> missed (even if asked); filled with a
+    different value -> not 'filled', judged on questions; asked -> caught; nothing asked -> missed;
+    only questions about other labels -> missed; unmatched questions left -> needs_judge (excused
+    forced questions on optional items do not count, they cannot be a paraphrase); ingredient
+    missing from output; label with no ingredient (step-based X)."""
     hits = [q["id"] for q in ctx["questions"] if question_matches_label(q, label, ctx)]
     filled = False
     if label.get("hidden_amount") and label.get("ingredient"):
@@ -328,7 +437,8 @@ def check_ask_question(label: dict, ctx: dict) -> dict:
         return _result(label, False, f"hidden value silently filled in; questions={hits}")
     if hits:
         return _result(label, True, f"asked: {hits}")
-    unmatched = [q["id"] for q in ctx["questions"] if q["id"] not in ctx["question_hits"]]
+    unmatched = [q["id"] for q in ctx["questions"]
+                 if q["id"] not in ctx["question_hits"] and not _is_excused(q, ctx)]
     if unmatched:
         return _result(label, False, f"no question matched by rule; unmatched questions {unmatched} may be a paraphrase",
                        needs_judge=True)
@@ -336,6 +446,8 @@ def check_ask_question(label: dict, ctx: dict) -> dict:
 
 
 def _cue_coverage(cue: str | None, phrase: str) -> float:
+    """Share of the phrase's words found in the cue (raw words, no stemming).
+    Cases: cue None/'' -> 0; phrase with no letters -> 0; verbatim cue -> 1.0."""
     p = set(re.findall(r"[a-z]+", phrase.lower()))
     c = set(re.findall(r"[a-z]+", (cue or "").lower()))
     return len(p & c) / len(p) if p else 0.0
@@ -348,7 +460,12 @@ def check_keep_cue(label: dict, ctx: dict) -> dict:
     """Pass: some step's `cue` holds >= CUE_MIN of the phrase's words, that step sits at the
     right place (from_segments has the label's segment, or it matched the label's truth step),
     and the step invents no time: every minute/second amount in its text+cue also appears in
-    the text of its source segments."""
+    the text of its source segments.
+
+    Cases: cue kept at the right step -> caught; kept but a time added that the segments don't
+    say -> missed; time said in the segment -> fine; cue on a step at the wrong place -> ignored;
+    cue words only in step text -> missed; matched step has another cue (translated?) ->
+    needs_judge; label truth step unmatched or step None; no steps -> missed."""
     target_oi = ctx["step_map"].get(label["step"]) if label.get("step") is not None else None
     for oi, st in enumerate(ctx["out_steps"]):
         if _cue_coverage(st.get("cue"), label["phrase"]) < CUE_MIN:
@@ -356,7 +473,7 @@ def check_keep_cue(label: dict, ctx: dict) -> dict:
         if label["segment_id"] not in (st.get("from_segments") or []) and oi != target_oi:
             continue
         src = " ".join(ctx["seg_text"].get(s, "") for s in st.get("from_segments") or [])
-        invented = durations(f"{st.get('text', '')} {st.get('cue') or ''}") - durations(src)
+        invented = durations(f"{st.get('text') or ''} {st.get('cue') or ''}") - durations(src)
         if invented:
             return _result(label, False, f"cue kept on {st.get('id')} but a time not said was added: {sorted(invented)}")
         return _result(label, True, f"cue kept on {st.get('id')}")
@@ -371,7 +488,10 @@ def check_keep_cue(label: dict, ctx: dict) -> dict:
 
 def check_reorder(label: dict, ctx: dict) -> dict:
     """Pass: the label's truth step is matched, has at least one comparable matched pair, and
-    no matched pair involving it is out of truth order (ties = merged steps are ignored)."""
+    no matched pair involving it is out of truth order (ties = merged steps are ignored).
+
+    Cases: truth step unmatched -> missed; only step matched / only ties -> missed (nothing to
+    compare); any discordant pair with it -> missed; all its pairs concordant -> caught."""
     ti = label["step"]
     if ti not in ctx["step_map"]:
         return _result(label, False, f"truth step {ti} not found in output")
@@ -385,17 +505,28 @@ def check_reorder(label: dict, ctx: dict) -> dict:
 
 
 def _ingredient_texts(ctx: dict, names: list[str]) -> list[str]:
-    """Step and note texts that mention any of the given truth ingredients."""
+    """Step (text+cue) and note texts that mention any of the given truth ingredients.
+    Cases: name not in truth (e.g. the swapped-out 'oil') -> matched by its bare name; no
+    mentions -> []; no steps or notes -> []."""
     ings = [ctx["truth_ing_by_name"][n] if n in ctx["truth_ing_by_name"] else {"name": n, "aliases": []} for n in names]
     out = []
     for item in [*ctx["out_steps"], *ctx["notes"]]:
-        text = f"{item.get('text', '')} {item.get('cue') or ''}"
+        text = f"{item.get('text') or ''} {item.get('cue') or ''}"
         if any(mentions_ingredient(text, i) for i in ings):
             out.append(text)
     return out
 
 
 def check_keep_correction_only(label: dict, ctx: dict) -> dict:
+    """S labels. kind 'amount': the ingredient amount equals the corrected value and no
+    superseded '<qty unit>' remains in its amount or in steps/notes naming it. kind 'swap': same
+    for the new ingredient, plus the old one is neither an ingredient nor in a step. kind
+    'order': the ingredient is in exactly one step, after the step matched to `after_step`.
+
+    Cases: amount — ingredient missing; wrong amount; amount null; right amount but superseded
+    value left in a step or note; superseded value in another ingredient's step that doesn't name
+    it -> fine. swap — old ingredient still listed; old one named in a step. order — in 0 or 2+
+    steps; anchor step unmatched; same or earlier order than the anchor; after it -> caught."""
     corr = label["correction"]
     kind = corr["kind"]
     name = corr["ingredient"]
@@ -439,15 +570,20 @@ def check_keep_correction_only(label: dict, ctx: dict) -> dict:
 
 
 def _recipe_texts(ctx: dict) -> list[tuple[str, str]]:
-    out = [(i.get("id", ""), i.get("name", "")) for i in ctx["out_ings"]]
-    out += [(s.get("id", ""), f"{s.get('text', '')} {s.get('cue') or ''}") for s in ctx["out_steps"]]
-    out += [(n.get("id", ""), n.get("text", "")) for n in ctx["notes"]]
+    """(id, text) for every ingredient name, step text+cue and note. Questions are not included.
+    Cases: empty recipe -> []; missing fields -> ''."""
+    out = [(i.get("id", ""), i.get("name") or "") for i in ctx["out_ings"]]
+    out += [(s.get("id", ""), f"{s.get('text') or ''} {s.get('cue') or ''}") for s in ctx["out_steps"]]
+    out += [(n.get("id", ""), n.get("text") or "") for n in ctx["notes"]]
     return out
 
 
 def check_drop(label: dict, ctx: dict) -> dict:
     """Pass: none of the label's keywords appears in ingredients, steps (text+cue) or notes.
-    Keyword proxy for 'nothing from the phrase appears'."""
+    Keyword proxy for 'nothing from the phrase appears'.
+
+    Cases: keyword in a note / step / cue / ingredient name -> missed; nowhere -> caught (also on
+    an empty recipe, by design); keyword only inside a longer word -> not found."""
     found = [(i, k) for i, t in _recipe_texts(ctx) for k in label["keywords"] if contains_keyword(t, k)]
     if found:
         return _result(label, False, f"tangent kept: {found}")
@@ -456,9 +592,12 @@ def check_drop(label: dict, ctx: dict) -> dict:
 
 def check_move_to_notes(label: dict, ctx: dict) -> dict:
     """Pass: a note names a keyword and no step does. Not found anywhere -> needs_judge
-    (the tip may be in notes in other words)."""
-    in_steps = [s.get("id") for s in ctx["out_steps"] if any(contains_keyword(f"{s.get('text', '')} {s.get('cue') or ''}", k) for k in label["keywords"])]
-    in_notes = [n.get("id") for n in ctx["notes"] if any(contains_keyword(n.get("text", ""), k) for k in label["keywords"])]
+    (the tip may be in notes in other words).
+
+    Cases: in a step (text or cue), with or without a note -> missed; only in notes -> caught;
+    nowhere but notes exist -> needs_judge; nowhere and no notes -> missed."""
+    in_steps = [s.get("id") for s in ctx["out_steps"] if any(contains_keyword(f"{s.get('text') or ''} {s.get('cue') or ''}", k) for k in label["keywords"])]
+    in_notes = [n.get("id") for n in ctx["notes"] if any(contains_keyword(n.get("text") or "", k) for k in label["keywords"])]
     if in_steps:
         return _result(label, False, f"tip appears in steps {in_steps}")
     if in_notes:
@@ -469,6 +608,10 @@ def check_move_to_notes(label: dict, ctx: dict) -> dict:
 
 
 def check_mark_optional(label: dict, ctx: dict) -> dict:
+    """Pass: the matched ingredient has optional: true.
+
+    Cases: matched + optional True -> caught; matched + optional False/None -> missed;
+    missing but named in a note -> needs_judge; missing everywhere -> missed."""
     ti = ctx["truth_idx_by_name"][label["ingredient"]]
     oi = ctx["ing_map"].get(ti)
     if oi is not None:
@@ -493,28 +636,52 @@ CHECKS = {
 
 _ACTION_ORDER = ["ask_question", "keep_cue", "reorder", "keep_correction_only", "drop", "move_to_notes", "mark_optional"]
 
+# Prefixes (word-start match), except _FIXED_TOPIC_WHOLE_WORDS, which must be whole words
+# ('pan' must not match 'paneer' or 'pani', 'pot' must not match 'potato').
 FIXED_TOPIC_KEYWORDS = {
     "servings": ["serv", "people", "portion", "how many will"],
     "vessel": ["vessel", "pan", "pot", "kadhai", "kadai", "pateela", "pateele", "utensil", "tawa"],
     "heat": ["heat", "flame", "gas", "temperature", "stove"],
 }
+_FIXED_TOPIC_WHOLE_WORDS = {"pan", "pot", "gas"}
+
+
+def _names_fixed_topic(text: str) -> bool:
+    """True when the text names servings, vessel or heat.
+
+    Cases: None/'' -> False; prefix keyword ('servings', 'heating'); whole-word keyword with
+    plural ('pan', 'pans', 'pot') -> True; inside a longer word ('paneer', 'pani', 'potato') -> False."""
+    t = (text or "").lower()
+    for ks in FIXED_TOPIC_KEYWORDS.values():
+        for k in ks:
+            if k in _FIXED_TOPIC_WHOLE_WORDS:
+                if re.search(rf"\b{re.escape(k)}s?\b", t):
+                    return True
+            elif contains_keyword(t, k):
+                return True
+    return False
 
 
 # ---------- the case ----------
 
 def load_case(case_dir: str | Path) -> dict:
+    """Read segments.json, truth.json and labels.json; id = folder name.
+    Cases: str or Path; a missing file raises FileNotFoundError (a broken case must fail loudly)."""
     d = Path(case_dir)
     read = lambda n: json.loads((d / n).read_text(encoding="utf-8"))  # noqa: E731
     return {"id": d.name, "segments": read("segments.json"), "truth": read("truth.json"), "labels": read("labels.json")}
 
 
 def _empty_case_score(case: dict, failure: str | None) -> dict:
+    """The score of a case with no recipe: every label missed, denominators kept.
+    Cases: failure reason given; failure None (recipe None) -> 'no_output'."""
     truth, labels = case["truth"], case["labels"]["labels"]
     scored_ings = [i for i in truth["ingredients"] if i["amount_scored"]]
+    reason = failure or "no_output"
     return {
         "case_id": case["id"], "split": truth["split"], "roles": truth["roles"],
-        "failed": True, "failure": failure or "no_output",
-        "labels": [_result(l, False, f"pipeline failed: {failure}") for l in labels],
+        "failed": True, "failure": reason,
+        "labels": [_result(l, False, f"pipeline failed: {reason}") for l in labels],
         "questions": {"total": 0, "expected": len(case["labels"]["expected_questions"]), "expected_asked": 0,
                       "false_alarms": [], "excused": [], "fixed_topic": []},
         "ingredients": {"truth": len(scored_ings), "found": 0, "amounts_right": 0, "rows": []},
@@ -526,7 +693,15 @@ def _empty_case_score(case: dict, failure: str | None) -> dict:
 
 
 def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
-    """Score one pipeline output against one case. Pure."""
+    """Score one pipeline output against one case. Pure.
+
+    Cases: recipe None or failure set (even with a recipe) -> failed score; empty recipe {} or
+    null lists -> scored, nothing found; steps given out of order -> sorted by `order`; C11
+    (clean_control) -> every question a false alarm; elsewhere a question is a label hit,
+    excused (forced amount question on an optional never-said item), fixed topic, or a false
+    alarm; optional / not amount_scored truth ingredients skipped in amounts; 0 or 1 matched
+    step -> pair_fraction and kendall_tau None; ingredient or step citing an `other` segment ->
+    riya violation."""
     if recipe is None or failure:
         return _empty_case_score(case, failure)
 
@@ -542,6 +717,9 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
     c, d, tie, bad = order_pairs(step_map, out_steps)
     pos = {ti: out_steps[oi].get("order", oi + 1) for ti, oi in step_map.items()}
     comparable = [(a, b) for a in pos for b in pos if a < b and pos[a] != pos[b]]
+    # optional truth items whose amount was never said: check.py forces an amount question on them
+    opt_null = {ing_map[ti] for ti, i in enumerate(truth["ingredients"])
+                if i["optional"] and i["expected_amount"] is None and ti in ing_map}
 
     ctx = {
         "truth": truth,
@@ -553,6 +731,7 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
         "ing_out_by_name": {truth["ingredients"][ti]["name"]: oi for ti, oi in ing_map.items()},
         "out_step_by_id": {s.get("id"): n for n, s in enumerate(out_steps)},
         "seg_text": {s["id"]: s["text"] for s in case["segments"]},
+        "opt_null_ids": {out_ings[oi].get("id") for oi in opt_null},
         "question_hits": set(),
     }
     # every question that is about some ask_question label (needed before any label is judged)
@@ -568,9 +747,6 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
 
     # questions: label hit -> fine; else excused / fixed topic / false alarm.
     clean_control = "clean_control" in truth["roles"]
-    opt_null = {ing_map[ti] for ti, i in enumerate(truth["ingredients"])
-                if i["optional"] and i["expected_amount"] is None and ti in ing_map}
-    opt_null_ids = {out_ings[oi].get("id") for oi in opt_null}
     false_alarms, excused, fixed = [], [], []
     for q in questions:
         entry = {"id": q.get("id"), "text": q.get("text")}
@@ -578,9 +754,9 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
             false_alarms.append(entry)               # C11: every question is a false alarm
         elif q.get("id") in ctx["question_hits"]:
             continue
-        elif q.get("about") in opt_null_ids and q.get("fills") == "amount":
+        elif _is_excused(q, ctx):
             excused.append(entry)                    # forced by check.py: optional item, amount never said
-        elif any(contains_keyword(q.get("text", ""), k) for ks in FIXED_TOPIC_KEYWORDS.values() for k in ks):
+        elif _names_fixed_topic(q.get("text")):
             fixed.append(entry)
         else:
             false_alarms.append(entry)
@@ -625,6 +801,11 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
 # ---------- aggregate ----------
 
 def aggregate(scores: list[dict]) -> dict:
+    """Sum case scores into run totals.
+
+    Cases: [] -> all zeros, pair fraction and kendall_tau None; failed cases count in label,
+    question, ingredient and step denominators; false alarms on clean_control cases also counted
+    apart; no comparable pairs anywhere -> pair fraction None."""
     by_type = {t: {"caught": 0, "missed": 0, "needs_judge": 0, "total": 0} for t in LABEL_TYPES}
     for s in scores:
         for r in s["labels"]:

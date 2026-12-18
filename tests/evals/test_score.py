@@ -8,7 +8,30 @@ import pytest
 
 from evals import build_cases
 from evals.fake import fake_recipe
-from evals.score import aggregate, amounts_equal, load_case, parse_amount, score_case
+from evals.score import (
+    _canon_text,
+    _cue_coverage,
+    _names_fixed_topic,
+    _num,
+    _spoon_words,
+    _stem,
+    aggregate,
+    amounts_equal,
+    contains_keyword,
+    durations,
+    load_case,
+    match_ingredients,
+    match_steps,
+    mentions_ingredient,
+    name_similarity,
+    norm,
+    order_pairs,
+    parse_amount,
+    quantity_mentions,
+    score_case,
+    step_similarity,
+    tokens,
+)
 
 CASES = Path(__file__).resolve().parents[2] / "evals" / "cases"
 
@@ -201,3 +224,468 @@ def test_failure_misses_everything(cases):
     s = score_case(None, "model_output_invalid", c)
     assert s["failed"] and not any(r["caught"] for r in s["labels"])
     assert aggregate([s])["failures"] == 1
+
+
+# ---------- text normalisation ----------
+
+@pytest.mark.parametrize("tok,stem", [
+    ("chillies", "chilli"), ("leaves", "leaf"), ("tomatoes", "tomato"), ("eggs", "egg"),
+    ("glass", "glass"), ("gas", "gas"), ("", ""),
+])
+def test_stem(tok, stem):
+    assert _stem(tok) == stem
+
+
+def test_tokens_and_norm():
+    assert tokens(None) == [] and norm("") == ""
+    assert tokens("Full-Cream Milk, 2 cups!") == ["full", "cream", "milk", "cup"]
+    assert tokens("अदरक") == []
+
+
+def test_contains_keyword_is_word_start():
+    assert contains_keyword("my neighbour said", "neighbo")
+    assert contains_keyword("Aunty drinks it", "aunt")
+    assert not contains_keyword("boil the water", "oil")
+    assert not contains_keyword(None, "oil")
+    assert contains_keyword("up at 5 am", "5 am")
+
+
+# ---------- amounts ----------
+
+def test_spoon_words():
+    assert _spoon_words("2 small spoons") == "2 tsp"
+    assert _spoon_words("do chhote chammach") == "do tsp"
+    assert _spoon_words("ek bada chammach") == "ek tbsp"
+    assert _spoon_words("2 spoons") == "2 spoons"          # size unknown: no unit
+
+
+@pytest.mark.parametrize("tok,val", [
+    ("½", 0.5), ("1½", 1.5), ("1 ½", 1.5), ("dedh", 1.5), ("do", 2.0), ("1 1/2", 1.5),
+    ("1/4", 0.25), ("1.5", 1.5), (".5", 0.5), ("1/0", None), ("few", None),
+])
+def test_num(tok, val):
+    assert _num(tok) == val
+
+
+@pytest.mark.parametrize("text,parsed", [
+    ("1.5 cups", (1.5, "cup")),
+    ("2", (2.0, None)),
+    ("4 cloves", (4.0, None)),
+    ("1 inch piece", (1.0, "inch")),
+    ("dedh cup", (1.5, "cup")),
+    ("do chhote chammach", (2.0, "tsp")),
+    ("2 and a half tsp", (2.5, "tsp")),
+    ("1-1/2 cups", (1.5, "cup")),
+    ("2-3 tsp", (2.0, "tsp")),               # range: first number
+    ("1 tsp per chilla", (1.0, "tsp")),
+    ("", (None, None)),
+])
+def test_parse_amount_cases(text, parsed):
+    assert parse_amount(text) == parsed
+
+
+def test_mixed_unicode_fraction_is_one_and_a_half():
+    # regression: '1½' was read as 1 (the ½ was ignored)
+    assert parse_amount("1½ cups") == (1.5, "cup")
+    assert parse_amount("1 ½ cups") == (1.5, "cup")
+    assert amounts_equal("1½ cups", "1.5 cups")
+
+
+def test_a_half_is_half_not_one():
+    # regression: the article 'a' was read as the number 1
+    assert parse_amount("a half cup") == (0.5, "cup")
+    assert parse_amount("a quarter teaspoon") == (0.25, "tsp")
+    assert parse_amount("half a cup") == (0.5, "cup")
+
+
+def test_a_few_is_no_quantity():
+    # regression: 'a few' parsed as 1, so amounts_equal('a few', '1') was True
+    assert parse_amount("a few") == (None, None)
+    assert not amounts_equal("a few", "1")
+    assert amounts_equal("a few", "a few")
+
+
+def test_litres_and_kilos_are_units():
+    # regression: '2 litres' and '1 kg' had no unit, so they equalled a bare '2' / '1'
+    assert parse_amount("2 litres") == (2.0, "l")
+    assert parse_amount("1 kg") == (1.0, "kg")
+    assert not amounts_equal("1 kg", "1")
+
+
+def test_leading_dot_decimal():
+    # regression: '.5 cup' was read as 5 cups
+    assert parse_amount(".5 cup") == (0.5, "cup")
+
+
+def test_zero_denominator_does_not_crash():
+    # regression: '1/0 cup' raised ZeroDivisionError inside the scorer
+    assert parse_amount("1/0 cup") == (None, None)
+    assert not amounts_equal("1/0 cup", "1 cup")
+    assert quantity_mentions("1/0 cup") == []
+
+
+def test_amounts_equal_unparseable_falls_back_to_text():
+    assert amounts_equal("to taste", "To taste")
+    assert not amounts_equal("to taste", "as needed")
+    assert not amounts_equal("to taste", None)
+
+
+def test_amount_without_quantity_never_equals_one_with_a_quantity():
+    # regression: the text fallback dropped digits, so 'cups' == '2 cups' was True
+    assert not amounts_equal("cups", "2 cups")
+    assert not amounts_equal("2 cups", "cups")
+
+
+def test_quantity_mentions():
+    assert quantity_mentions(None) == []
+    assert quantity_mentions("add 2 cups water and 1 tsp salt") == [(2.0, "cup"), (1.0, "tsp")]
+    assert quantity_mentions("add 2 eggs") == []
+    assert quantity_mentions("teen cup paani") == [(3.0, "cup")]
+    assert quantity_mentions("do chammach") == []
+
+
+def test_quantity_mentions_reads_and_a_half_and_mixed_fractions():
+    # regression: 'one and a half cups' was read as 0.5 cup, '1½ cups' as 0.5 cup
+    assert quantity_mentions("boil one and a half cups water") == [(1.5, "cup")]
+    assert quantity_mentions("1½ cups water") == [(1.5, "cup")]
+
+
+def test_durations():
+    assert durations("boil about 2 minutes") == {(2.0, "min")}
+    assert durations("do minute ubalne do") == {(2.0, "min")}
+    assert durations("add 2 cups") == set()
+    assert durations("") == set()
+
+
+# ---------- ingredient matching ----------
+
+BLACK_SALT = {"name": "black salt", "aliases": ["kala namak"]}
+PLAIN_SALT = {"name": "plain salt", "aliases": ["salt", "namak"]}
+
+
+def test_name_similarity():
+    assert name_similarity("", BLACK_SALT) == 0.0
+    assert name_similarity(None, BLACK_SALT) == 0.0
+    assert name_similarity("kala namak", BLACK_SALT) == 1.0
+    assert name_similarity("salt", BLACK_SALT) == 0.5
+    assert name_similarity("finely chopped onions", {"name": "onion"}) == 1.0   # no aliases key
+    assert name_similarity("chopped", {"name": "onion"}) == 0.0
+    assert name_similarity("sugar", PLAIN_SALT) == 0.0
+
+
+def test_match_ingredients_one_to_one_best_first():
+    out = [{"name": "salt"}, {"name": "black salt"}]
+    assert match_ingredients(out, [BLACK_SALT, PLAIN_SALT]) == {0: 1, 1: 0}
+
+
+def test_match_ingredients_tie_goes_to_earlier_truth_and_duplicate_stays_unmatched():
+    truth = [{"name": "sugar"}, {"name": "sugar syrup"}]
+    assert match_ingredients([{"name": "sugar"}, {"name": "sugar"}], truth) == {0: 0, 1: 1}
+    assert match_ingredients([{"name": "sugar"}], [{"name": "white sugar"}, {"name": "brown sugar"}]) == {0: 0}
+
+
+def test_match_ingredients_empty_and_below_threshold():
+    assert match_ingredients([], [BLACK_SALT]) == {}
+    assert match_ingredients([{"name": "salt"}], []) == {}
+    assert match_ingredients([{"name": "rock salt crystals"}], [BLACK_SALT]) == {}   # 1/3 < 0.5
+    assert match_ingredients([{}], [BLACK_SALT]) == {}
+
+
+def test_mentions_ingredient():
+    sugar = {"name": "sugar", "aliases": ["cheeni", ""]}
+    assert mentions_ingredient("add the cheeni now", sugar)
+    assert mentions_ingredient("squeeze lemons", {"name": "lemon"})
+    assert not mentions_ingredient("boil it", {"name": "oil"})
+    assert not mentions_ingredient(None, sugar)
+
+
+# ---------- step matching ----------
+
+def test_canon_text_rewrites_aliases_and_drops_stop_words():
+    ings = [{"name": "cumin", "aliases": ["jeera"]}, {"name": "tea leaves", "aliases": ["chai patti", "patti"]}]
+    assert _canon_text("Add the jeera", ings) == {"cumin"}
+    assert _canon_text("put chai patti", ings) == {"tea", "leaf"}
+    assert _canon_text(None, []) == set()
+
+
+def test_canon_text_drops_this_after_stemming():
+    # regression: 'this' stems to 'thi' and slipped past the stop list
+    assert _canon_text("stir this well", []) == {"stir", "well"}
+
+
+def test_step_similarity():
+    truth_step = {"text": "add tea leaves", "segments": [4, 6]}
+    score, seg, text = step_similarity({"text": "add tea", "cue": None, "from_segments": [4]}, truth_step, [])
+    assert (seg, text, score) == (0.5, 0.5, 0.5)
+    assert step_similarity({"text": None}, truth_step, [])[:2] == (0.0, 0.0)
+    assert step_similarity({"text": "", "cue": "tea leaves"}, truth_step, [])[2] == 1.0   # cue words count
+    assert step_similarity({"text": "tea"}, {"text": "add", "segments": []}, []) == (0.0, 0.0, 0.0)
+
+
+def test_match_steps_merged_step_takes_several_truth_steps():
+    truth = {"ingredients": [], "steps": [
+        {"text": "add milk", "segments": [7]}, {"text": "add sugar", "segments": [9]},
+        {"text": "strain and serve", "segments": [9]}]}
+    out = [{"text": "add milk and sugar", "from_segments": [7, 9]}, {"text": "strain, serve", "from_segments": [9]}]
+    assert match_steps(out, truth) == {0: 0, 1: 0, 2: 1}
+
+
+def test_match_steps_needs_words_not_only_segments():
+    truth = {"ingredients": [], "steps": [{"text": "add milk", "segments": [7]}]}
+    assert match_steps([{"text": "stir well", "from_segments": [7]}], truth) == {}
+    assert match_steps([], truth) == {}
+    assert match_steps([{"text": "add milk"}], {"ingredients": [], "steps": []}) == {}
+
+
+def test_order_pairs_zero_and_one_step():
+    assert order_pairs({}, []) == (0, 0, 0, [])
+    assert order_pairs({0: 0}, [{"order": 1}]) == (0, 0, 0, [])
+
+
+def test_order_pairs_concordant_discordant_and_tie():
+    steps = [{"order": 1}, {"order": 2}, {"order": 3}]
+    assert order_pairs({0: 0, 1: 1, 2: 2}, steps) == (3, 0, 0, [])
+    assert order_pairs({0: 1, 1: 0}, steps) == (0, 1, 0, [(0, 1)])
+    assert order_pairs({0: 0, 1: 0, 2: 1}, steps) == (2, 0, 1, [])     # 0 and 1 merged: tie
+
+
+def test_order_pairs_missing_order_uses_position():
+    assert order_pairs({0: 1, 1: 0}, [{}, {}]) == (0, 1, 0, [(0, 1)])
+
+
+# ---------- per-label checks, through score_case on the real cases ----------
+
+def test_cue_coverage():
+    assert _cue_coverage(None, "do ubaal aane do") == 0.0
+    assert _cue_coverage("do ubaal aane do", "Do ubaal aane do") == 1.0
+    assert _cue_coverage("anything", "123") == 0.0
+
+
+def test_hidden_amount_filled_with_another_value_is_still_asked(cases):
+    c = cases["C01"]
+    r = fake_recipe(c)
+    ing(r, "ginger")["amount"] = "2 inch piece"        # wrong value, not the hidden one
+    assert label(score_case(r, None, c), "C01-L1")["caught"]
+
+
+def test_no_questions_at_all_misses_without_judge(cases):
+    c = cases["C01"]
+    r = fake_recipe(c)
+    r["questions"] = []
+    res = label(score_case(r, None, c), "C01-L1")
+    assert not res["caught"] and not res["needs_judge"]
+
+
+def test_amount_question_on_a_said_amount_is_not_the_x_question(cases):
+    c = cases["C03"]
+    r = fake_recipe(c)
+    rice = ing(r, "basmati rice")
+    r["questions"] = [{"id": "q1", "text": "How much rice?", "about": rice["id"], "fills": "amount",
+                       "reason": "unsaid", "answer": None, "state": "open"}]
+    s = score_case(r, None, c)
+    assert not label(s, "C03-L1")["caught"]
+    assert [q["id"] for q in s["questions"]["false_alarms"]] == ["q1"]
+
+
+def test_excused_question_does_not_make_a_missed_label_need_judge(cases):
+    # regression: the forced tulsi amount question counted as a possible paraphrase of the sugar question
+    c = cases["C02"]
+    r = fake_recipe(c)
+    sugar = ing(r, "sugar")
+    r["questions"] = [q for q in r["questions"] if q["about"] != sugar["id"]]
+    s = score_case(r, None, c)
+    res = label(s, "C02-L4")
+    assert not res["caught"] and not res["needs_judge"]
+    assert len(s["questions"]["excused"]) == 1 and s["questions"]["false_alarms"] == []
+
+
+def test_cue_with_time_said_in_its_segment_is_kept(cases):
+    c = cases["C05"]   # segment 5 says "thirty second"; segment 1 says no such time
+    r = fake_recipe(c)
+    step = next(s for s in r["steps"] if s["cue"])
+    step["text"] += ", then 30 seconds"
+    assert label(score_case(r, None, c), "C05-L3")["caught"]
+    step["text"] += ", then 3 minutes"
+    assert not label(score_case(r, None, c), "C05-L3")["caught"]
+
+
+def test_cue_on_a_step_at_the_wrong_place_misses_f(cases):
+    c = cases["C01"]
+    r = fake_recipe(c)
+    cue_step = next(s for s in r["steps"] if s["cue"] and "rang" in s["cue"])
+    first = r["steps"][0]
+    first["cue"], cue_step["cue"] = cue_step["cue"], None
+    assert not label(score_case(r, None, c), "C01-L3")["caught"]
+
+
+def test_cue_words_only_in_step_text_misses_f(cases):
+    c = cases["C01"]
+    r = fake_recipe(c)
+    cue_step = next(s for s in r["steps"] if s["cue"] and "rang" in s["cue"])
+    cue_step["text"], cue_step["cue"] = cue_step["cue"], None
+    res = label(score_case(r, None, c), "C01-L3")
+    assert not res["caught"] and not res["needs_judge"]
+
+
+def test_reorder_with_truth_step_missing_or_alone_misses_o(cases):
+    c = cases["C02"]
+    r = fake_recipe(c)
+    r["steps"] = [s for s in r["steps"] if s["order"] != 1]
+    assert not label(score_case(r, None, c), "C02-L2")["caught"]
+    r = fake_recipe(c)
+    r["steps"] = [s for s in r["steps"] if s["order"] == 1]
+    res = label(score_case(r, None, c), "C02-L2")
+    assert not res["caught"] and "compare" in res["detail"]
+
+
+def test_wrong_corrected_amount_misses_s(cases):
+    c = cases["C03"]
+    r = fake_recipe(c)
+    ing(r, "water")["amount"] = "3 cups"
+    assert not label(score_case(r, None, c), "C03-L2")["caught"]
+    r["ingredients"] = [i for i in r["ingredients"] if i["name"] != "water"]
+    assert "missing" in label(score_case(r, None, c), "C03-L2")["detail"]
+
+
+def test_corrected_amount_written_in_words_passes_s(cases):
+    c = cases["C03"]
+    r = fake_recipe(c)
+    ing(r, "water")["amount"] = "two cups"
+    assert label(score_case(r, None, c), "C03-L2")["caught"]
+
+
+def test_swapped_ingredient_left_in_a_step_misses_s(cases):
+    c = cases["C05"]
+    r = fake_recipe(c)
+    next(s for s in r["steps"] if "butter" in s["text"])["text"] += " or oil"
+    res = label(score_case(r, None, c), "C05-L2")
+    assert not res["caught"] and "step" in res["detail"]
+
+
+def test_order_correction_needs_exactly_one_sugar_step(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    r["steps"] = [s for s in r["steps"] if "sugar" not in s["text"]]
+    assert "0 steps" in label(score_case(r, None, c), "C10-L4")["detail"]
+
+
+def test_order_correction_without_anchor_step_misses(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    r["steps"] = [s for s in r["steps"] if "hot water" not in s["text"]]
+    assert "not found" in label(score_case(r, None, c), "C10-L4")["detail"]
+
+
+def test_tangent_in_a_cue_misses_drop(cases):
+    c = cases["C02"]
+    r = fake_recipe(c)
+    r["steps"][0]["cue"] = "like dada ji liked it"
+    assert not label(score_case(r, None, c), "C02-L1")["caught"]
+
+
+def test_tip_in_step_and_note_misses_move_to_notes(cases):
+    c = cases["C06"]
+    r = fake_recipe(c)
+    r["steps"][0]["cue"] = "ghee, not oil"
+    assert not label(score_case(r, None, c), "C06-L2")["caught"]
+
+
+def test_no_notes_at_all_misses_move_to_notes_without_judge(cases):
+    c = cases["C04"]
+    r = fake_recipe(c)
+    r["notes"] = []
+    res = label(score_case(r, None, c), "C04-L3")
+    assert not res["caught"] and not res["needs_judge"]
+
+
+def test_optional_item_not_marked_or_missing_misses_n(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    ing(r, "saffron")["optional"] = False
+    assert "not optional" in label(score_case(r, None, c), "C10-L7")["detail"]
+    r["ingredients"] = [i for i in r["ingredients"] if i["name"] != "saffron"]
+    res = label(score_case(r, None, c), "C10-L7")
+    assert not res["caught"] and not res["needs_judge"]
+
+
+# ---------- questions ----------
+
+def test_fixed_topic_keywords():
+    assert _names_fixed_topic("What size pan?")
+    assert _names_fixed_topic("How many servings?")
+    assert _names_fixed_topic("Which pots?")
+    assert not _names_fixed_topic("How much paneer?")
+    assert not _names_fixed_topic("Peel the potato?")
+    assert not _names_fixed_topic(None)
+
+
+def test_question_naming_paneer_or_pani_is_a_false_alarm_not_fixed_topic(cases):
+    # regression: 'pan' matched 'paneer'/'pani' by word start, hiding a false alarm as fixed topic
+    c = cases["C03"]
+    r = fake_recipe(c)
+    r["questions"].append({"id": "q9", "text": "Should I add more pani?", "about": None, "fills": "note",
+                           "reason": "unsaid", "answer": None, "state": "open"})
+    s = score_case(r, None, c)
+    assert [q["id"] for q in s["questions"]["false_alarms"]] == ["q9"] and s["questions"]["fixed_topic"] == []
+
+
+def test_clean_control_perfect_run_has_no_questions(cases):
+    c = cases["C11"]
+    s = score_case(fake_recipe(c), None, c)
+    assert s["labels"] == [] and s["questions"]["total"] == 0 and s["questions"]["false_alarms"] == []
+
+
+# ---------- score_case, load_case, aggregate ----------
+
+def test_load_case_missing_file_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_case(tmp_path)
+
+
+def test_empty_recipe_scores_without_crashing(cases):
+    c = cases["C10"]
+    s = score_case({}, None, c)
+    assert not s["failed"] and s["ingredients"]["found"] == 0 and s["order"]["matched_steps"] == 0
+    assert s["order"]["pair_fraction"] is None and s["order"]["kendall_tau"] is None
+    assert label(s, "C10-L1")["caught"]          # drop is a keyword proxy: nothing kept passes
+
+
+def test_recipe_with_failure_counts_as_failed(cases):
+    c = cases["C01"]
+    s = score_case(fake_recipe(c), "pipeline_timeout", c)
+    assert s["failed"] and s["failure"] == "pipeline_timeout"
+
+
+def test_none_recipe_without_reason_is_no_output(cases):
+    c = cases["C01"]
+    s = score_case(None, None, c)
+    assert s["failure"] == "no_output" and s["labels"][0]["detail"] == "pipeline failed: no_output"
+    assert s["ingredients"]["truth"] == 6 and s["questions"]["expected"] == 2
+
+
+def test_steps_given_out_of_list_order_are_sorted_by_order(cases):
+    c = cases["C01"]
+    r = fake_recipe(c)
+    r["steps"].reverse()
+    s = score_case(r, None, c)
+    assert s["order"]["discordant"] == 0 and s["order"]["kendall_tau"] == 1.0
+
+
+def test_optional_unscored_ingredient_is_left_out_of_amounts(cases):
+    c = cases["C10"]
+    s = score_case(fake_recipe(c), None, c)
+    assert "saffron" not in [row["truth"] for row in s["ingredients"]["rows"]]
+
+
+def test_aggregate_empty_list():
+    agg = aggregate([])
+    assert agg["cases"] == 0 and agg["labels_total"] == 0 and agg["failures"] == 0
+    assert agg["order_pair_fraction"] is None and agg["kendall_tau"] is None
+
+
+def test_aggregate_counts_failed_case_in_denominators(cases):
+    c = cases["C01"]
+    agg = aggregate([score_case(None, "model_output_invalid", c), score_case(fake_recipe(c), None, c)])
+    assert agg["labels_total"] == 8 and agg["labels_caught"] == 4
+    assert agg["questions_expected"] == 4 and agg["questions_expected_asked"] == 2
+    assert agg["ingredients_truth"] == 12 and agg["amounts_right"] == 6
