@@ -6,17 +6,29 @@
 
 ## Workflow
 
-1. **Start:** `git pull`. Read this file, then the `NOTES.md` of the folder you work in.
-2. **Stay in your folders:** work in 1 or 2 folders only. If you need something from another folder, add a row to **Requests**. Don't edit that folder.
-3. **Spec missing?** Don't invent shapes in code. Draft the spec in `context/`, put `Status: draft` on its first line, add it to **Open decisions** and tell the user.
-4. **Choice not decided?** (a library, version or name that others will see) Ask the user. Record the answer in `context/decisions.md` and in the **Tech stack** of your folder's `NOTES.md` and this file.
-5. **Keep notes as you go:** update your folder's `NOTES.md` during the work, not only at the end. That covers tech stack, handoff, dev context and the log.
-6. **Before you push:**
-   1. Run the tests in `tests/<your folder>/`. They must all pass. If that folder doesn't exist or has no tests, skip this.
-   2. Do any extra checks your folder's `NOTES.md` lists (for example a build that must succeed).
-   3. Update your folder's `NOTES.md` and your folder's block below.
-   4. Commit with the folder as a prefix, e.g. `frontend: add upload screen`.
-7. **Never push** failing tests, secrets, or real users' audio.
+Diagram: `context/git-workflow.svg`
+
+**Branches**
+- `main`: production and read-only. Only the owner merges into it, through a PR from `dev`. Never push to it or open PRs to it.
+- `dev`: the ongoing branch. All work reaches it only through PRs from feature branches. Never commit straight to it.
+- `feature/<folder>-<task>`: one branch per feature, created from `dev`, e.g. `feature/frontend-upload`. Never put two features on one branch.
+
+**Steps**
+1. **Start from dev:** `git switch dev && git pull`. Read this file, then the `NOTES.md` of the folder you work in.
+2. **Make a feature branch:** `git switch -c feature/<folder>-<task>`
+3. **Make micro updates:** small commits that each do one thing. Push the feature branch often (`git push -u origin feature/<folder>-<task>`). Commit messages start with the folder, e.g. `frontend: add upload progress bar`.
+4. **Stay in your folders:** work in 1 or 2 folders only. If you need something from another folder, add a row to **Requests**. Don't edit that folder.
+5. **Spec missing?** Don't invent shapes in code. Draft the spec in `context/`, put `Status: draft` on its first line, add it to **Open decisions** and tell the user.
+6. **Choice not decided?** (a library, version or name that others will see) Ask the user. Record the answer in `context/decisions.md` and in the **Tech stack** of your folder's `NOTES.md` and this file.
+7. **Keep notes as you go:** update your folder's `NOTES.md` during the work (tech stack, handoff, dev context, log), not only at the end.
+8. **When the feature is done, and only then:**
+   1. `git pull origin dev` into your feature branch and fix any conflicts.
+   2. Run the tests in `tests/<your folder>/`. They must all pass. If that folder doesn't exist or has no tests, skip this.
+   3. Do any extra checks your folder's `NOTES.md` lists (for example a build that must succeed).
+   4. Update your folder's `NOTES.md` and your folder's block below.
+   5. Open a PR from `feature/<folder>-<task>` to `dev`. After it merges, delete the feature branch.
+9. **Release (owner only):** a PR from `dev` to `main`, merged by the owner.
+10. **Never** push to `main`, commit straight to `dev`, open a PR before the feature is done, or push failing tests, secrets or real users' audio.
 
 ## Rules for this file
 

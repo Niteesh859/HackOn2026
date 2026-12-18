@@ -12,7 +12,7 @@
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Before you push:** run the whole test suite, and it must pass. If there are no tests yet, skip this. Then update this file and the `tests/` block in `context/NOTES.md`.
+- **Before you open a PR to `dev`:** run the whole test suite, and it must pass. If there are no tests yet, skip this. Then update this file and the `tests/` block in `context/NOTES.md`.
 
 ## Format
 
