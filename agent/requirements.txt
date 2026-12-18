@@ -1,0 +1,3 @@
+strands-agents>=1.70.0
+boto3>=1.45.0
+pydantic>=2.14.0

@@ -1,0 +1,9 @@
+[
+  {"id": 1, "speaker": "main",  "start": 0.0,  "end": 6.1,  "text": "Pehle dedh cup paani chadha do, tez aanch pe.", "low_confidence_words": []},
+  {"id": 2, "speaker": "other", "start": 6.4,  "end": 8.0,  "text": "Dadi, adrak kitni?", "low_confidence_words": []},
+  {"id": 3, "speaker": "main",  "start": 12.4, "end": 19.8, "text": "Ab adrak kootke daal do, thoda sa. Elaichi bhi.", "low_confidence_words": ["kootke"]},
+  {"id": 4, "speaker": "main",  "start": 21.3, "end": 25.0, "text": "Phir patti daalo.", "low_confidence_words": []},
+  {"id": 5, "speaker": "main",  "start": 25.5, "end": 29.0, "text": "Sardi mein tulsi daal do toh aur achha lagta hai.", "low_confidence_words": []},
+  {"id": 6, "speaker": "other", "start": 29.4, "end": 30.2, "text": "Achha.", "low_confidence_words": []},
+  {"id": 7, "speaker": "main",  "start": 30.5, "end": 36.0, "text": "Ubaalo, jab tak rang achha gehra na ho jaye.", "low_confidence_words": []}
+]

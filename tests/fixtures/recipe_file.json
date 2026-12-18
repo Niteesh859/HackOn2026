@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "recipe_id": "abc123",
+  "title": "Masala chai",
+  "ingredients": [
+    {"id": "i1", "name": "water", "amount": "1.5 cups", "optional": false, "certain": true, "from_segments": [1]},
+    {"id": "i2", "name": "ginger", "amount": null, "optional": false, "certain": false, "from_segments": [3]}
+  ],
+  "steps": [
+    {"id": "s1", "order": 1, "text": "Put the water on high heat with the crushed ginger and cardamom.",
+     "cue": null, "from_segments": [1, 3], "start_seconds": 0.0},
+    {"id": "s2", "order": 2, "text": "Add the tea leaves and boil.",
+     "cue": "jab tak rang achha gehra na ho jaye", "from_segments": [4, 7], "start_seconds": 21.3}
+  ],
+  "notes": [
+    {"id": "n1", "text": "Tulsi leaves are a nice addition in winter.", "from_segments": [5]}
+  ],
+  "questions": [
+    {"id": "q1", "text": "How much ginger?", "about": "i2", "fills": "amount",
+     "reason": "underspecified", "answer": null, "state": "open"}
+  ]
+}
