@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from .contracts import build_recipe_from_segments
+from .contracts import ConfigError, build_recipe_from_segments, prepare_local_run
 from .schema import PipelineFailure, Segment
 
 
@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     - PipelineFailure -> "FAILED <reason>: <detail>" on stderr, nothing written, exit 1
     - segments file missing, unreadable, not JSON, or not a list of valid segments ->
       "cannot read segments: ..." on stderr, no model call, exit 2
+    - BEDROCK_MODEL_ID missing (env and .env) or bad MODEL_TEMPERATURE -> "setup: ..." on stderr, exit 2, no model call
     - --recipe-id given -> used as the recipe id (default "local")
     - missing positional argument -> argparse usage error (SystemExit 2)
     - any other exception (credentials, programming error) -> propagates with a traceback
@@ -48,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
         segments = [Segment.model_validate(s) for s in data]
     except (OSError, ValueError, ValidationError) as e:
         print(f"cannot read segments: {e}", file=sys.stderr)
+        return 2
+    try:
+        prepare_local_run()
+    except ConfigError as e:
+        print(f"setup: {e}", file=sys.stderr)
         return 2
     try:
         recipe = build_recipe_from_segments(segments, args.recipe_id)

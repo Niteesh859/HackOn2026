@@ -9,15 +9,31 @@ from __future__ import annotations
 import logging
 import time
 
-from . import check, extract
+from . import check, config, extract
 from .schema import AudioRef, Failure, PipelineFailure, PipelineResult, RecipeFile, Segment
 
-__all__ = ["build_recipe", "build_recipe_from_segments", "AudioRef", "PipelineResult",
+__all__ = ["build_recipe", "build_recipe_from_segments", "prepare_local_run", "ConfigError", "AudioRef", "PipelineResult",
            "RecipeFile", "Segment", "PipelineFailure"]
 
 log = logging.getLogger(__name__)
 
 MIN_MAIN_WORDS = 20  # §8 no_speech
+
+ConfigError = config.ConfigError
+
+
+def prepare_local_run() -> str:
+    """For laptop runs (run_local, evals): read the repo-root .env, then check the model is set.
+
+    Returns the model id. Never called on Lambda, where settings come from the environment.
+
+    Cases:
+    - BEDROCK_MODEL_ID in the environment or .env -> returned
+    - missing everywhere -> ConfigError (fail fast, before any case runs)
+    - bad MODEL_TEMPERATURE -> ConfigError
+    """
+    config.load_env_file()
+    return config.load().require_model_id()
 
 
 def main_word_count(segments: list[Segment]) -> int:

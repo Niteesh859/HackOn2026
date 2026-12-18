@@ -7,6 +7,7 @@ Cases:
 - RECIPE_BUCKET unset or blank -> None (only needed by later steps)
 - surrounding whitespace on any value -> stripped
 - nothing fails at import time
+- load_env_file(): repo-root .env read for local runs only; real env vars always win
 """
 
 from __future__ import annotations
@@ -14,6 +15,9 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
 
 class ConfigError(RuntimeError):
@@ -37,7 +41,7 @@ class Settings:
         - None or "" -> ConfigError
         """
         if not self.bedrock_model_id:
-            raise ConfigError("BEDROCK_MODEL_ID is not set; export it to the Bedrock model or inference-profile id to use")
+            raise ConfigError("BEDROCK_MODEL_ID is not set; put the Bedrock inference-profile id in the repo-root .env or export it")
         return self.bedrock_model_id
 
 
@@ -71,3 +75,41 @@ def load() -> Settings:
         model_temperature=_temperature(_clean("MODEL_TEMPERATURE")),
         recipe_bucket=_clean("RECIPE_BUCKET"),
     )
+
+
+def load_env_file(path: Path = DEFAULT_ENV_FILE) -> list[str]:
+    """Put KEY=value lines from a local .env into os.environ, for laptop runs (never Lambda).
+
+    Returns the names it set.
+
+    Cases:
+    - file missing -> nothing set, []
+    - blank lines and lines starting with # -> skipped
+    - line without "=" -> skipped
+    - `export KEY=value` -> same as KEY=value
+    - value wrapped in matching single or double quotes -> quotes removed, kept verbatim inside
+    - unquoted value followed by whitespace + # -> the comment is dropped (`KEY=   # note` is empty)
+    - KEY already set in the environment (even blank) -> left as is (real env wins)
+    - empty value (KEY=) -> not set, so the setting stays unset
+    """
+    if not path.is_file():
+        return []
+    names = []
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
+        key, value = (part.strip() for part in line.split("=", 1))
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        elif value.startswith("#"):
+            value = ""
+        else:
+            value = value.split(" #", 1)[0].split("\t#", 1)[0].strip()
+        if not key or not value or key in os.environ:
+            continue
+        os.environ[key] = value
+        names.append(key)
+    return names

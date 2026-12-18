@@ -11,6 +11,12 @@ FIX = Path(__file__).resolve().parents[1] / "fixtures"
 SEGMENTS = FIX / "segments.json"
 
 
+@pytest.fixture(autouse=True)
+def fake_setup(monkeypatch):
+    # no real .env or model id in tests: the setup step is faked unless a test overrides it
+    monkeypatch.setattr(run_local, "prepare_local_run", lambda: "fake-model")
+
+
 def fixture_recipe():
     return RecipeFile.model_validate(json.loads((FIX / "recipe_file.json").read_text()))
 
@@ -76,3 +82,15 @@ def test_missing_argument_is_usage_error():
     with pytest.raises(SystemExit) as e:
         run_local.main([])
     assert e.value.code == 2
+
+
+def test_missing_model_setup_exits_2_without_a_model_call(monkeypatch, capsys):
+    from agent.contracts import ConfigError
+    def no_model():
+        raise ConfigError("BEDROCK_MODEL_ID is not set")
+    calls = []
+    monkeypatch.setattr(run_local, "prepare_local_run", no_model)
+    monkeypatch.setattr(run_local, "build_recipe_from_segments", lambda s, r: calls.append(1))
+    assert run_local.main([str(SEGMENTS)]) == 2
+    assert "setup: BEDROCK_MODEL_ID is not set" in capsys.readouterr().err
+    assert calls == []

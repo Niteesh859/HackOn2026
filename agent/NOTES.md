@@ -50,7 +50,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Model | _TBD_ | | TBD | env `BEDROCK_MODEL_ID` (+ `AWS_REGION`), read in `config.py` only |
 | Transcription (B1) | Amazon Transcribe | | decided | no custom vocabulary; `hi-IN` + `en-IN` language id (spec §2) |
 | Validation | pydantic | 2.14 | decided | `schema.py` |
-| AWS SDK | boto3 + `botocore[crt]` | 1.45 | decided | crt needed for `aws login` credentials |
+| AWS SDK | boto3 + `botocore[crt]` | 1.45 | decided | crt needed for `aws login` credentials; in `requirements.txt` |
 | Tests | pytest | 9.2 | decided | see `tests/NOTES.md` |
 | Dependencies | `agent/requirements.txt` | | | |
 
@@ -94,7 +94,9 @@ What other folders need to know about this one.
 What an agent with no prior context needs to start work here.
 
 - **Install:** `uv venv agent/.venv --python 3.14 && uv pip install --python agent/.venv/bin/python -r agent/requirements.txt pytest`
-- **Run locally (real model):** `aws login`, set `BEDROCK_MODEL_ID`, then `agent/.venv/bin/python -m agent.run_local evals/cases/C01/segments.json`
+- **Run locally (real model):** `aws login`; put `BEDROCK_MODEL_ID` + `AWS_REGION` in repo-root `.env` (see `.env.example`; real env vars win); smoke test `agent/.venv/bin/python -m agent.run_local tests/fixtures/segments.json` (1 model call); evals `python -m evals.run`
+- **Local setup check:** `contracts.prepare_local_run()` loads `.env` and fails fast with `ConfigError`; Lambda never calls it
+- **IAM for local runs:** `bedrock:InvokeModel` + `bedrock:InvokeModelWithResponseStream` on the inference profile and its foundation models (Strands streams by default)
 - **Tests:** `agent/.venv/bin/python -m pytest tests/agent -q` (from repo root)
 - **Logging:** `contracts` writes one INFO line per step: `recipe=<id> step=extract|check outcome=<ok|reason> duration=`; per-attempt lines in `extract` are DEBUG
 - **Retry budget:** `extract.extract` makes at most 2 model calls; an attempt is invalid on schema errors or any `check.rule_errors` (passed in as `accept`)
@@ -114,6 +116,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-18 · Run locally on Bedrock
+- Did: `config.load_env_file()` (repo-root `.env`, real env wins); `contracts.prepare_local_run()`; `run_local` and `evals.run` fail fast on missing setup
+- Did: `botocore[crt]` in `requirements.txt`; Bedrock keys in `.env.example`
+- Exposes: `contracts.prepare_local_run`, `contracts.ConfigError` — function — working
+- Affects: evals (`evals/run.py` calls `prepare_local_run` before real runs)
+- Open: baseline needs a model id + `aws login`
 
 ### 2026-12-18 · Every function cased and tested
 - Did: `Cases:` docstrings on every function; tests for every module (162); 9 bugs fixed, each with a regression test

@@ -156,3 +156,16 @@ def test_failure_logs_reason_but_no_transcript_or_detail(caplog):
     for seg in load_segments():
         assert seg.text not in lines[0]
     assert "i2" not in lines[0]
+
+
+def test_prepare_local_run_returns_model_id_from_env(monkeypatch):
+    monkeypatch.setattr(contracts.config, "load_env_file", lambda: [])
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "some-profile")
+    assert contracts.prepare_local_run() == "some-profile"
+
+
+def test_prepare_local_run_without_model_id_raises_config_error(monkeypatch):
+    monkeypatch.setattr(contracts.config, "load_env_file", lambda: [])
+    monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
+    with pytest.raises(contracts.ConfigError):
+        contracts.prepare_local_run()

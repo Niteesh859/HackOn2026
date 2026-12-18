@@ -1,5 +1,6 @@
 """agent/config.py: settings come from env vars, with clear errors for bad values."""
 import dataclasses
+import os
 
 import pytest
 
@@ -85,3 +86,53 @@ def test_load_reads_env_each_time(monkeypatch):
     assert config.load().recipe_bucket is None
     monkeypatch.setenv("RECIPE_BUCKET", "b")
     assert config.load().recipe_bucket == "b"
+
+
+# ---- load_env_file (local .env for laptop runs) ----
+
+
+@pytest.fixture(autouse=True)
+def private_environ(monkeypatch):
+    # load_env_file writes os.environ directly; give each test its own copy so nothing
+    # leaks into later tests (regression: a leaked BEDROCK_MODEL_ID hid run_local failures)
+    monkeypatch.setattr(os, "environ", dict(os.environ))
+
+def test_env_file_missing_sets_nothing(tmp_path):
+    assert config.load_env_file(tmp_path / "nope.env") == []
+
+
+def test_env_file_sets_values_and_skips_comments_blanks_and_bad_lines(tmp_path, monkeypatch):
+    for k in ("BEDROCK_MODEL_ID", "AWS_REGION", "MODEL_TEMPERATURE", "ODD"):
+        monkeypatch.delenv(k, raising=False)
+    f = tmp_path / ".env"
+    f.write_text("# comment\n\nBEDROCK_MODEL_ID=apac.some-model\nexport AWS_REGION = 'ap-southeast-2'\nnot a line\nMODEL_TEMPERATURE=\n")
+    assert config.load_env_file(f) == ["BEDROCK_MODEL_ID", "AWS_REGION"]
+    s = config.load()
+    assert s.bedrock_model_id == "apac.some-model" and s.aws_region == "ap-southeast-2"
+    assert "MODEL_TEMPERATURE" not in os.environ
+
+
+def test_env_file_never_overrides_real_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "from-shell")
+    f = tmp_path / ".env"
+    f.write_text("BEDROCK_MODEL_ID=from-file\n")
+    assert config.load_env_file(f) == []
+    assert config.load().bedrock_model_id == "from-shell"
+
+
+def test_env_file_inline_comment_is_not_a_value(tmp_path, monkeypatch):
+    # regression: `KEY=   # note` (as in .env.example) must not set KEY to the comment
+    monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
+    monkeypatch.delenv("AWS_REGION", raising=False)
+    f = tmp_path / ".env"
+    f.write_text("BEDROCK_MODEL_ID=   # inference profile id\nAWS_REGION=us-east-1  # region\n")
+    assert config.load_env_file(f) == ["AWS_REGION"]
+    assert config.load().aws_region == "us-east-1"
+
+
+def test_env_file_quoted_value_keeps_hash(tmp_path, monkeypatch):
+    monkeypatch.delenv("ODD", raising=False)
+    f = tmp_path / ".env"
+    f.write_text('ODD="a #b"\n')
+    config.load_env_file(f)
+    assert os.environ["ODD"] == "a #b"
