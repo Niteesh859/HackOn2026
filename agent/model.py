@@ -14,12 +14,24 @@ from .schema import DraftRecipe
 
 
 def _build_agent(system_prompt: str):
+    """Build a Strands Agent on Bedrock from config.
+
+    Cases:
+    - BEDROCK_MODEL_ID unset -> config.ConfigError, raised before Strands is imported
+      or any model / agent is built
+    - bad MODEL_TEMPERATURE -> config.ConfigError
+    - AWS_REGION unset -> region_name=None (Strands picks its default region)
+    - otherwise -> Agent with BedrockModel(model_id, region_name, temperature), no tools,
+      no callback handler (no streaming to stdout)
+    """
+    settings = config.load()
+    model_id = settings.require_model_id()
+
     from strands import Agent
     from strands.models import BedrockModel
 
-    settings = config.load()
     model = BedrockModel(
-        model_id=settings.require_model_id(),
+        model_id=model_id,
         region_name=settings.aws_region,
         temperature=settings.model_temperature,
     )
@@ -33,7 +45,7 @@ def call_extract_model(system_prompt: str, user_text: str) -> dict:
     - model returns a valid DraftRecipe -> its model_dump()
     - Strands cannot parse the output (StructuredOutputException) -> raised to the caller
     - Strands stops at the structured-output attempt limit (no output) -> ValueError
-    - BEDROCK_MODEL_ID unset -> config.ConfigError
+    - BEDROCK_MODEL_ID unset -> config.ConfigError, no agent built
     No retries here: extract.py owns the single retry.
     """
     agent = _build_agent(system_prompt)
