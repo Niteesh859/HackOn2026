@@ -22,6 +22,13 @@ _DETAIL_LIMIT = 300
 
 
 def _duplicate_ids(ids: list[str]) -> list[str]:
+    """Ids that occur more than once, each listed once, in first-repeat order.
+
+    Cases:
+    - empty or one id -> []
+    - all distinct -> []
+    - an id three times -> listed once
+    """
     seen: set[str] = set()
     dups: list[str] = []
     for item_id in ids:
@@ -44,11 +51,18 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     - step orders not exactly 1..N (gap, duplicate, or not starting at 1) -> error
     - from_segments id not in segments (ingredient, step or note) -> error
     - from_segments id belongs to an `other` speaker segment -> error
-    - question `about` id is not an ingredient or step id -> error
+    - the same segment id twice in one from_segments -> fine (harmless; kept as given)
+    - question `about` id is not an ingredient or step id (unknown, or a note id) -> error
     - question fills="amount" with about null or about a step -> error
     - ingredient with amount null and zero open fills="amount" questions about it -> error
     - ingredient with amount null and two or more such questions -> error
     - zero ingredients / notes / questions -> fine (only steps are required)
+    - title only whitespace -> error
+
+    Not checked here (not reliably code-checkable): `certain` must be false when the amount
+    or ingredient came from a low-confidence word. The model translates names and amounts
+    ("adrak" -> "ginger", "dedh" -> "1.5"), so a cited segment having low-confidence words
+    does not tell us the word mattered. Left to the prompt (rule 8) and evals.
     """
     errors: list[str] = []
 
@@ -108,6 +122,7 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
 
 
 def _truncate(text: str) -> str:
+    """Cases: up to 300 chars -> unchanged; longer -> first 297 chars + "..." (300 total)."""
     return text if len(text) <= _DETAIL_LIMIT else text[: _DETAIL_LIMIT - 3] + "..."
 
 
@@ -122,6 +137,7 @@ def check(draft: DraftRecipe, segments: list[Segment], recipe_id: str) -> Recipe
       steps sorted by order, each step's start_seconds = min start of its from_segments,
       questions with answer=None and state="open"
     - ingredient with amount null but certain True -> certain forced False (not an error)
+    - is_recipe False with rule-breaking lists -> still not_a_recipe (checked first)
     - empty recipe_id -> pydantic ValidationError (caller bug, not an expected failure)
     """
     if not draft.is_recipe:

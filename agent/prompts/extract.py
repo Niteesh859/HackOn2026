@@ -51,8 +51,12 @@ def render_segments(segments: Iterable) -> str:
 
     Cases:
     - no segments -> empty string
+    - one segment -> one line, no trailing newline
+    - many segments -> one line each, in the given order, joined by "\n"
     - segment with low_confidence_words -> suffix "  (low confidence: a, b)"
     - segment without -> no suffix
+    - start/end -> one decimal ("0.0-6.1")
+    - text is copied as given (prepare.py never puts newlines in it)
     """
     lines = []
     for s in segments:
@@ -67,8 +71,9 @@ def build_user_message(segments: Iterable, previous_error: str | None = None) ->
     """The user message for the extract call. On a retry, the previous error is appended.
 
     Cases:
-    - first attempt (previous_error None) -> segments only
+    - first attempt (previous_error None or "") -> "Segments:\n" + rendered segments only
     - retry -> segments plus the error text, asking the model to fix it
+    - no segments -> "Segments:\n" (the model should answer is_recipe False)
     """
     text = "Segments:\n" + render_segments(segments)
     if previous_error:

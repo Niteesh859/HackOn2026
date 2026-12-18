@@ -60,7 +60,16 @@ def extract(
       with the error appended to the user message
     - second invalid -> Failure(reason="model_output_invalid", detail=<last error>)
     - call raises any other exception (programming error, credentials, network) -> propagates
+      at once, no second call
+    - accept() raises -> propagates (a bug in the caller's rules)
+    - accept() returns "" -> accepted, same as None
+    - call_model returns a DraftRecipe instance -> used as-is; a dict -> validated
+    - call_model returns None / a list / a string -> fails validation -> counts as invalid
     - empty segments -> still sent; the model should answer is_recipe False
+    - failure detail is the last error, cut to 500 chars
+
+    Logging: per-attempt lines are DEBUG only (they carry no recipe id, and error text may
+    quote model output). contracts.py logs the one INFO line for this step (§12).
     """
     if call_model is None:
         call_model = _default_call_model
@@ -77,7 +86,7 @@ def extract(
             error = f"{type(exc).__name__}: {exc}"
             draft = None
         finally:
-            log.info("step=extract attempt=%d duration=%.2fs", attempt, time.monotonic() - started)
+            log.debug("step=extract attempt=%d duration=%.2fs", attempt, time.monotonic() - started)
 
         if draft is not None:
             rejection = accept(draft) if accept is not None else None

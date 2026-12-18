@@ -1,6 +1,9 @@
 """Step 3 (extract) with a fake model. No network, no Strands call."""
 import json
+import logging
 from pathlib import Path
+
+import pytest
 
 from agent.extract import extract
 from agent.prompts.extract import EXTRACT_PROMPT
@@ -106,3 +109,84 @@ def test_prompt_states_all_ten_rules():
     ]
     missing = [k for k in key_phrases if k not in p]
     assert not missing, missing
+
+
+def test_first_message_has_no_retry_text():
+    fake = FakeModel(fixture_draft())
+    extract(load_segments(), call_model=fake)
+    assert "rejected" not in fake.calls[0][1]
+
+
+def test_unexpected_exception_propagates_without_retry():
+    fake = FakeModel(RuntimeError("bug"), fixture_draft())
+    with pytest.raises(RuntimeError):
+        extract(load_segments(), call_model=fake)
+    assert len(fake.calls) == 1
+
+
+def test_accept_raising_propagates():
+    def accept(draft):
+        raise KeyError("bug in rules")
+
+    with pytest.raises(KeyError):
+        extract(load_segments(), call_model=FakeModel(fixture_draft()), accept=accept)
+
+
+def test_accept_rejects_twice_is_failure_with_last_error():
+    fake = FakeModel(fixture_draft(), fixture_draft())
+    verdicts = ["first problem", "second problem"]
+    result = extract(load_segments(), call_model=fake, accept=lambda d: verdicts.pop(0))
+    assert isinstance(result, Failure)
+    assert result.reason == "model_output_invalid"
+    assert result.detail == "second problem"
+    assert len(fake.calls) == 2
+
+
+def test_accept_empty_string_accepts():
+    fake = FakeModel(fixture_draft())
+    result = extract(load_segments(), call_model=fake, accept=lambda d: "")
+    assert isinstance(result, DraftRecipe)
+    assert len(fake.calls) == 1
+
+
+def test_draft_instance_is_used_as_is():
+    draft = DraftRecipe.model_validate(fixture_draft())
+    result = extract(load_segments(), call_model=FakeModel(draft))
+    assert result is draft
+
+
+def test_none_output_twice_is_model_output_invalid():
+    fake = FakeModel(None, None)
+    result = extract(load_segments(), call_model=fake)
+    assert isinstance(result, Failure)
+    assert result.reason == "model_output_invalid"
+    assert len(fake.calls) == 2
+
+
+def test_structured_output_exception_counts_as_invalid():
+    exceptions = pytest.importorskip("strands.types.exceptions")
+    fake = FakeModel(exceptions.StructuredOutputException("no parse"), fixture_draft())
+    result = extract(load_segments(), call_model=fake)
+    assert isinstance(result, DraftRecipe)
+    assert len(fake.calls) == 2
+
+
+def test_empty_segments_are_still_sent():
+    fake = FakeModel({"is_recipe": False})
+    result = extract([], call_model=fake)
+    assert result.is_recipe is False
+    assert fake.calls[0][1] == "Segments:\n"
+
+
+def test_failure_detail_is_cut_to_500_chars():
+    fake = FakeModel(fixture_draft(), fixture_draft())
+    result = extract(load_segments(), call_model=fake, accept=lambda d: "x" * 900)
+    assert len(result.detail) == 500
+
+
+def test_extract_logs_nothing_at_info(caplog):
+    # Regression: extract logged one INFO line per attempt without the recipe id (§12).
+    caplog.set_level(logging.INFO, logger="agent")
+    fake = FakeModel({"steps": "nope"}, fixture_draft())
+    extract(load_segments(), call_model=fake)
+    assert [r for r in caplog.records if r.levelno >= logging.INFO] == []

@@ -15,11 +15,25 @@ import logging
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from .contracts import build_recipe_from_segments
 from .schema import PipelineFailure, Segment
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Read a segments file, run steps 3-4, print or write the recipe file.
+
+    Cases:
+    - success, no --out -> recipe JSON on stdout, exit 0
+    - success, --out PATH -> recipe JSON written to PATH, a one-line summary on stderr, exit 0
+    - PipelineFailure -> "FAILED <reason>: <detail>" on stderr, nothing written, exit 1
+    - segments file missing, unreadable, not JSON, or not a list of valid segments ->
+      "cannot read segments: ..." on stderr, no model call, exit 2
+    - --recipe-id given -> used as the recipe id (default "local")
+    - missing positional argument -> argparse usage error (SystemExit 2)
+    - any other exception (credentials, programming error) -> propagates with a traceback
+    """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("segments", type=Path, help="JSON list of segments")
     ap.add_argument("--recipe-id", default="local")
@@ -27,7 +41,14 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 
-    segments = [Segment.model_validate(s) for s in json.loads(args.segments.read_text())]
+    try:
+        data = json.loads(args.segments.read_text())
+        if not isinstance(data, list):
+            raise ValueError("expected a JSON list of segments")
+        segments = [Segment.model_validate(s) for s in data]
+    except (OSError, ValueError, ValidationError) as e:
+        print(f"cannot read segments: {e}", file=sys.stderr)
+        return 2
     try:
         recipe = build_recipe_from_segments(segments, args.recipe_id)
     except PipelineFailure as e:

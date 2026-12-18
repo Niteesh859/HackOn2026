@@ -1,5 +1,6 @@
 """build_recipe_from_segments wires extract + check (fake model, no network)."""
 import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -55,3 +56,103 @@ def test_model_saying_no_recipe_is_not_a_recipe():
     with pytest.raises(PipelineFailure) as e:
         contracts.build_recipe_from_segments(load_segments(), "r1", call_model=lambda s, u: {"is_recipe": False})
     assert e.value.reason == "not_a_recipe"
+
+
+def words_segment(seg_id, speaker, count):
+    return Segment(id=seg_id, speaker=speaker, start=0, end=1, text=" ".join(["word"] * count))
+
+
+def test_main_word_count():
+    assert contracts.main_word_count([]) == 0
+    assert contracts.main_word_count([words_segment(1, "other", 30)]) == 0
+    assert contracts.main_word_count([Segment(id=1, speaker="main", start=0, end=1, text="   ")]) == 0
+    assert contracts.main_word_count([Segment(id=1, speaker="main", start=0, end=1, text="ek  do\tteen\nchaar")]) == 4
+    assert contracts.main_word_count([words_segment(1, "main", 3), words_segment(2, "main", 5)]) == 8
+
+
+def test_no_segments_is_no_speech():
+    with pytest.raises(PipelineFailure) as e:
+        contracts.build_recipe_from_segments([], "r1", call_model=lambda s, u: {"is_recipe": False})
+    assert e.value.reason == "no_speech"
+
+
+def test_19_main_words_is_no_speech_and_20_reaches_the_model():
+    calls = []
+    def fake(s, u):
+        calls.append(1)
+        return {"is_recipe": False}
+    with pytest.raises(PipelineFailure) as e:
+        contracts.build_recipe_from_segments([words_segment(1, "main", 19)], "r1", call_model=fake)
+    assert e.value.reason == "no_speech" and calls == []
+    with pytest.raises(PipelineFailure) as e:
+        contracts.build_recipe_from_segments([words_segment(1, "main", 20)], "r1", call_model=fake)
+    assert e.value.reason == "not_a_recipe" and calls == [1]
+
+
+def test_not_a_recipe_is_not_retried():
+    calls = []
+    def fake(s, u):
+        calls.append(1)
+        return {"is_recipe": False}
+    with pytest.raises(PipelineFailure):
+        contracts.build_recipe_from_segments(load_segments(), "r1", call_model=fake)
+    assert len(calls) == 1
+
+
+def test_rule_breaking_draft_then_good_draft_succeeds():
+    bad = fixture_draft()
+    bad["questions"] = []
+    outputs = [bad, fixture_draft()]
+    recipe = contracts.build_recipe_from_segments(load_segments(), "r1", call_model=lambda s, u: outputs.pop(0))
+    assert recipe.recipe_id == "r1" and outputs == []
+
+
+def test_unexpected_model_error_propagates():
+    def fake(s, u):
+        raise RuntimeError("no credentials")
+    with pytest.raises(RuntimeError):
+        contracts.build_recipe_from_segments(load_segments(), "r1", call_model=fake)
+
+
+def test_empty_recipe_id_raises_before_any_model_call():
+    # Regression: a blank recipe_id used to cost a model call before check() rejected it.
+    calls = []
+    def fake(s, u):
+        calls.append(1)
+        return fixture_draft()
+    for bad_id in ("", "  "):
+        with pytest.raises(ValueError):
+            contracts.build_recipe_from_segments(load_segments(), bad_id, call_model=fake)
+    assert calls == []
+
+
+def info_lines(caplog):
+    return [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
+
+
+def test_logs_one_info_line_per_step_with_recipe_id(caplog):
+    # Regression: on success the extract step logged no line with the recipe id,
+    # and extract logged one INFO line per attempt (§12: one line per step).
+    caplog.set_level(logging.INFO, logger="agent")
+    bad = fixture_draft()
+    bad["questions"] = []
+    outputs = [bad, fixture_draft()]
+    contracts.build_recipe_from_segments(load_segments(), "abc123", call_model=lambda s, u: outputs.pop(0))
+    lines = info_lines(caplog)
+    assert len(lines) == 2
+    assert lines[0].startswith("recipe=abc123 step=extract outcome=ok duration=")
+    assert lines[1].startswith("recipe=abc123 step=check outcome=ok duration=")
+
+
+def test_failure_logs_reason_but_no_transcript_or_detail(caplog):
+    caplog.set_level(logging.INFO, logger="agent")
+    bad = fixture_draft()
+    bad["questions"] = []
+    with pytest.raises(PipelineFailure):
+        contracts.build_recipe_from_segments(load_segments(), "abc123", call_model=lambda s, u: bad)
+    lines = info_lines(caplog)
+    assert len(lines) == 1
+    assert lines[0].startswith("recipe=abc123 step=extract outcome=model_output_invalid duration=")
+    for seg in load_segments():
+        assert seg.text not in lines[0]
+    assert "i2" not in lines[0]

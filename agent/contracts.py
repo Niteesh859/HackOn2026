@@ -21,6 +21,14 @@ MIN_MAIN_WORDS = 20  # §8 no_speech
 
 
 def main_word_count(segments: list[Segment]) -> int:
+    """Count whitespace-separated words spoken by `main` segments.
+
+    Cases:
+    - no segments -> 0
+    - only `other` segments -> 0
+    - empty or whitespace-only text -> 0 for that segment
+    - repeated spaces, tabs or newlines -> not counted as words
+    """
     return sum(len(s.text.split()) for s in segments if s.speaker == "main")
 
 
@@ -30,12 +38,20 @@ def build_recipe_from_segments(segments: list[Segment], recipe_id: str, *, call_
     `call_model` replaces the Bedrock call (tests pass a fake); None uses agent.model.
 
     Cases:
+    - empty or blank recipe_id -> ValueError (caller bug), before any model call
     - fewer than 20 words from main speakers (incl. no segments) -> PipelineFailure(no_speech), no model call
+    - exactly 20 main words -> goes on to the model
     - model output invalid twice (schema or check rules) -> PipelineFailure(model_output_invalid)
-    - model says no cooking instructions -> PipelineFailure(not_a_recipe)
+    - model says no cooking instructions -> PipelineFailure(not_a_recipe); never retried
+    - call_model raises an unexpected exception -> propagates (programming error)
     - valid draft -> RecipeFile with start_seconds computed and questions open
+
+    Logging (§12): exactly one INFO line per step, `recipe=<id> step=<extract|check>
+    outcome=<ok|reason> duration=<s>`, success or failure. No transcript text, no
+    failure detail (it can quote model output) at INFO.
     """
-    t0 = time.monotonic()
+    if not recipe_id or not recipe_id.strip():
+        raise ValueError("recipe_id must be a non-empty string")
     words = main_word_count(segments)
     if words < MIN_MAIN_WORDS:
         raise PipelineFailure("no_speech", f"{words} words from the main speaker (need {MIN_MAIN_WORDS})")
@@ -45,14 +61,17 @@ def build_recipe_from_segments(segments: list[Segment], recipe_id: str, *, call_
             return None  # a valid answer; check() turns it into not_a_recipe
         return "; ".join(check.rule_errors(draft, segments)) or None
 
+    t0 = time.monotonic()
     draft = extract.extract(segments, call_model=call_model, accept=accept)
+    outcome = draft.reason if isinstance(draft, Failure) else "ok"
+    log.info("recipe=%s step=extract outcome=%s duration=%.2fs", recipe_id, outcome, time.monotonic() - t0)
     if isinstance(draft, Failure):
-        log.info("recipe=%s step=extract outcome=%s duration=%.2fs", recipe_id, draft.reason, time.monotonic() - t0)
         raise PipelineFailure(draft.reason, draft.detail)
 
     t1 = time.monotonic()
     result = check.check(draft, segments, recipe_id)
-    log.info("recipe=%s step=check duration=%.3fs", recipe_id, time.monotonic() - t1)
+    outcome = result.reason if isinstance(result, Failure) else "ok"
+    log.info("recipe=%s step=check outcome=%s duration=%.3fs", recipe_id, outcome, time.monotonic() - t1)
     if isinstance(result, Failure):
         raise PipelineFailure(result.reason, result.detail)
     return result

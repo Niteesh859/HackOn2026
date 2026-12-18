@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
+
 from agent import check, schema
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -160,3 +163,95 @@ def test_long_detail_is_truncated():
     draft["notes"][0]["from_segments"] = list(range(100, 140))
     result = run(draft)
     assert len(result.detail) <= 300
+
+
+def test_about_a_note_id_fails():
+    draft = load_draft_dict()
+    draft["questions"].append(
+        {"id": "q2", "text": "When in winter?", "about": "n1", "fills": "note", "reason": "unsaid"}
+    )
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert "q2 is about unknown id n1" in result.detail
+
+
+def test_amount_question_about_nothing_fails():
+    draft = load_draft_dict()
+    draft["questions"].append(
+        {"id": "q2", "text": "How much?", "about": None, "fills": "amount", "reason": "underspecified"}
+    )
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert "q2 fills amount but is not about an ingredient" in result.detail
+
+
+def test_step_order_duplicate_fails():
+    draft = load_draft_dict()
+    draft["steps"][1]["order"] = 1
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert "step orders must be 1..2, got [1, 1]" in result.detail
+
+
+def test_step_order_not_starting_at_one_fails():
+    draft = load_draft_dict()
+    draft["steps"][0]["order"] = 2
+    draft["steps"][1]["order"] = 3
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert "step orders must be 1..2, got [2, 3]" in result.detail
+
+
+def test_blank_title_is_invalid():
+    draft = load_draft_dict()
+    draft["title"] = "   "
+    errors = check.rule_errors(schema.DraftRecipe(**draft), load_segments())
+    assert errors == ["title is missing"]
+
+
+def test_same_segment_twice_in_from_segments_is_accepted():
+    draft = load_draft_dict()
+    draft["steps"][1]["from_segments"] = [7, 4, 7]
+    result = run(draft)
+    assert isinstance(result, schema.RecipeFile)
+    assert result.steps[1].start_seconds == 21.3
+
+
+def test_zero_ingredients_notes_and_questions_pass():
+    draft = load_draft_dict()
+    draft["ingredients"] = []
+    draft["notes"] = []
+    draft["questions"] = []
+    result = run(draft)
+    assert isinstance(result, schema.RecipeFile)
+    assert result.questions == []
+
+
+def test_not_a_recipe_wins_over_rule_errors():
+    draft = load_draft_dict()
+    draft["is_recipe"] = False
+    draft["questions"] = []  # would break the null-amount rule
+    assert run(draft).reason == "not_a_recipe"
+
+
+def test_questions_come_out_open_with_no_answer():
+    result = run(load_draft_dict())
+    assert [(q.state, q.answer) for q in result.questions] == [("open", None)]
+
+
+def test_duplicate_ids_helper():
+    assert check._duplicate_ids([]) == []
+    assert check._duplicate_ids(["i1"]) == []
+    assert check._duplicate_ids(["i1", "i2"]) == []
+    assert check._duplicate_ids(["i1", "i2", "i1", "i1", "i2"]) == ["i1", "i2"]
+
+
+def test_truncate_boundary():
+    assert check._truncate("x" * 300) == "x" * 300
+    cut = check._truncate("x" * 301)
+    assert len(cut) == 300 and cut.endswith("...")
+
+
+def test_empty_recipe_id_is_a_caller_bug():
+    with pytest.raises(ValidationError):
+        check.check(schema.DraftRecipe(**load_draft_dict()), load_segments(), "")
