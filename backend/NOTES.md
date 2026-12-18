@@ -1,19 +1,22 @@
 # backend/ notes
 
-**What it is for:** Joins the user, storage, transcription and the agent. Owns the data, the auth checks and the pipeline steps.
+**What it is for:** The clerical side (A in `context/overview.md`): records, files, permissions and the hand-off to the agent. It follows rules, not judgement: the same input always gives the same result.
 **Owner:** _unassigned_ · **Last updated:** _never_
 
 ## Instructions for agents
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
-- The calls the frontend expects are listed under "Endpoints to keep in mind" in `context/overview.md`. Turn them into `context/api-contract.md` before you build the routes.
+- Read "Backend: how the work is organised" in `context/overview.md`. This folder is the **clerical side (A1–A5)**. Every route and function belongs to one branch, so name the branch in its docstring.
+- **Design for every case.** Before you write an API or a logic function, list every case it can meet (decision table, state transitions, boundaries, bad paths). Put the list in its docstring under `Cases:` and make the code handle each one. How: `context/testing.md` → "Design for every case".
+- Read `context/testing.md`. The **Testing** section below is your part of it.
 - Keep this file current while you work, not only at the end:
   - Replace `_TBD_` as soon as you know the answer. If you don't know, leave it. Never guess.
   - When you add a library, tool or version, add it to **Tech stack** in the same commit.
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Before you open a PR to `dev`:** run the tests in `tests/backend/`, and they must all pass. If that folder doesn't exist or has no tests, skip this. Then update this file and the `backend/` block in `context/NOTES.md`.
+- **Every error becomes a test.** If you hit an error (crash, wrong result, bad reply) and it can be tested, add a test that reproduces it to `tests/backend/` with the fix, so it can never come back. Never fix a testable error without one.
+- **Before you open a PR to `dev`:** run `tests/backend/`, and every test must pass. If there are no tests yet, skip this. Then update this file and the `backend/` block in `context/NOTES.md`.
 
 ## Format
 
@@ -41,39 +44,70 @@ Status: `decided | likely | TBD`. Add a row for every library or service you int
 | Part | Choice | Version | Status | Notes |
 |---|---|---|---|---|
 | Language | Python | _TBD_ | decided | |
-| Compute | AWS Lambda | | decided | `api`, `start_transcription`, `run_agent` |
-| HTTP API | API Gateway | | likely | REST or HTTP API: TBD |
+| Web framework | Flask | _TBD_ | decided | HTTP routes in `functions/api/handler.py` |
+| Flask hosting | _TBD_ | | TBD | e.g. Lambda through a WSGI adapter, or a container |
+| Background jobs | AWS Lambda | | likely | the A4 hand-off to `agent/` |
 | Auth | Amazon Cognito | | decided | |
 | Database | DynamoDB | | decided | |
 | File storage | S3 | | decided | |
-| Transcription | Amazon Transcribe | | decided | no custom vocabulary |
-| Events | EventBridge | | likely | tells `run_agent` that Transcribe has finished |
+| Events | EventBridge | | likely | job status events |
 | AWS SDK | boto3 | _TBD_ | likely | |
+| Tests | pytest, moto | _TBD_ | likely | see `tests/NOTES.md` |
 | Dependencies | `backend/requirements.txt` | | | |
+
+## Branches
+
+From `context/overview.md`. Files are the planned homes; update them as they're built.
+
+- **A1 People and permissions:** confirm the login token, check ownership, apply the public or private rule → `shared/auth.py`
+- **A2 Recipe records:** create, list mine, list public, get, edit, finalise, change visibility, delete → `shared/recipes_table.py`
+- **A3 Files:** upload link, owner-only playback link, remove files on delete → `shared/storage.py`
+- **A4 Jobs:** notice new audio, start the job, record each status, record failures, retry, store the recipe file → `functions/start_transcription/`, `functions/run_agent/`
+- **A5 Questions and answers:** list open questions, save an answer into its recipe line, mark one as skipped → _TBD_
+
+Boundary rules:
+- Only A4 talks to `agent/`.
+- The backend never handles a transcript. Transcription is part of the agent (B1).
+- Answers are handled here in A5. Nothing in `agent/` runs when a user answers.
+
+## Testing
+
+Full plan: `context/testing.md`. Your part:
+
+- **Unit tests** in `tests/backend/`:
+  - **A1:** the 4 cases of owner or not × private or public.
+  - **A4:** every allowed status change works; every other one is refused.
+  - **A5:** an answer lands in the right recipe line; skip works; a question can't be answered twice.
+- **Integration tests** in `tests/backend/`, with a fake database and a fake agent:
+  1. Recipe lifecycle: create, list, get, edit, delete; a second user sees none of it.
+  2. Public listing: a recipe shows under public only after it's made public.
+  3. Job hand-off: an "audio arrived" event starts the job and moves the status; the fake agent returns `tests/fixtures/sample-recipe.json`.
+  4. Questions flow: recipe stored, questions listed, answered, recipe line updated, finalised.
+- **No tests for** Flask route handlers, config, response shaping, or code that only passes data through.
+- **Fakes only:** no real AWS, no real agent, no LLM.
 
 ## Handoff
 What other folders need to know about this one.
 
 - **Routes:** _TBD_ (method, path, auth, request, response, errors; must match `context/api-contract.md`)
-- **DynamoDB table:** _TBD_ (keys, indexes, query patterns; code in `shared/recipes_table.py`)
-- **S3 layout:** _TBD_ (key patterns, e.g. `audio/{userId}/{recipeId}`, `transcripts/...`)
-- **Status flow:** _TBD_ (status names and which function writes each; record them in `context/recipe-schema.md`)
-- **Agent call:** _TBD_ (how `run_agent` imports and packages `agent/`)
-- **For infra:** _TBD_ (handler paths, env vars each function reads, IAM permissions each function needs)
+- **Status flow:** _TBD_ (status names and the allowed changes; A4 tests follow this table; record it in `context/recipe-schema.md`)
+- **DynamoDB table:** _TBD_ (keys, indexes, query patterns)
+- **S3 layout:** _TBD_ (key patterns, e.g. `audio/{userId}/{recipeId}`, `recipes/{recipeId}.json`)
+- **Agent hand-off:** _TBD_ (how A4 calls `agent/` and receives the recipe file)
+- **For infra:** _TBD_ (how Flask is hosted, handler paths, env vars each function reads, IAM permissions each one needs)
 
 ## Dev context
 What an agent with no prior context needs to start work here.
 
-- **Install / run a handler locally:** _TBD_ (commands, and where sample events live)
+- **Install / run locally:** _TBD_ (e.g. `flask --app functions/api/handler run`)
 - **User ID source:** _TBD_ (likely the Cognito `sub` claim, read in `shared/auth.py`)
-- **Transcribe settings:** _TBD_ (language codes or language detection)
 - **Reply shape:** _TBD_ (success and error JSON from `shared/responses.py`)
 - **Retry for failed recipes:** _TBD_ (its own call, or part of `PATCH /recipes/{id}`)
 
 Rules:
 - `shared/config.py` is the only file that reads environment settings.
 - All DynamoDB access goes through `shared/recipes_table.py`. All S3 access goes through `shared/storage.py`.
-- `functions/api/handler.py` stays thin: parse the request, call shared code, reply.
+- Flask routes stay thin: parse the request, call shared code, reply.
 - S3 and EventBridge can deliver an event twice, so every handler must be safe to run again.
 
 ## Open

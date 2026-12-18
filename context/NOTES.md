@@ -18,17 +18,20 @@ Diagram: `context/git-workflow.svg`
 2. **Make a feature branch:** `git switch -c feature/<folder>-<task>`
 3. **Make micro updates:** small commits that each do one thing. Push the feature branch often (`git push -u origin feature/<folder>-<task>`). Commit messages start with the folder, e.g. `frontend: add upload progress bar`.
 4. **Stay in your folders:** work in 1 or 2 folders only. If you need something from another folder, add a row to **Requests**. Don't edit that folder.
-5. **Spec missing?** Don't invent shapes in code. Draft the spec in `context/`, put `Status: draft` on its first line, add it to **Open decisions** and tell the user.
-6. **Choice not decided?** (a library, version or name that others will see) Ask the user. Record the answer in `context/decisions.md` and in the **Tech stack** of your folder's `NOTES.md` and this file.
-7. **Keep notes as you go:** update your folder's `NOTES.md` during the work (tech stack, handoff, dev context, log), not only at the end.
-8. **When the feature is done, and only then:**
+5. **Design for every case:** before you write an API or a logic function, list its cases and handle each one. See `context/testing.md`.
+6. **Spec missing?** Don't invent shapes in code. Draft the spec in `context/`, put `Status: draft` on its first line, add it to **Open decisions** and tell the user.
+7. **Choice not decided?** (a library, version or name that others will see) Ask the user. Record the answer in `context/decisions.md` and in the **Tech stack** of your folder's `NOTES.md` and this file.
+8. **Keep notes as you go:** update your folder's `NOTES.md` during the work (tech stack, handoff, dev context, log), not only at the end.
+9. **Every error becomes a test:** if you hit an error that can be tested, add a test that reproduces it to `tests/<folder>/` with the fix.
+10. **When the feature is done, and only then:**
    1. `git pull origin dev` into your feature branch and fix any conflicts.
    2. Run the tests in `tests/<your folder>/`. They must all pass. If that folder doesn't exist or has no tests, skip this.
-   3. Do any extra checks your folder's `NOTES.md` lists (for example a build that must succeed).
-   4. Update your folder's `NOTES.md` and your folder's block below.
-   5. Open a PR from `feature/<folder>-<task>` to `dev`. After it merges, delete the feature branch.
-9. **Release (owner only):** a PR from `dev` to `main`, merged by the owner.
-10. **Never** push to `main`, commit straight to `dev`, open a PR before the feature is done, or push failing tests, secrets or real users' audio.
+   3. Run the whole suite once (under 30 seconds). If another folder's test fails, say so in the PR. Don't change their test.
+   4. Do any extra checks your folder's `NOTES.md` lists (for example a build that must succeed).
+   5. Update your folder's `NOTES.md` and your folder's block below.
+   6. Open a PR from `feature/<folder>-<task>` to `dev`. After it merges, delete the feature branch.
+11. **Release (owner only):** a PR from `dev` to `main`, merged by the owner.
+12. **Never** push to `main`, commit straight to `dev`, open a PR before the feature is done, or push failing tests, secrets or real users' audio.
 
 ## Rules for this file
 
@@ -38,13 +41,16 @@ Diagram: `context/git-workflow.svg`
 
 ## Flow
 
-The user signs in (Cognito) → `POST /recipes` returns an upload link → the audio goes straight to S3 → `start_transcription` → Transcribe finishes → `run_agent` → `build_recipe()` → the recipe and its questions are saved in DynamoDB → the frontend shows them → the user answers (`POST /recipes/{id}/answers`) → `apply_answer()`.
+The user signs in (A1) → `POST /recipes` returns an upload link (A2, A3) → the audio goes straight to S3 → A4 starts the job → `agent/` runs B1 hearing → B2 understanding → B3 composing → B4 gap finding → B5 packaging → A4 stores the recipe file → the frontend shows it → the user answers its questions (A5) → finalise.
+
+- **A = clerical work, in `backend/`.** **B = intelligent work, in `agent/`.** The tree is in `context/overview.md`.
 
 ## Spec files
 
 | File | Holds | Used by | State |
 |---|---|---|---|
-| `overview.md` | Problem, frontend screens and elements, expected endpoints | all; **must-read for frontend** | written |
+| `overview.md` | Problem, frontend screens, expected endpoints, backend tree (A1–A5, B1–B5) | all; **must-read for frontend, backend, agent** | written |
+| `testing.md` | Test plan: rules, design for every case, what to test where | all | written |
 | `api-contract.md` | Endpoints, with request and response shapes | frontend, backend, tests | not written |
 | `recipe-schema.md` | Recipe JSON and status values | frontend, backend, agent, evals, tests | not written |
 | `labels.md` | The nine segment labels and their values | agent, evals | not written |
@@ -57,22 +63,33 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 | Folder | Main stack | Status |
 |---|---|---|
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
-| backend/ | Python on AWS Lambda; Cognito, DynamoDB, S3, Transcribe; API Gateway and EventBridge likely | decided / likely |
-| agent/ | Python, Strands Agents, Amazon Bedrock; model TBD | decided |
-| evals/ | Python; scoring method TBD | decided / TBD |
+| backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
+| agent/ | Python, Strands Agents, Amazon Bedrock; Amazon Transcribe likely (B1); model TBD | decided / likely |
+| evals/ | **off for now** | — |
 | infra/ | AWS CDK; language TBD | decided / TBD |
-| tests/ | pytest and moto likely | likely |
+| tests/ | pytest and moto likely; Vitest likely for frontend | likely |
+
+## Testing
+
+The full plan is in `context/testing.md`. In short:
+- About 25–35 small tests in total, and the whole suite runs in under 30 seconds.
+- No network, no real AWS, no real LLM in tests. Evals (LLM quality) are off for now.
+- Unit tests only where a mistake hurts: A1, A4, A5 (backend), and B3, B5 (agent).
+- Four backend integration tests, with fakes.
+- Frontend: type check, build, `client.ts` tests and one render test.
+- One shared fixture, `tests/fixtures/sample-recipe.json`, used by backend, frontend and agent tests.
+- Every testable error gets a test that reproduces it. Never weaken a failing test.
 
 ## Who works where
 
-Status: `not started | in progress | blocked | working | stable`
+Status: `not started | in progress | blocked | working | stable | off`
 
 | Folder | Owner | Status | Updated |
 |---|---|---|---|
 | frontend/ | _unassigned_ | not started | — |
 | backend/ | _unassigned_ | not started | — |
 | agent/ | _unassigned_ | not started | — |
-| evals/ | _unassigned_ | not started | — |
+| evals/ | _unassigned_ | **off** | — |
 | infra/ | _unassigned_ | not started | — |
 | tests/ | _unassigned_ | not started | — |
 
@@ -85,21 +102,21 @@ Status: `not started | in progress | blocked | working | stable`
 - **Open:** none
 
 ### backend/
-- **Does:** Lambda functions `api`, `start_transcription`, `run_agent`; shared DynamoDB, S3, auth and reply code.
-- **Exposes:** HTTP routes _TBD_; status names _TBD_; handler paths and env vars for `infra/` _TBD_.
-- **Needs:** `agent/contracts.py`; infra resources and triggers.
-- **Open:** none
+- **Does:** clerical side A1–A5: permissions, recipe records, files, jobs, questions and answers. Flask API.
+- **Exposes:** HTTP routes _TBD_; status names and allowed changes _TBD_; hosting, env vars and IAM needs for `infra/` _TBD_.
+- **Needs:** the agent's entry point (A4 is the only caller); infra resources and triggers.
+- **Open:** see Open decisions (transcription owner, `apply_answer()`, Flask hosting)
 
 ### agent/
-- **Does:** Labels transcript segments, stitches them into a recipe, writes questions for the gaps.
-- **Exposes:** `build_recipe()`, `apply_answer()` _TBD signatures_; runtime needs _TBD_.
-- **Needs:** Bedrock access (infra); input shape from `run_agent` (backend).
-- **Open:** none
+- **Does:** intelligent side B1–B5: audio in, recipe file (with questions) out. Runs once per recording.
+- **Exposes:** entry point in `contracts.py` _TBD_; runtime needs _TBD_.
+- **Needs:** Bedrock and Transcribe access (infra); `recipe-schema.md`; `labels.md`.
+- **Open:** see Open decisions (transcription owner, `apply_answer()`)
 
 ### evals/
-- **Does:** Scores the agent against hand-written cases.
-- **Exposes:** latest score _TBD_; run command _TBD_.
-- **Needs:** `agent/contracts.py`; `recipe-schema.md`; `labels.md`.
+- **Does:** nothing for now. **Off** until the owner turns it back on.
+- **Exposes:** none
+- **Needs:** none
 - **Open:** none
 
 ### infra/
@@ -109,9 +126,9 @@ Status: `not started | in progress | blocked | working | stable`
 - **Open:** none
 
 ### tests/
-- **Does:** Tests for each part, one folder per part.
-- **Exposes:** run commands _TBD_; shared fixtures _TBD_.
-- **Needs:** stable interfaces from agent and backend.
+- **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures.
+- **Exposes:** run commands _TBD_; `tests/fixtures/sample-recipe.json` _TBD_.
+- **Needs:** stable interfaces from agent and backend; `recipe-schema.md`.
 - **Open:** none
 
 ## Open decisions
@@ -122,7 +139,11 @@ Status: `not started | in progress | blocked | working | stable`
 - CDK language: TypeScript or Python
 - Transcribe language settings (language codes or detection)
 - Retry for failed recipes: its own call, or part of `PATCH /recipes/{id}`
-- API Gateway type: REST or HTTP API
+- **Flask hosting:** Lambda through a WSGI adapter, or a container
+- **Who owns transcription:** the overview puts it in B1 (agent), but the folder plan has `backend/functions/start_transcription/`
+- **Who owns `apply_answer()`:** the overview says answers are A5 (backend) and nothing in B runs on answers, but the folder plan has it in `agent/contracts.py`
+- **Agent input:** the raw audio location, or a transcript
+- API Gateway type: REST or HTTP API (depends on Flask hosting)
 
 ## Requests
 

@@ -1,18 +1,21 @@
 # evals/ notes
 
-**What it is for:** The only reliable way to tell whether a prompt change made recipes better or worse.
+**What it is for:** The only reliable way to tell whether a prompt change made recipes better or worse. Run by hand, not in the test suite.
+**Status: OFF for now.** Don't build anything here until the owner turns it back on.
 **Owner:** _unassigned_ · **Last updated:** _never_
 
 ## Instructions for agents
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
+- This folder is where LLM output quality is checked. Runs are **by hand**, never part of the test suite in `tests/` (see `context/testing.md`, rule 2).
 - Keep this file current while you work, not only at the end:
   - Replace `_TBD_` as soon as you know the answer. If you don't know, leave it. Never guess.
   - When you add a library, tool or version, add it to **Tech stack** in the same commit.
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Before you open a PR to `dev`:** run the tests in `tests/evals/`, and they must all pass. If that folder doesn't exist or has no tests, skip this. Then update this file and the `evals/` block in `context/NOTES.md`.
+- **Every error becomes a test.** If you hit an error (crash, wrong result, bad reply) and it can be tested, add a test that reproduces it to `tests/evals/` with the fix, so it can never come back. Never fix a testable error without one.
+- **Before you open a PR to `dev`:** run `tests/evals/` if it exists, and every test must pass. If not, skip this. Then update this file and the `evals/` block in `context/NOTES.md`.
 
 ## Format
 
@@ -60,6 +63,7 @@ What an agent with no prior context needs to start work here.
 Rules:
 - Keep a held-back set of cases. Never tune prompts on it.
 - After every run, copy the latest score into the `evals/` block of `context/NOTES.md`.
+
 
 ## Open
 

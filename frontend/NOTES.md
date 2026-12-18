@@ -7,13 +7,15 @@
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
 - **Read `context/overview.md` before you build any screen.** It lists every screen and element, the common states, and the endpoints the frontend expects. Build what it describes. If you need to change it, ask the user first.
+- Read the **Frontend** part of `context/testing.md`. Keep testing light.
 - Keep this file current while you work, not only at the end:
   - Replace `_TBD_` as soon as you know the answer. If you don't know, leave it. Never guess.
   - When you add a library, tool or version, add it to **Tech stack** in the same commit.
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Before you open a PR to `dev`:** run the tests in `tests/frontend/`, and they must all pass. If that folder doesn't exist or has no tests, skip this. Also make sure the build command in **Dev context** succeeds. Then update this file and the `frontend/` block in `context/NOTES.md`.
+- **Every error becomes a test.** If you hit an error (crash, wrong result, bad reply) and it can be tested, add a test that reproduces it to `tests/frontend/` with the fix, so it can never come back. Never fix a testable error without one.
+- **Before you open a PR to `dev`:** the type check and build must pass, and `tests/frontend/` must pass. If there are no tests yet, skip that part. Then update this file and the `frontend/` block in `context/NOTES.md`.
 
 ## Format
 
@@ -48,7 +50,17 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Auth client | _TBD_ | | TBD | Cognito; e.g. Amplify Auth |
 | Data fetching | _TBD_ | | TBD | needs polling for cards that are still processing |
 | Styling | _TBD_ | | TBD | must work on a phone |
-| Tests | _TBD_ | | TBD | |
+| Tests | _TBD_ | | TBD | Vitest likely (it fits Vite) |
+
+## Testing
+
+Full plan: `context/testing.md`. Your part:
+
+- **Type check and build must pass.** This catches most breakages for free.
+- **`client.ts` tests** in `tests/frontend/`: 3 or 4, with the network faked. Check that each call sends the right request and handles an error reply.
+- **One render test for the recipe page:** given `tests/fixtures/sample-recipe.json`, the steps, highlights and questions appear.
+- **Nothing else.** No browser-driving tests and no visual snapshots.
+- **By hand:** try it on one phone.
 
 ## Handoff
 What other folders need to know about this one.
