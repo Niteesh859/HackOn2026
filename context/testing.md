@@ -73,6 +73,12 @@ Before you write an API or a logic function:
 - If the recipe shape changes, all three fail at once, which is exactly when you want to know.
 - Change it only together with `context/recipe-schema.md`, and log the change under **Contract changes** in `context/NOTES.md`.
 
+## CI
+
+- `.github/workflows/ci.yml` runs the suite on every PR and push to `dev` and `main`. For now it's a placeholder that checks nothing.
+- When a folder gets its first tests, add its CI job in the same PR (backend: `pytest tests/backend`, agent: `pytest tests/agent`, frontend: type check, build, `tests/frontend/`).
+- The smoke check and the demo checklist stay out of CI.
+
 ## Where tests live
 
 | Path | Holds |

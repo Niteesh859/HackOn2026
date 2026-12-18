@@ -68,6 +68,7 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 | evals/ | **off for now** | — |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
+| CI | GitHub Actions, `.github/workflows/ci.yml`; placeholder, checks nothing yet | decided |
 
 ## Testing
 
@@ -79,6 +80,21 @@ The full plan is in `context/testing.md`. In short:
 - Frontend: type check, build, `client.ts` tests and one render test.
 - One shared fixture, `tests/fixtures/sample-recipe.json`, used by backend, frontend and agent tests.
 - Every testable error gets a test that reproduces it. Never weaken a failing test.
+
+## CI
+
+- **File:** `.github/workflows/ci.yml` (GitHub Actions).
+- **Runs on:** every PR to `dev` or `main`, and every push to them.
+- **Now:** a placeholder. It runs, but checks nothing yet.
+- **Later:** one job per folder, added in the PR that adds that folder's first tests:
+  - backend: `pytest tests/backend`
+  - agent: `pytest tests/agent`
+  - frontend: type check, build, `tests/frontend/`
+- **Rules:**
+  - CI runs the same commands as the folder's "before you open a PR" step, and nothing extra.
+  - No secrets, real AWS or LLM calls in CI (`context/testing.md`, rule 1).
+  - A red CI blocks the merge. Fix the code, never the test.
+  - Log every change to `ci.yml` in your folder's `NOTES.md`.
 
 ## Who works where
 
