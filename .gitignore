@@ -60,3 +60,6 @@ cdk.context.json
 *.wav
 *.ogg
 *.webm
+
+# ---- Owner-only local files (not shared) ----
+context/git-history.svg

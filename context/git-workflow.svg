@@ -1,112 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
   <defs>
-    <marker id="arrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
-    </marker>
-    <marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
-    </marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
+    <style>
+      .h{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700}
+      .m{font-size:11px;fill:#374151}
+      .sec{font-size:19px;font-weight:700;fill:#111827}
+      .lab{font-size:13px}
+      .tag{font-size:11px;font-weight:700;fill:#fff}
+      .note{font-size:12px}
+    </style>
   </defs>
+  <rect width="1200" height="880" fill="#fff"/>
 
-  <rect width="1200" height="860" fill="#ffffff"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#111827">Andaaz Se — git workflow</text>
+  <text x="40" y="72" font-size="14" fill="#6b7280">Collaborators work through feature branches into dev. Only the owner releases dev into main.</text>
 
-  <!-- Title -->
-  <text x="40" y="48" font-size="26" font-weight="700" fill="#111827">Andaaz Se — git workflow</text>
-  <text x="40" y="74" font-size="14" fill="#6b7280">Collaborators work from dev through feature branches. Only the owner touches main.</text>
+  <g transform="translate(0,-380)">
+  <!-- ================= SECTION 2: FROM NOW ON ================= -->
+  <text x="40" y="502" class="sec">1 · How every change flows</text>
 
-  <!-- Lane labels -->
+  <g class="lab">
+    <rect x="40" y="538" width="160" height="44" rx="8" fill="#fef2f2" stroke="#b91c1c"/>
+    <text x="54" y="557" font-weight="700" fill="#b91c1c">main</text>
+    <text x="54" y="574" fill="#7f1d1d">releases only</text>
+    <rect x="40" y="638" width="160" height="44" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="54" y="657" font-weight="700" fill="#1d4ed8">dev</text>
+    <text x="54" y="674" fill="#1e3a8a">one commit per feature</text>
+    <rect x="40" y="738" width="160" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+    <text x="54" y="757" font-weight="700" fill="#15803d">feature/frontend-upload</text>
+    <text x="54" y="774" fill="#166534">micro commits</text>
+    <rect x="40" y="818" width="160" height="44" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+    <text x="54" y="837" font-weight="700" fill="#c2410c">feature/backend-auth</text>
+    <text x="54" y="854" fill="#9a3412">another teammate</text>
+  </g>
+
+  <line x1="210" y1="560" x2="1160" y2="560" stroke="#b91c1c" stroke-width="4"/>
+  <line x1="210" y1="660" x2="1160" y2="660" stroke="#2563eb" stroke-width="4"/>
+
+  <!-- starting points -->
+  <circle cx="250" cy="560" r="10" fill="#b91c1c"/>
+  <text x="232" y="540" class="h" fill="#7f1d1d">latest main</text>
+  <circle cx="250" cy="660" r="10" fill="#2563eb"/>
+  <text x="232" y="694" class="h" fill="#1d4ed8">latest dev</text>
+    
+  <!-- Feature A -->
+  <path d="M300,660 C330,660 315,760 345,760" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <circle cx="300" cy="660" r="5" fill="#2563eb"/>
+  <line x1="345" y1="760" x2="525" y2="760" stroke="#16a34a" stroke-width="3"/>
+  <g fill="#16a34a"><circle cx="365" cy="760" r="7"/><circle cx="415" cy="760" r="7"/><circle cx="465" cy="760" r="7"/><circle cx="515" cy="760" r="7"/></g>
+  <text x="352" y="790" class="m">a1 · a2 · a3 · a4 (pushed often)</text>
+  <path d="M522,760 C570,760 575,672 607,664" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aB)"/>
+  <circle cx="620" cy="660" r="11" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+  <text x="604" y="640" class="h" fill="#1d4ed8">S1</text>
+
+  <!-- Feature B -->
+  <path d="M660,660 C690,660 675,840 705,840" fill="none" stroke="#ea580c" stroke-width="3"/>
+  <circle cx="660" cy="660" r="5" fill="#2563eb"/>
+  <line x1="705" y1="840" x2="825" y2="840" stroke="#ea580c" stroke-width="3"/>
+  <g fill="#ea580c"><circle cx="725" cy="840" r="7"/><circle cx="770" cy="840" r="7"/><circle cx="815" cy="840" r="7"/></g>
+  <text x="712" y="870" class="m">b1 · b2 · b3</text>
+  <path d="M822,840 C860,840 862,676 877,666" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aB)"/>
+  <circle cx="890" cy="660" r="11" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+  <text x="874" y="640" class="h" fill="#1d4ed8">S2</text>
+
+  <!-- squash note -->
+  <rect x="890" y="728" width="260" height="72" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="902" y="748" class="note" font-weight="700" fill="#1d4ed8">feature → dev: "Squash and merge"</text>
+  <text x="902" y="765" class="note" fill="#1e3a8a">a1–a4 become one commit S1 on dev,</text>
+  <text x="902" y="780" class="note" fill="#1e3a8a">b1–b3 become S2. Then delete the</text>
+  <text x="902" y="795" class="note" fill="#1e3a8a">feature branch.</text>
+
+  <!-- release -->
+  <path d="M900,652 C960,640 990,575 1035,565" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#aR)"/>
+  <circle cx="1050" cy="560" r="12" fill="#b91c1c" stroke="#fff" stroke-width="3"/>
+  <text x="1036" y="540" class="h" fill="#7f1d1d">R</text>
+  <rect x="600" y="574" width="250" height="56" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="612" y="593" class="note" font-weight="700" fill="#b91c1c">dev → main: "Create a merge commit"</text>
+  <text x="612" y="609" class="note" fill="#7f1d1d">owner only, tick "bypass rules".</text>
+  <text x="612" y="624" class="note" fill="#7f1d1d">PR shows only S1, S2: nothing old.</text>
+
+  <!-- forbidden -->
+  <text x="420" y="530" class="note" font-weight="700" fill="#b91c1c">✕ no direct commits on dev · ✕ no pushes to main</text>
+
+  <line x1="40" y1="900" x2="1160" y2="900" stroke="#e5e7eb" stroke-width="2"/>
+
+  <!-- ================= SECTION 3: BUTTONS + STEPS ================= -->
+  <text x="40" y="940" class="sec">2 · Which merge button</text>
   <g font-size="13">
-    <rect x="40" y="108" width="170" height="44" rx="8" fill="#fef2f2" stroke="#b91c1c"/>
-    <text x="54" y="127" font-weight="700" fill="#b91c1c">main 🔒</text>
-    <text x="54" y="144" fill="#7f1d1d">production · owner only</text>
+    <rect x="40" y="956" width="540" height="100" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+    <text x="56" y="980" font-weight="700" fill="#15803d">feature → dev  ·  Squash and merge</text>
+    <text x="56" y="998" fill="#374151">one clean, easy-to-undo commit per feature</text>
+    <text x="56" y="1024" font-weight="700" fill="#b91c1c">dev → main  ·  Create a merge commit</text>
+    <text x="56" y="1042" fill="#374151">main keeps the same commits as dev</text>
 
-    <rect x="40" y="248" width="170" height="44" rx="8" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="54" y="267" font-weight="700" fill="#1d4ed8">dev</text>
-    <text x="54" y="284" fill="#1e3a8a">ongoing work · PRs only</text>
-
-    <rect x="40" y="378" width="170" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
-    <text x="54" y="397" font-weight="700" fill="#15803d">feature/frontend-upload</text>
-    <text x="54" y="414" fill="#166534">one feature, one branch</text>
-
-    <rect x="40" y="478" width="170" height="44" rx="8" fill="#fff7ed" stroke="#ea580c"/>
-    <text x="54" y="497" font-weight="700" fill="#c2410c">feature/agent-labeller</text>
-    <text x="54" y="514" fill="#9a3412">another person, same flow</text>
+    <rect x="40" y="1066" width="540" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="56" y="1090" font-weight="700" fill="#b91c1c">Never squash or rebase dev → main</text>
+    <text x="56" y="1108" fill="#7f1d1d">main would get copies with new IDs, so the next release repeats old commits</text>
   </g>
 
-  <!-- Lane lines -->
-  <line x1="220" y1="130" x2="1160" y2="130" stroke="#b91c1c" stroke-width="4"/>
-  <line x1="220" y1="270" x2="1160" y2="270" stroke="#2563eb" stroke-width="4"/>
-
-  <!-- main commits -->
-  <circle cx="250" cy="130" r="9" fill="#b91c1c"/>
-  <text x="236" y="108" font-size="12" fill="#7f1d1d">start</text>
-  <circle cx="1090" cy="130" r="11" fill="#b91c1c" stroke="#fff" stroke-width="3"/>
-  <text x="1040" y="104" font-size="12" font-weight="700" fill="#7f1d1d">release</text>
-
-  <!-- main -> dev initial -->
-  <path d="M250,139 L250,261" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4 4"/>
-
-  <!-- dev commits -->
-  <circle cx="250" cy="270" r="9" fill="#2563eb"/>
-  <circle cx="660" cy="270" r="11" fill="#2563eb" stroke="#fff" stroke-width="3"/>
-  <circle cx="930" cy="270" r="11" fill="#2563eb" stroke="#fff" stroke-width="3"/>
-  <text x="630" y="250" font-size="12" font-weight="700" fill="#1d4ed8">PR merged</text>
-  <text x="900" y="250" font-size="12" font-weight="700" fill="#1d4ed8">PR merged</text>
-
-  <!-- dev -> main release (owner) -->
-  <path d="M940,262 C1010,262 1040,140 1078,134" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrowR)"/>
-  <rect x="955" y="168" width="200" height="40" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="967" y="185" font-size="12" font-weight="700" fill="#b91c1c">PR dev → main</text>
-  <text x="967" y="201" font-size="12" fill="#7f1d1d">only the owner merges</text>
-
-  <!-- Feature A (green) -->
-  <path d="M300,270 C335,270 315,400 350,400" fill="none" stroke="#16a34a" stroke-width="3"/>
-  <circle cx="300" cy="270" r="5" fill="#2563eb"/>
-  <line x1="350" y1="400" x2="560" y2="400" stroke="#16a34a" stroke-width="3"/>
-  <g fill="#16a34a">
-    <circle cx="370" cy="400" r="7"/>
-    <circle cx="425" cy="400" r="7"/>
-    <circle cx="480" cy="400" r="7"/>
-    <circle cx="535" cy="400" r="7"/>
-  </g>
-  <text x="365" y="432" font-size="12" fill="#166534">micro commits: small, pushed often</text>
-  <path d="M543,400 C600,400 610,282 648,274" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowG)"/>
-  <rect x="568" y="318" width="132" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="578" y="335" font-size="12" font-weight="700" fill="#1d4ed8">PR → dev</text>
-  <text x="578" y="351" font-size="12" fill="#1e3a8a">when feature is done</text>
-  <text x="296" y="296" font-size="11" fill="#15803d">branch from dev</text>
-
-  <!-- Feature B (orange) -->
-  <path d="M700,270 C735,270 715,500 750,500" fill="none" stroke="#ea580c" stroke-width="3"/>
-  <circle cx="700" cy="270" r="5" fill="#2563eb"/>
-  <line x1="750" y1="500" x2="860" y2="500" stroke="#ea580c" stroke-width="3"/>
-  <g fill="#ea580c">
-    <circle cx="770" cy="500" r="7"/>
-    <circle cx="815" cy="500" r="7"/>
-    <circle cx="858" cy="500" r="7"/>
-  </g>
-  <text x="755" y="532" font-size="12" fill="#9a3412">micro commits</text>
-  <path d="M866,500 C905,500 900,290 920,278" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowG)"/>
-  <text x="912" y="420" font-size="12" font-weight="700" fill="#1d4ed8">PR → dev</text>
-
-  <!-- Forbidden moves -->
-  <g font-size="12" font-weight="700" fill="#b91c1c">
-    <text x="420" y="182">✕ no push or PR merge into main by collaborators</text>
-    <text x="300" y="222">✕ no direct commits on dev: only PRs from feature branches</text>
+  <text x="620" y="940" class="sec">Steps</text>
+  <g font-size="13" fill="#1f2937">
+    <text x="620" y="972"><tspan font-weight="700">1.</tspan> git switch dev &amp;&amp; git pull</text>
+    <text x="620" y="997"><tspan font-weight="700">2.</tspan> git switch -c feature/&lt;folder&gt;-&lt;task&gt;</text>
+    <text x="620" y="1022"><tspan font-weight="700">3.</tspan> micro commits; push the feature branch often</text>
+    <text x="620" y="1047"><tspan font-weight="700">4.</tspan> done → git pull origin dev, run tests/&lt;folder&gt;/, update NOTES.md</text>
+    <text x="620" y="1072"><tspan font-weight="700">5.</tspan> PR → dev · Squash and merge · delete the branch</text>
+    <text x="620" y="1097"><tspan font-weight="700">6.</tspan> owner: PR dev → main · bypass rules · Create a merge commit</text>
   </g>
 
-  <!-- Divider -->
-  <line x1="40" y1="575" x2="1160" y2="575" stroke="#e5e7eb" stroke-width="2"/>
-
-  <!-- Steps -->
-  <text x="40" y="610" font-size="18" font-weight="700" fill="#111827">Steps for every collaborator</text>
-  <g font-size="14" fill="#1f2937">
-    <text x="40" y="642"><tspan font-weight="700">1. Start from dev:</tspan>  git switch dev &amp;&amp; git pull</text>
-    <text x="40" y="670"><tspan font-weight="700">2. One branch per feature:</tspan>  git switch -c feature/&lt;folder&gt;-&lt;task&gt;   e.g. feature/frontend-upload</text>
-    <text x="40" y="698"><tspan font-weight="700">3. Micro updates:</tspan>  small commits, each one doing one thing; push the feature branch often</text>
-    <text x="40" y="726"><tspan font-weight="700">4. Feature done?</tspan>  git pull origin dev, run tests/&lt;folder&gt;/ (skip if none), update NOTES.md</text>
-    <text x="40" y="754"><tspan font-weight="700">5. Open a PR:</tspan>  feature/… → dev. After it merges, delete the feature branch</text>
-    <text x="40" y="782"><tspan font-weight="700">6. Release (owner only):</tspan>  PR dev → main, merged by the owner</text>
+  <text x="40" y="1170" font-size="13" fill="#6b7280">Every commit is named by its ID. Merge commits keep IDs; squash and rebase make new ones.</text>
+  <text x="40" y="1192" font-size="13" fill="#6b7280">That's why only feature branches, which get deleted, are squashed.</text>
   </g>
-  <text x="40" y="826" font-size="13" fill="#6b7280">Never: push to main · commit straight to dev · put two features on one branch · open a PR before the feature is done</text>
 </svg>
