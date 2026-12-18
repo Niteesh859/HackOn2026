@@ -1,8 +1,8 @@
 # evals/ notes
 
 **What it is for:** The only reliable way to tell whether a prompt change made recipes better or worse. Run by hand, not in the test suite.
-**Status: OFF for now.** Don't build anything here until the owner turns it back on.
-**Owner:** _unassigned_ · **Last updated:** _never_
+**Status: ON** (since 2026-12-18). Dataset pipeline in `evals/dataset/`; scoring harness not built yet.
+**Owner:** _unassigned_ · **Last updated:** 2026-12-18
 
 ## Instructions for agents
 
@@ -43,11 +43,14 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Part | Choice | Version | Status | Notes |
 |---|---|---|---|---|
 | Language | Python | _TBD_ | decided | same version as agent |
-| Scoring method | _TBD_ | | TBD | exact match, rules, or an LLM judge |
+| Scoring method | _TBD_ | | TBD | rules where possible, judge for the rest; per-check plan in `dataset/release/README.md` §3 |
+| Test-clip TTS | google-genai, `gemini-3.8-flash-tts` | >=2.25.0 (3.11.1 tested) | decided | `dataset/` only; key `GEMINI_API_KEY` in repo-root `.env` |
+| Dataset tools | stdlib only (`dataset/*.py`), local venv `dataset/.venv` | Python 3.14 tested | decided | `pip install -r dataset/requirements.txt` |
 
 ## Handoff
 What other folders need to know about this one.
 
+- **Dataset:** `evals/dataset/release/v1/clips.jsonl` — output — 12 clips (dev 8, holdout C06 C07 C09 C12), 45 labels, 13 expected questions — stable
 - **Latest score:** _TBD_ (each measure, the date, and the agent version or commit)
 - **Change since last run:** _TBD_ (gains and drops, with the cases that moved)
 - **Run command:** _TBD_
@@ -55,10 +58,11 @@ What other folders need to know about this one.
 ## Dev context
 What an agent with no prior context needs to start work here.
 
-- **Case format:** _TBD_ (file layout in `cases/`: a transcript plus a hand-written correct recipe)
-- **Scoring:** _TBD_ (how ingredients, quantities, step order and question quality are scored; full definition in `evals/README.md`)
-- **Cases:** _TBD_ (how many, which are hard, which are held back)
-- **Cost per run:** _TBD_
+- **Case format:** one JSON record per clip in `dataset/release/<version>/clips.jsonl` (schema: `schema.json`): audio path + sha256, reference transcript, timed turns, recipe truth, labels with `action`, expected questions.
+- **Scoring:** per-label `action` + per-clip measures, defined in `dataset/release/README.md` §3. Some checks wait on `context/recipe-schema.md`.
+- **Cases:** v1 = 12 clips. Hard: C10. Clean control: C11 (any extra question is a false alarm). Dadi only: C04 C05 C08 C09. Held back: C06 C07 C09 C12.
+- **Making data:** edit `dataset/Andaaz-Se-Test-Clips.md` → `dataset/review_server.py` (generate + approve each clip) → `dataset/export_dataset.py --version vN`. Versions are frozen; `--verify` checks hashes.
+- **Cost per run:** dataset v1 cost $0.18 to generate (TTS). Scoring cost _TBD_.
 
 Rules:
 - Keep a held-back set of cases. Never tune prompts on it.
@@ -71,4 +75,9 @@ _None yet._
 
 ## Log
 
-_No entries yet._
+### 2026-12-18 · Evals switched on; dataset v1
+- Did: test-clip pipeline moved here from `agent/dataset/` → `evals/dataset/`; dataset `release/v1` (12 clips) with audio committed
+- Exposes: `evals/dataset/release/v1/clips.jsonl`, `schema.json`, `dataset.json`
+- Needs: `agent/contracts.py` entry point; `context/recipe-schema.md`
+- Affects: agent (score prompt changes on v1), context/testing.md
+- Open: scoring harness; C01–C02 Hindi-heavy; C05 48.3 s (under 50 s guide)

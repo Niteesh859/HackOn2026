@@ -1,0 +1,92 @@
+{
+  "clip": "C12",
+  "dish": "besan chilla",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 63.02,
+  "generated_at": "2026-12-18T15:21:08+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Achha, chilla banana hai na tumhe. Ek cup besan liya hai maine is bowl mein. Usmein namak daal do, andaaz se, aur quarter teaspoon haldi.",
+      "script_text": "Achha, chilla banana hai na tumhe. Ek cup besan liya hai maine is bowl mein. Usmein namak daal do, andaaz se, aur quarter teaspoon haldi.",
+      "start_s": 0.0,
+      "end_s": 11.59
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "unsure",
+      "text": "Itna namak theek hai?",
+      "script_text": "Itna namak theek hai?",
+      "start_s": 11.89,
+      "end_s": 13.81
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "distracted, losing her thread",
+      "text": "Haan haan, theek hai. Ab do tablespoon pyaaz, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. <short pause> Achha main kya keh rahi thi... haan, ab yeh batter ready hai, isko one minute whisk kar lo.",
+      "script_text": "Haan haan, theek hai. Ab do tablespoon pyaaz, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. <short pause> Achha main kya keh rahi thi... haan, ab yeh batter ready hai, isko one minute whisk kar lo.",
+      "start_s": 14.11,
+      "end_s": 32.51
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "surprised",
+      "text": "Dadi, ajwain nahi daali?",
+      "script_text": "Dadi, ajwain nahi daali?",
+      "start_s": 32.81,
+      "end_s": 35.19
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, suddenly remembering",
+      "text": "Arre daali thi, besan mein sabse pehle mila di thi, quarter teaspoon, tumhare aane se pehle hi.",
+      "script_text": "Arre daali thi, besan mein sabse pehle mila di thi, quarter teaspoon, tumhare aane se pehle hi.",
+      "start_s": 35.49,
+      "end_s": 41.66
+    },
+    {
+      "turn": "T6",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Achha. Ab tawa?",
+      "script_text": "Achha. Ab tawa?",
+      "start_s": 41.96,
+      "end_s": 43.16
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Haan, but pehle batter ko five minute cover karke rakhna hai. Phir tawa medium flame pe garam karo, thoda sa oil daalo, aur batter ka ek quarter round spread kar do.",
+      "script_text": "Haan, but pehle batter ko five minute cover karke rakhna hai. Phir tawa medium flame pe garam karo, thoda sa oil daalo, aur batter ka ek quarter round spread kar do.",
+      "start_s": 43.46,
+      "end_s": 54.26
+    },
+    {
+      "turn": "T8",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, wrapping up",
+      "text": "Two minute ek side, phir flip karke one minute doosri side. Aise chaar chille ban jayenge. Garam garam khana, turant.",
+      "script_text": "Two minute ek side, phir flip karke one minute doosri side. Aise chaar chille ban jayenge. Garam garam khana, turant.",
+      "start_s": 54.56,
+      "end_s": 63.02
+    }
+  ]
+}

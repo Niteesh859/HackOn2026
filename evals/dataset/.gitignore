@@ -1,0 +1,7 @@
+# Per-turn audio cache (re-creatable)
+out/turns/
+# Working copy of the clips; the committed copy is release/<version>/audio/
+out/audio/
+# Re-include the audio that IS the dataset (root .gitignore ignores *.wav)
+!release/**/audio/*.wav
+!out/samples/*.wav

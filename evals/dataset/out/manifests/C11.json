@@ -1,0 +1,82 @@
+{
+  "clip": "C11",
+  "dish": "besan chilla",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 50.12,
+  "generated_at": "2026-12-18T15:20:16+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Besan ka chilla, chaar banenge. Jaldi dekho, twenty minute ka kaam hai, dhyan se. Ek bade bowl mein ek cup besan lo. Usmein half teaspoon namak, quarter teaspoon haldi aur quarter teaspoon ajwain daalo.",
+      "script_text": "Besan ka chilla, chaar banenge. Jaldi dekho, twenty minute ka kaam hai, dhyan se. Ek bade bowl mein ek cup besan lo. Usmein half teaspoon namak, quarter teaspoon haldi aur quarter teaspoon ajwain daalo.",
+      "start_s": 0.0,
+      "end_s": 9.11
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Done. Ab paani?",
+      "script_text": "Done. Ab paani?",
+      "start_s": 9.41,
+      "end_s": 10.56
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Haan, ek cup paani, dheere dheere daalo aur saath mein whisk karti raho, one minute tak, bina ruke.",
+      "script_text": "Haan, ek cup paani, dheere dheere daalo aur saath mein whisk karti raho, one minute tak, bina ruke.",
+      "start_s": 10.86,
+      "end_s": 16.56
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Veggies bhi daalni hain?",
+      "script_text": "Veggies bhi daalni hain?",
+      "start_s": 16.86,
+      "end_s": 18.13
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, clipped",
+      "text": "Do tablespoon finely chopped pyaaz, ek tablespoon finely chopped tamatar, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. Mix karo achhe se. Ab is batter ko five minute cover karke rakh do.",
+      "script_text": "Do tablespoon finely chopped pyaaz, ek tablespoon finely chopped tamatar, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. Mix karo achhe se. Ab is batter ko five minute cover karke rakh do.",
+      "start_s": 18.43,
+      "end_s": 29.77
+    },
+    {
+      "turn": "T6",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Five minute ho gaye.",
+      "script_text": "Five minute ho gaye.",
+      "start_s": 30.07,
+      "end_s": 31.35
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, wrapping up",
+      "text": "Tawa medium flame pe garam karo, one minute. Ek teaspoon oil daalo, phir batter ka ek quarter daal ke round spread karo. Two minute cook karo, flip karo, doosri side one minute. Har chille ke liye ek teaspoon oil lagega. Aise hi chaaron bana lo. Chalo, start karo, main yahin baithi hoon, dekh rahi hoon.",
+      "script_text": "Tawa medium flame pe garam karo, one minute. Ek teaspoon oil daalo, phir batter ka ek quarter daal ke round spread karo. Two minute cook karo, flip karo, doosri side one minute. Har chille ke liye ek teaspoon oil lagega. Aise hi chaaron bana lo. Chalo, start karo, main yahin baithi hoon, dekh rahi hoon.",
+      "start_s": 31.65,
+      "end_s": 50.12
+    }
+  ]
+}

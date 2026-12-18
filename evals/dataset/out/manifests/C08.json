@@ -1,0 +1,62 @@
+{
+  "clip": "C08",
+  "dish": "nimbu shikanji",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 58.37,
+  "generated_at": "2026-12-18T15:19:22+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Shikanji! Summer mein isse achha kuch nahi hota. Jab hum Dilli mein rehte the na, station ke bahar ek shikanji wala tha, do rupaye ka glass, aur kya taste tha, aaj tak yaad hai.",
+      "script_text": "Shikanji! Summer mein isse achha kuch nahi hota. Jab hum Dilli mein rehte the na, station ke bahar ek shikanji wala tha, do rupaye ka glass, aur kya taste tha, aaj tak yaad hai.",
+      "start_s": 0.0,
+      "end_s": 15.79
+    },
+    {
+      "turn": "T2",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Achha achha, ab recipe pe aati hoon. Jug mein do nimbu squeeze karo. Teen tablespoon cheeni, half teaspoon kala namak, aur half teaspoon jeera powder daal do.",
+      "script_text": "Achha achha, ab recipe pe aati hoon. Jug mein do nimbu squeeze karo. Teen tablespoon cheeni, half teaspoon kala namak, aur half teaspoon jeera powder daal do.",
+      "start_s": 16.09,
+      "end_s": 27.13
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, watching closely",
+      "text": "Ab spoon se stir karti raho jab tak cheeni poori dissolve na ho jaye, neeche daane nahi dikhne chahiye. Haan, bas, ab perfect ho gaya.",
+      "script_text": "Ab spoon se stir karti raho jab tak cheeni poori dissolve na ho jaye, neeche daane nahi dikhne chahiye. Haan, bas, ab perfect ho gaya.",
+      "start_s": 27.43,
+      "end_s": 37.3
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Ab chhe ice cubes aur chhe pudine ke patte daalo. Kuch log paani ki jagah soda daalte hain, bachchon ko achha lagta hai, tumhari marzi.",
+      "script_text": "Ab chhe ice cubes aur chhe pudine ke patte daalo. Kuch log paani ki jagah soda daalte hain, bachchon ko achha lagta hai, tumhari marzi.",
+      "start_s": 37.6,
+      "end_s": 47.25
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "amused, wrapping up",
+      "text": "Bas, ab glass mein daal do aur chilled chilled pi lo, garmi bhaag jayegi. <chuckle> Woh station wala aaj hota toh meri shikanji peeke sharma jaata, sach mein.",
+      "script_text": "Bas, ab glass mein daal do aur chilled chilled pi lo, garmi bhaag jayegi. <chuckle> Woh station wala aaj hota toh meri shikanji peeke sharma jaata, sach mein.",
+      "start_s": 47.55,
+      "end_s": 58.37
+    }
+  ]
+}

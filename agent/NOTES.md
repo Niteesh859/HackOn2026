@@ -73,7 +73,7 @@ Full plan: `context/testing.md`. Your part:
 - **Unit tests** in `tests/agent/`:
   - **B3 composing:** given fixed labelled segments, steps come out in the right order and corrections are dropped. No LLM.
   - **B5 packaging:** a recipe file is accepted or rejected against the schema. Use `tests/fixtures/sample-recipe.json`.
-- **Never test LLM output in the suite.** Evals are off for now, so check prompt changes by hand with `run_local.py` and log what you saw.
+- **Never test LLM output in the suite.** Check prompt changes by hand with `run_local.py`, then score them on `evals/dataset/release/v1` (see `evals/NOTES.md`).
 - **Fakes only:** no real Bedrock, no real Transcribe.
 
 ## Handoff
@@ -103,4 +103,32 @@ _None yet._
 
 ## Log
 
-_No entries yet._
+### 2026-12-18 · Test-clip pipeline moved to evals
+- Did: `agent/dataset/` moved to `evals/dataset/` (entries below keep the old path)
+- Exposes: none
+- Needs: none
+- Affects: evals
+- Open: none
+
+### 2026-12-18 · Test-clip dataset v1 exported
+- Did: all 12 clips approved; C05 regenerated (was the dropped raita script), C06 T1 retaken (76.6 s junk)
+- Did: `agent/dataset/export_dataset.py` -> `agent/dataset/release/v1/` (clips.jsonl, dataset.json, schema.json, audio/)
+- Exposes: `release/v1/clips.jsonl` — output — one record per clip: transcript, timed turns, truth, labels with `action`, expected_questions, split — stable
+- Needs: `context/recipe-schema.md` to turn judge checks into rule checks
+- Affects: evals (eval design in `agent/dataset/release/README.md`; holdout C06 C07 C09 C12)
+
+### 2026-12-18 · Test clips: Hinglish + Dadi-only clips
+- Did: C03–C16 scripts rewritten in proper Hinglish (spec 3.1); C04, C07, C12, C13 are Dadi only (`- Speakers: Dadi only`); C01–C02 kept as generated
+- Did: `generate.py` turns run in parallel, continuation off, 90 s hard limit + retry; `clips.py` checks 0 Riya lines for solo clips
+- Exposes: none
+- Needs: none
+- Did: cut to 12 clips (dropped old C05, C06, C08, C09; renumbered); `clips.EXPECTED_CLIPS = 12`
+- Open: C01–C02 stay Hindi-heavy (already approved/generated)
+
+### 2026-12-18 · Test-clip generation pipeline
+- Did: `agent/dataset/review_server.py` + `review.html`: local approve-each-clip app (127.0.0.1:8765)
+- Did: `agent/dataset/` scripts: `clips.py` (parses spec, re-runs 10.1 checks, 16/16 pass), `estimate_cost.py`, `create_voices.py`, `generate.py`, `validate_audio.py`; see `agent/dataset/README.md`
+- Exposes: `agent/dataset/out/audio/Cxx.wav` + `out/manifests/Cxx.json` (per-turn timestamps) — output — planned (no API key yet)
+- Needs: `GEMINI_API_KEY` in repo-root `.env`
+- Affects: tests (clips + labels are the scoring set for B2–B4)
+- Open: `<chuckle>` not a documented tag; hi-IN voice language untested; transcript checks of 10.2 not automated

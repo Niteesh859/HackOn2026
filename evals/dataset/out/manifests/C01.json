@@ -1,0 +1,102 @@
+{
+  "clip": "C01",
+  "dish": "masala chai",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 52.54,
+  "generated_at": "2026-12-18T14:34:23+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Chalo chalo, jaldi dekho, chai aise banti hai, ek baar mein seekh lo. Pateele mein dedh cup paani chadha do, aur gas poori tez rakho.",
+      "script_text": "Chalo chalo, jaldi dekho, chai aise banti hai, ek baar mein seekh lo. Pateele mein dedh cup paani chadha do, aur gas poori tez rakho.",
+      "start_s": 0.0,
+      "end_s": 9.02
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious, casual",
+      "text": "Okay dadi, paani chadha diya. Ab kya?",
+      "script_text": "Okay dadi, paani chadha diya. Ab kya?",
+      "start_s": 9.32,
+      "end_s": 11.58
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, clipped",
+      "text": "Ab adrak kootke daal do, thoda sa. Aur do elaichi, chhilke ke saath hi daal do, chheelne mein time waste mat karo.",
+      "script_text": "Ab adrak kootke daal do, thoda sa. Aur do elaichi, chhilke ke saath hi daal do, chheelne mein time waste mat karo.",
+      "start_s": 11.88,
+      "end_s": 17.93
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, watching the pot",
+      "text": "Paani ubalne do pehle. <short pause> Haan, ubal gaya, ab chai patti daalo.",
+      "script_text": "Paani ubalne do pehle. <short pause> Haan, ubal gaya, ab chai patti daalo.",
+      "start_s": 18.23,
+      "end_s": 22.62
+    },
+    {
+      "turn": "T5",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "unsure",
+      "text": "Kitni patti daalun?",
+      "script_text": "Kitni patti daalun?",
+      "start_s": 22.92,
+      "end_s": 24.87
+    },
+    {
+      "turn": "T6",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "dismissive, impatient",
+      "text": "Arre bas itni. Roz banati hoon, naap ke thodi daalti hoon.",
+      "script_text": "Arre bas itni. Roz banati hoon, naap ke thodi daalti hoon.",
+      "start_s": 25.17,
+      "end_s": 30.8
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Ab isko ubalne do jab tak rang achha gehra na ho jaye. Phir ek cup doodh daal do, full cream wala, aur chammach se ek baar chala do.",
+      "script_text": "Ab isko ubalne do jab tak rang achha gehra na ho jaye. Phir ek cup doodh daal do, full cream wala, aur chammach se ek baar chala do.",
+      "start_s": 31.1,
+      "end_s": 37.96
+    },
+    {
+      "turn": "T8",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Aur cheeni kab daalni hai?",
+      "script_text": "Aur cheeni kab daalni hai?",
+      "start_s": 38.26,
+      "end_s": 39.71
+    },
+    {
+      "turn": "T9",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, wrapping up",
+      "text": "Cheeni abhi daal do, do chhote chammach. Phir do ubaal aane do, bas. Gas band karo, chhalni se chhaan lo, aur garam garam cup mein daal do. Ho gaya, itna hi kaam tha. Ab kal subah tum banaogi, main sirf dekhungi.",
+      "script_text": "Cheeni abhi daal do, do chhote chammach. Phir do ubaal aane do, bas. Gas band karo, chhalni se chhaan lo, aur garam garam cup mein daal do. Ho gaya, itna hi kaam tha. Ab kal subah tum banaogi, main sirf dekhungi.",
+      "start_s": 40.01,
+      "end_s": 52.54
+    }
+  ]
+}

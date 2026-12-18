@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Andaaz Se test clip",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "split",
+    "dish",
+    "variant",
+    "roles",
+    "language",
+    "speakers",
+    "audio",
+    "transcript",
+    "turns",
+    "truth",
+    "pack",
+    "labels",
+    "expected_questions",
+    "fixed_questions_excluded",
+    "generation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^C\\d{2}$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "holdout"
+      ]
+    },
+    "variant": {
+      "enum": [
+        "brisk",
+        "chatty"
+      ]
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dadi_only",
+          "clean_control",
+          "hard"
+        ]
+      }
+    },
+    "language": {
+      "enum": [
+        "hinglish",
+        "hinglish_hindi_heavy"
+      ]
+    },
+    "speakers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "Dadi",
+          "Riya"
+        ]
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256",
+        "duration_s",
+        "sample_rate"
+      ]
+    },
+    "transcript": {
+      "type": "string",
+      "description": "Reference transcript, inline tags removed"
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "turn",
+          "speaker",
+          "style",
+          "text",
+          "spoken_text",
+          "start_s",
+          "end_s",
+          "may_contain_instructions"
+        ]
+      }
+    },
+    "truth": {
+      "type": "object",
+      "required": [
+        "yield",
+        "ingredients",
+        "steps"
+      ]
+    },
+    "pack": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "U",
+          "F",
+          "O",
+          "S",
+          "N",
+          "X"
+        ]
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "turn",
+          "type",
+          "phrase",
+          "char_start",
+          "char_end",
+          "turn_start_s",
+          "turn_end_s",
+          "hides",
+          "expected_handling",
+          "action"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "U",
+              "F",
+              "O",
+              "S",
+              "N",
+              "X"
+            ]
+          },
+          "action": {
+            "enum": [
+              "ask_question",
+              "keep_cue",
+              "reorder",
+              "keep_correction_only",
+              "drop",
+              "move_to_notes",
+              "mark_optional"
+            ]
+          }
+        }
+      }
+    },
+    "expected_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ A three-day project needs about **25–35 small tests in total**. That's enough 
 ## Rules
 
 1. Tests never touch the network, real AWS or a real LLM. Use fakes.
-2. LLM output quality is never part of the test suite. It belongs in `evals/`, which is **off for now**.
+2. LLM output quality is never part of the test suite. It belongs in `evals/`, run by hand (dataset and eval design: `evals/dataset/release/README.md`).
 3. The whole suite finishes in under 30 seconds.
 4. While working, run only the tests for the folder you touched. Before a merge, run everything.
 5. One test file per module. Plain names, no clever helpers.

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andaaz Se · test clip review</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #fffdf9; --ink: #1f1d1a; --muted: #6f6a62; --line: #e4dfd5;
+    --accent: #b4532a; --ok: #2f7d4f; --bad: #b3261e; --warn: #a06a00; --wait: #5b5bd6;
+    --U: #fde2b8; --F: #cfe8ff; --O: #e3d7ff; --S: #ffd6d1; --N: #e1e1e1; --X: #d4f2dc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #f6f4ef; padding: 12px 24px;
+           display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .stat { color: #cfc9bd; font-size: 13px; }
+  header .stat b { color: #fff; font-weight: 600; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 24px 80px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  h3 { margin: 0; font-size: 20px; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 14px;
+           border-radius: 7px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--ok); border-color: var(--ok); color: #fff; }
+  button.danger { color: var(--bad); border-color: #e7b9b5; }
+  button.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type=password], textarea { font: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; width: 100%; background: #fff; }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); background: #fff; }
+  .s-approved { color: var(--ok); border-color: #b9dcc6; background: #eef8f1; }
+  .s-failed { color: var(--bad); border-color: #e7b9b5; background: #fdf0ef; }
+  .s-ready, .s-pending { color: var(--warn); border-color: #ead3a3; background: #fdf6e7; }
+  .s-generating { color: var(--wait); border-color: #c9c9f3; background: #f1f1fd; }
+  .job { border-left: 4px solid var(--wait); }
+  .job.err { border-left-color: var(--bad); }
+  .log { font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f0ea; border-radius: 7px; padding: 8px 10px;
+         max-height: 150px; overflow: auto; white-space: pre-wrap; margin-top: 8px; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #c9c9f3; border-top-color: var(--wait); border-radius: 50%;
+          animation: s 0.8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .voices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .voice { border: 1px solid var(--line); border-radius: 9px; padding: 14px; }
+  .voice p { margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+  audio { width: 100%; margin: 6px 0; }
+  .rail { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+  .chip { padding: 6px 0; text-align: center; font-size: 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .chip.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .chip.approved { background: #e3f3e9; border-color: #b9dcc6; }
+  .chip.failed { background: #fbe4e2; border-color: #e7b9b5; }
+  .chip.ready { background: #fbeccd; border-color: #ead3a3; }
+  .chip.generating { background: #e6e6fb; border-color: #c9c9f3; }
+  .chip.next { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid #efebe3; vertical-align: top; }
+  tr.riya td { background: #faf8f4; }
+  tr.playing td { background: #fff3d6; }
+  .spk { font-weight: 600; white-space: nowrap; }
+  .style { font-style: italic; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .play { padding: 2px 8px; font-size: 12px; }
+  mark { border-radius: 3px; padding: 0 2px; }
+  mark sup { font-size: 10px; font-weight: 700; margin-left: 2px; }
+  .t-U { background: var(--U); } .t-F { background: var(--F); } .t-O { background: var(--O); }
+  .t-S { background: var(--S); } .t-N { background: var(--N); } .t-X { background: var(--X); }
+  .legend span { margin-right: 10px; font-size: 12px; }
+  .checks li { margin: 2px 0; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .review { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin: 10px 0; }
+  .review label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+  .review label small { display: block; color: var(--muted); font-size: 12px; }
+  .note { background: #fdf6e7; border: 1px solid #ead3a3; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--bad); color: #fff;
+           padding: 10px 16px; border-radius: 8px; display: none; z-index: 10; }
+  @media (max-width: 800px) { .voices, .grid2, .review { grid-template-columns: 1fr; } .rail { grid-template-columns: repeat(8, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Andaaz Se · test clip review</h1>
+  <span class="stat" id="h-progress"></span>
+  <span class="stat" id="h-cost"></span>
+  <span class="stat" id="h-cache"></span>
+</header>
+<main>
+  <section id="job" class="job" hidden></section>
+  <section id="key" hidden>
+    <h2>1 · Gemini API key</h2>
+    <p class="muted">Saved to the repo-root <code>.env</code> (gitignored, file mode 600). It is never shown again or sent anywhere but Google.</p>
+    <div class="row"><input type="password" id="key-in" placeholder="GEMINI_API_KEY" style="max-width:420px">
+      <button class="go" onclick="saveKey()">Save key</button></div>
+  </section>
+  <section id="voices"></section>
+  <section id="clips-sec" hidden>
+    <h2>3 · Clips, one at a time</h2>
+    <div class="rail" id="rail"></div>
+    <div class="row" style="margin-top:10px"><button class="go" id="gen-all" onclick="genAll()">Generate all remaining</button>
+      <span class="muted" id="gen-all-note"></span></div>
+  </section>
+  <section id="clip" hidden></section>
+  <section id="done" hidden></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TYPE_NAMES = {U: "Underspecified", F: "Judged by feel", O: "Out of order", S: "Superseded", N: "Not an instruction", X: "Unsaid"};
+const CHECKS = [
+  ["phrases_found", "Planted phrases audible", "Every highlighted phrase can be heard clearly"],
+  ["voices_right", "Voices right", "Dadi sounds like the same Dadi; Riya lines use Riya"],
+  ["variant_audible", "Variant is audible", "Brisk sounds hurried and curt; chatty sounds relaxed and wandering"],
+  ["pronunciation", "Hinglish pronunciation", "Hindi words sound Hindi; tags are not spoken; nothing cut off"],
+];
+let S = null, selected = null, lastSig = "", voiceSig = "", drafts = {}, playEnd = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 5000); }
+
+async function post(path, body = {}) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) toast(j.error || `HTTP ${r.status}`);
+  await refresh(true);
+  return r.ok;
+}
+async function saveKey() {
+  const k = $("key-in").value.trim();
+  if (await post("/api/key", {key: k})) $("key-in").value = "";
+}
+
+async function refresh(force) {
+  try { S = await (await fetch("/api/state")).json(); } catch { toast("Server not reachable. Is review_server.py running?"); return; }
+  render(force);
+}
+
+function render(force) {
+  const decided = S.clips.filter(c => c.status === "approved" || c.status === "failed").length;
+  const approved = S.clips.filter(c => c.status === "approved").length;
+  $("h-progress").innerHTML = `Decided <b>${decided}/${S.clips.length}</b> · approved <b>${approved}</b>`;
+  $("h-cost").innerHTML = `Spent <b>$${S.cost.usd.toFixed(4)}</b> · ${S.cost.calls} calls`;
+  $("h-cache").innerHTML = S.turn_cache_files ? `turn cache: ${S.turn_cache_files} files` : `no leftover files`;
+
+  // job
+  const j = S.job, js = $("job");
+  js.hidden = !(j.running || j.error);
+  js.className = "job" + (j.error && !j.running ? " err" : "");
+  js.innerHTML = j.running
+    ? `<div><span class="spin"></span><b>Working:</b> ${esc(j.what)}</div><div class="log">${esc(j.log.slice(-12).join("\n"))}</div>`
+    : j.error ? `<b class="bad">Last job failed:</b> ${esc(j.what)}<div class="log">${esc(j.error + "\n" + j.log.slice(-6).join("\n"))}</div>` : "";
+
+  $("key").hidden = S.key_set;
+  // Redraw voices only when something changed, so a playing sample is never replaced mid-play.
+  const vSig = JSON.stringify([S.key_set, S.job.running, S.clips_started, S.voices.map(v => [v.status, v.id, v.attempts, v.sample])]);
+  if (force || vSig !== voiceSig) { voiceSig = vSig; renderVoices(); }
+  $("clips-sec").hidden = !S.voices_approved;
+  if (!S.voices_approved) { $("clip").hidden = true; $("done").hidden = true; return; }
+  if (!selected || !S.clips.find(c => c.id === selected)) selected = S.next || S.clips[S.clips.length - 1].id;
+  renderRail();
+  renderDone();
+  const c = S.clips.find(c => c.id === selected);
+  const sig = [c.id, c.status, c.takes, j.running, (c.checks || []).length, S.next].join("|");
+  if (force || sig !== lastSig) { lastSig = sig; renderClip(c); }
+}
+
+function renderVoices() {
+  const locked = S.clips_started;
+  const cards = S.voices.map(v => {
+    let actions = "";
+    if (!S.key_set) actions = `<span class="muted">Set the key first.</span>`;
+    else if (v.status === "missing") actions = `<button class="go" ${S.job.running ? "disabled" : ""} onclick="post('/api/voices/${v.name}/create')">Create voice</button>`;
+    else if (v.status === "pending") actions =
+      `<button class="primary" onclick="post('/api/voices/${v.name}/approve')">Approve voice</button>
+       <button class="danger" ${S.job.running || locked ? "disabled" : ""} onclick="if(confirm('Delete this voice from Google and design a new one?')) post('/api/voices/${v.name}/retry')">Reject, try another</button>`;
+    else actions = `<span class="badge s-approved">approved</span> ${locked ? `<span class="muted">locked: clips use it</span>` :
+       `<button class="danger" ${S.job.running ? "disabled" : ""} onclick="if(confirm('Delete this voice from Google and design a new one?')) post('/api/voices/${v.name}/retry')">Replace</button>`}`;
+    return `<div class="voice">
+      <div class="row"><b>${esc(v.display_name)}</b> <span class="badge s-${v.status}">${v.status}</span>
+        ${v.attempts > 1 ? `<span class="muted">attempt ${v.attempts}</span>` : ""}</div>
+      <p>${esc(v.prompt)}</p>
+      ${v.sample ? `<audio controls preload="none" src="/audio/voice/${v.name}.wav?a=${v.attempts}"></audio>` : ""}
+      ${v.id ? `<div class="muted">id: <code>${esc(v.id)}</code></div>` : ""}
+      <div class="row" style="margin-top:8px">${actions}</div></div>`;
+  }).join("");
+  const keep = Object.fromEntries([...$("voices").querySelectorAll("audio")].map(a => [a.getAttribute("src"), a]));
+  $("voices").innerHTML = `<h2>2 · Voices</h2>
+    <p class="muted">Listen to each sample. Approve both before any clip is made. Rejecting deletes the voice from Google, so nothing is left behind. Voices lock once C01 is generated.</p>
+    <div class="voices">${cards}</div>`;
+  // Put back the same player elements, so playback position survives a redraw.
+  $("voices").querySelectorAll("audio").forEach(a => { const o = keep[a.getAttribute("src")]; if (o) a.replaceWith(o); });
+}
+
+function genAll() {
+  const n = S.not_started.length;
+  if (confirm(`Generate all ${n} remaining clips now (about $${(n * 0.014).toFixed(2)})? You can review them in any order afterwards.`)) post("/api/generate-all");
+}
+function renderRail() {
+  const n = S.not_started.length;
+  $("gen-all").disabled = !n || S.job.running;
+  $("gen-all-note").textContent = n ? `${n} not generated yet: ${S.not_started.join(", ")}` : "All clips are generated. Review any clip in any order.";
+  $("rail").innerHTML = S.clips.map(c =>
+    `<div class="chip ${c.status} ${c.id === selected ? "sel" : ""} ${c.id === S.next ? "next" : ""}"
+          title="${esc(c.dish)}, ${c.variant}: ${c.status}" onclick="selected='${c.id}'; render(true)">${c.id}</div>`).join("");
+}
+
+function highlight(text, labels) {
+  const marks = Array.from(text, () => []);
+  for (const lb of labels) {
+    const i = text.indexOf(lb.phrase);
+    if (i < 0) continue;
+    for (let k = i; k < i + lb.phrase.length; k++) marks[k].push(lb);
+  }
+  let out = "", k = 0;
+  while (k < text.length) {
+    const set = marks[k], key = set.map(l => l.phrase).join("|");
+    let e = k; while (e < text.length && marks[e].map(l => l.phrase).join("|") === key) e++;
+    const chunk = esc(text.slice(k, e)).replace(/&lt;(short pause|chuckle|laugh)&gt;/g, '<span class="muted">&lt;$1&gt;</span>');
+    if (!set.length) out += chunk;
+    else {
+      const lb = set[set.length - 1];
+      const tip = set.map(l => `${l.type} · ${TYPE_NAMES[l.type]}: ${l.hides} → ${l.handling}`).join("\n");
+      out += `<mark class="t-${lb.type}" title="${esc(tip)}">${chunk}</mark>`;
+      if (e === text.indexOf(lb.phrase) + lb.phrase.length) out += `<sup class="t-${lb.type}">${set.map(l => l.type).join("")}</sup>`;
+    }
+    k = e;
+  }
+  return out;
+}
+
+function renderClip(c) {
+  const sec = $("clip"); sec.hidden = false;
+  const isNext = c.id === S.next, busy = S.job.running;
+  const d = drafts[c.id] ||= {turns: {}, notes: "", ...Object.fromEntries(CHECKS.map(k => [k[0], false]))};
+  const tl = Object.fromEntries((c.timeline || []).map(t => [t.turn, t]));
+  const canDecide = c.status === "ready" && !busy;
+
+  const rows = c.turns.map(t => {
+    const labels = c.labels.filter(l => l.turn === t.id);
+    const seg = tl[t.id];
+    return `<tr class="${t.speaker === "Riya" ? "riya" : ""}" id="row-${t.id}">
+      <td>${seg && c.audio ? `<button class="play" onclick="playSeg(${seg.start},${seg.end},'${t.id}')">▶ ${seg.start.toFixed(1)}s</button>` : ""}</td>
+      <td><b>${t.id}</b></td>
+      <td class="spk">${t.speaker}<div class="style">${esc(t.style)}</div></td>
+      <td>${highlight(t.text, labels)}</td>
+      <td>${canDecide ? `<input type="checkbox" title="redo this turn" ${d.turns[t.id] ? "checked" : ""} onchange="drafts['${c.id}'].turns['${t.id}']=this.checked">` : ""}</td></tr>`;
+  }).join("");
+
+  const labelRows = c.labels.length ? c.labels.map(l => `<tr><td>${l.turn}</td><td><mark class="t-${l.type}">${l.type}</mark></td>
+      <td>${esc(l.phrase)}</td><td>${esc(l.hides)}</td><td>${esc(l.handling)}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">Nothing planted. This is the clean control clip.</td></tr>`;
+
+  let checks = "";
+  if (c.checks) checks = c.checks.length
+    ? `<ul class="checks">${c.checks.map(f => `<li class="bad">✗ ${esc(f)}</li>`).join("")}</ul>`
+    : `<p class="ok">✓ All automatic checks pass (format, 50–70 s, turn count, no empty turn, right voice IDs).</p>`;
+
+  let body = "";
+  if (c.status === "not_started") {
+    body = `<div class="row"><button class="go" ${busy ? "disabled" : ""} onclick="post('/api/clips/${c.id}/generate')">Generate ${c.id}</button>
+         <span class="muted">${c.turns.length} API calls, about $0.014</span></div>`;
+  } else if (c.status === "generating") {
+    body = `<p><span class="spin"></span>Generating ${c.id}…</p>`;
+  } else {
+    body = `${c.audio ? `<audio id="player" controls preload="auto" src="/audio/clip/${c.id}.wav?t=${c.takes}"></audio>` : ""}
+      ${checks}`;
+  }
+
+  let decide = "";
+  if (canDecide) {
+    decide = `<h2 style="margin-top:18px">Your review</h2>
+      ${c.id === "C01" ? `<div class="note"><b>First clip rule (spec 10.2):</b> if the Hinglish pronunciation fails here, mark it failed and stop.
+        Rewrite the Hindi words of C01 in Devanagari in <code>Andaaz-Se-Test-Clips.md</code>, then use <i>Redo whole clip</i> and compare.</div>` : ""}
+      ${c.id === "C02" ? `<div class="note">C02 is the first clip with <code>&lt;chuckle&gt;</code> (T7), which is not in Google's documented tag list. If you hear the word “chuckle”, redo T7 after changing the tag to <code>&lt;laugh&gt;</code> in the spec.</div>` : ""}
+      <div class="review">${CHECKS.map(([k, name, help]) => `<label><input type="checkbox" ${d[k] ? "checked" : ""}
+        onchange="drafts['${c.id}']['${k}']=this.checked"><span>${name}<small>${help}</small></span></label>`).join("")}</div>
+      <textarea placeholder="Notes (go into the review sheet)" oninput="drafts['${c.id}'].notes=this.value">${esc(d.notes)}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="decide('approve')">Approve ${c.id}${nextAfter(c.id) ? " & generate " + nextAfter(c.id) : ""}</button>
+        <button onclick="redo(false)">Redo ticked turns</button>
+        <button onclick="redo(true)">Redo whole clip</button>
+        <button class="danger" onclick="decide('fail')">Mark failed, keep, move on</button>
+      </div>
+      <p class="muted">Redo deletes the old take first. Approve or fail deletes this clip's turn cache. Both are written to <code>out/review-sheet.md</code>.</p>`;
+  } else if (c.status === "approved" || c.status === "failed") {
+    const r = c.review || {};
+    decide = `<h2 style="margin-top:18px">Review</h2><p>${CHECKS.map(([k, name]) => `${r[k] ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'} ${name}`).join(" &nbsp; ")}</p>
+      ${r.notes ? `<p><b>Notes:</b> ${esc(r.notes)}</p>` : ""}`;
+  }
+
+  sec.innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div><h3>${c.id} · ${esc(c.dish)} · ${c.variant}</h3>
+        <div class="row muted" style="margin-top:4px">${c.yield ? esc(c.yield) + " ·" : ""} ${c.words} words ·
+          pack ${c.pack.length ? c.pack.map(p => `<mark class="t-${p}" title="${TYPE_NAMES[p]}">${p}</mark>`).join(" ") : "none"}
+          ${c.duration ? `· ${c.duration.toFixed(1)} s` : ""} ${c.takes ? `· take ${c.takes}` : ""}</div></div>
+      <span class="badge s-${c.status}">${c.status.replace("_", " ")}</span>
+    </div>
+    <div style="margin:14px 0">${body}</div>
+    <table><thead><tr><th></th><th>Turn</th><th>Speaker</th><th>Spoken text <span class="legend">${Object.keys(TYPE_NAMES).map(t => `<span><mark class="t-${t}">${t}</mark> ${TYPE_NAMES[t]}</span>`).join("")}</span></th><th>${canDecide ? "Redo" : ""}</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    <div class="grid2" style="margin-top:16px">
+      <div><h2>Labels (answer key)</h2><table><thead><tr><th>Turn</th><th>Type</th><th>Phrase</th><th>Hides</th><th>Expected</th></tr></thead><tbody>${labelRows}</tbody></table></div>
+      <div><h2>Expected questions</h2><p>${esc(c.expected_questions)}</p>
+        ${c.history.length ? `<h2>Takes</h2><p class="muted">${c.history.map(h => `take ${h.take}: ${h.redo === null ? "first" : h.redo.length ? "redo " + h.redo.join(", ") : "whole clip redone"}`).join("<br>")}</p>` : ""}</div>
+    </div>
+    ${decide}`;
+
+  const p = $("player");
+  if (p) p.addEventListener("timeupdate", () => { if (playEnd !== null && p.currentTime >= playEnd) { p.pause(); playEnd = null; clearPlaying(); } });
+}
+
+function nextAfter(id) { const i = S.clips.findIndex(c => c.id === id); const n = S.clips.slice(i + 1).find(c => c.status !== "approved" && c.status !== "failed"); return n && n.id; }
+function clearPlaying() { document.querySelectorAll("tr.playing").forEach(r => r.classList.remove("playing")); }
+function playSeg(start, end, turn) {
+  const p = $("player"); if (!p) return;
+  clearPlaying(); $("row-" + turn)?.classList.add("playing");
+  p.currentTime = start; playEnd = end; p.play();
+}
+function decide(action) {
+  const c = S.clips.find(c => c.id === selected), d = drafts[c.id];
+  if (action === "approve" && !CHECKS.every(k => d[k[0]]) && !confirm("Not every check is ticked. Approve anyway?")) return;
+  const body = Object.fromEntries(CHECKS.map(k => [k[0], d[k[0]]])); body.notes = d.notes;
+  post(`/api/clips/${c.id}/${action}`, body).then(ok => { if (ok) { delete drafts[c.id]; selected = S.next; render(true); } });
+}
+function redo(whole) {
+  const c = S.clips.find(c => c.id === selected), d = drafts[c.id];
+  const turns = whole ? [] : Object.keys(d.turns).filter(t => d.turns[t]);
+  if (!whole && !turns.length) return toast("Tick the turns to redo first.");
+  if (!confirm(whole ? `Delete this take of ${c.id} and generate all ${c.turns.length} turns again?` : `Delete this take and regenerate ${turns.join(", ")}?`)) return;
+  post(`/api/clips/${c.id}/redo`, {turns, notes: d.notes}).then(ok => { if (ok) d.turns = {}; });
+}
+
+function renderDone() {
+  const sec = $("done");
+  if (S.next) { sec.hidden = true; return; }
+  const failed = S.clips.filter(c => c.status === "failed").map(c => c.id);
+  sec.hidden = false;
+  sec.innerHTML = `<h2>Finished</h2><p><b>All ${S.clips.length} clips decided.</b> ${failed.length ? `Failed: ${failed.join(", ")}.` : "All approved."}
+    Total spent $${S.cost.usd.toFixed(4)} over ${S.cost.calls} calls.</p>
+    <p class="muted">Kept: <code>out/audio/C01–${S.clips[S.clips.length - 1].id}.wav</code>, <code>out/manifests/</code>, <code>out/voices.json</code>, <code>out/samples/</code>,
+    <code>out/usage.jsonl</code>, <code>out/review-sheet.md</code>, <code>out/review.json</code>.
+    ${S.turn_cache_files ? `<b class="bad">${S.turn_cache_files} cached turn files still in out/turns/.</b>` : "No leftover turn cache."} You can stop the server now.</p>`;
+}
+
+refresh(true);
+setInterval(() => refresh(false), 1500);
+</script>
+</body>
+</html>

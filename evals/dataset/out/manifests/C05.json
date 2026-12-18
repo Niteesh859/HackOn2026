@@ -1,0 +1,62 @@
+{
+  "clip": "C05",
+  "dish": "masala omelette",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 48.33,
+  "generated_at": "2026-12-18T15:25:21+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Omelette banana hai, five minute ka kaam hai, dhyan se dekho. Bowl mein do ande todo. Usmein do tablespoon finely chopped pyaaz, ek tablespoon tamatar, aur ek hari mirch kaat ke daalo.",
+      "script_text": "Omelette banana hai, five minute ka kaam hai, dhyan se dekho. Bowl mein do ande todo. Usmein do tablespoon finely chopped pyaaz, ek tablespoon tamatar, aur ek hari mirch kaat ke daalo.",
+      "start_s": 0.0,
+      "end_s": 8.96
+    },
+    {
+      "turn": "T2",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "dismissive, impatient",
+      "text": "Namak itna sa, bas. Quarter teaspoon kali mirch, aur ek tablespoon hara dhaniya. Ab fork se thirty second beat karo, jaldi jaldi haath chalao, ruko mat.",
+      "script_text": "Namak itna sa, bas. Quarter teaspoon kali mirch, aur ek tablespoon hara dhaniya. Ab fork se thirty second beat karo, jaldi jaldi haath chalao, ruko mat.",
+      "start_s": 9.26,
+      "end_s": 19.37
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "sharp, correcting herself",
+      "text": "Ab pan garam karo, aur ek tablespoon oil daalo. <short pause> Nahi, wait, oil nahi, butter daalo, ek teaspoon. Oil rehne do.",
+      "script_text": "Ab pan garam karo, aur ek tablespoon oil daalo. <short pause> Nahi, wait, oil nahi, butter daalo, ek teaspoon. Oil rehne do.",
+      "start_s": 19.67,
+      "end_s": 27.35
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Butter melt ho gaya, ab anda daal do aur pan ghuma ke poora spread karo. Flame medium rakho, high nahi. Spoon se mat hilana, bas chhod do.",
+      "script_text": "Butter melt ho gaya, ab anda daal do aur pan ghuma ke poora spread karo. Flame medium rakho, high nahi. Spoon se mat hilana, bas chhod do.",
+      "start_s": 27.65,
+      "end_s": 35.03
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, wrapping up",
+      "text": "Ab dhyan se dekho, flip kab karna hai. Jab edges golden ho jayein aur upar se geela na dikhe, tab palat do. Doosri side thirty second, bas. Phir plate mein nikaalo aur garam garam khao. Chalo, ab next wala tum banao, main yahin khadi hoon, dekhti hoon.",
+      "script_text": "Ab dhyan se dekho, flip kab karna hai. Jab edges golden ho jayein aur upar se geela na dikhe, tab palat do. Doosri side thirty second, bas. Phir plate mein nikaalo aur garam garam khao. Chalo, ab next wala tum banao, main yahin khadi hoon, dekhti hoon.",
+      "start_s": 35.33,
+      "end_s": 48.33
+    }
+  ]
+}

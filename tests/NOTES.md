@@ -51,7 +51,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 From `context/testing.md`:
 
 1. No network, no real AWS, no real LLM. Use fakes.
-2. Never test LLM output quality here. It belongs in `evals/`, which is off for now.
+2. Never test LLM output quality here. It belongs in `evals/`, run by hand.
 3. The whole suite finishes in under 30 seconds.
 4. While working, run your folder's tests. Before a merge, run everything.
 5. One test file per module. Plain names, no clever helpers.

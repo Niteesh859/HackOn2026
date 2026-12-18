@@ -65,7 +65,7 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
 | backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
 | agent/ | Python, Strands Agents, Amazon Bedrock; Amazon Transcribe likely (B1); model TBD | decided / likely |
-| evals/ | **off for now** | — |
+| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); scoring method TBD | decided / TBD |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
 | CI | GitHub Actions, `.github/workflows/ci.yml`; placeholder, checks nothing yet | decided |
@@ -74,7 +74,7 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 
 The full plan is in `context/testing.md`. In short:
 - About 25–35 small tests in total, and the whole suite runs in under 30 seconds.
-- No network, no real AWS, no real LLM in tests. Evals (LLM quality) are off for now.
+- No network, no real AWS, no real LLM in tests. LLM quality is measured in `evals/`, by hand, never in the suite.
 - Unit tests only where a mistake hurts: A1, A4, A5 (backend), and B3, B5 (agent).
 - Four backend integration tests, with fakes.
 - Frontend: type check, build, `client.ts` tests and one render test.
@@ -105,7 +105,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 | frontend/ | _unassigned_ | not started | — |
 | backend/ | _unassigned_ | not started | — |
 | agent/ | _unassigned_ | not started | — |
-| evals/ | _unassigned_ | **off** | — |
+| evals/ | _unassigned_ | in progress | 2026-12-18 |
 | infra/ | _unassigned_ | not started | — |
 | tests/ | _unassigned_ | not started | — |
 
@@ -130,10 +130,10 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** see Open decisions (transcription owner, `apply_answer()`)
 
 ### evals/
-- **Does:** nothing for now. **Off** until the owner turns it back on.
-- **Exposes:** none
-- **Needs:** none
-- **Open:** none
+- **Does:** measures recipe quality by hand. Owns the synthetic test-clip pipeline (`evals/dataset/`) and the frozen datasets it exports.
+- **Exposes:** `evals/dataset/release/v1/clips.jsonl` (12 clips: audio, transcript, truth, labels with a scoring `action`, expected questions, dev/holdout split); eval design in `evals/dataset/release/README.md`.
+- **Needs:** the agent's entry point (`agent/contracts.py`); `recipe-schema.md` to turn judge checks into rule checks.
+- **Open:** scoring method (rules vs LLM judge); run harness not built yet
 
 ### infra/
 - **Does:** CDK app that creates and wires every AWS resource.
