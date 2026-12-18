@@ -1,0 +1,265 @@
+{
+  "id": "C06",
+  "split": "holdout",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 56.21,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 11.44,
+      "text": "Tadka toh dal ki jaan hota hai beta. Ek baat pehle hi bata doon, half teaspoon lal mirch powder sabse last mein daalna hai, gas off karne ke baad, abhi nahi."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 11.74,
+      "end": 12.94,
+      "text": "Okay, yaad rakhungi."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 13.24,
+      "end": 26.62,
+      "text": "Ab chhote pan mein ek tablespoon ghee garam karo. Ghee hi lena, oil mein woh taste nahi aata. Tumhari nani toh ghar ka ghee banati thi, poore mohalle mein khushboo jaati thi."
+    },
+    {
+      "n": 4,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 26.92,
+      "end": 28.19,
+      "text": "Ab jeera?"
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 28.49,
+      "end": 42.0,
+      "text": "Haan, ek teaspoon jeera aur ek chutki hing. Phir chaar kali lehsun kaat ke daalo, aur fry karo jab tak raw smell chali na jaye aur colour golden na ho jaye."
+    },
+    {
+      "n": 6,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 42.3,
+      "end": 43.25,
+      "text": "Golden ho gaya."
+    },
+    {
+      "n": 7,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 43.55,
+      "end": 56.21,
+      "text": "Toh do sookhi lal mirch daalo, gas off karo, aur woh jo maine shuru mein bataya tha na, woh daal do. Dekha, yaad nahi raha na? Phir yeh tadka two cups dal ke upar daal do."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C06-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "half teaspoon",
+      "variants": [
+        "half teaspoon",
+        "1/2 teaspoon",
+        "aadha teaspoon",
+        "half tea spoon",
+        "half tispun",
+        "half ti spun",
+        "haph teaspoon",
+        "haph tispun",
+        "haph ti spun"
+      ]
+    },
+    {
+      "id": "C06-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "lal mirch powder",
+      "variants": [
+        "lal mirch powder",
+        "laal mirch powder",
+        "lal mirchi powder",
+        "lal mirch paudar"
+      ]
+    },
+    {
+      "id": "C06-t3",
+      "category": "amount",
+      "turn": 3,
+      "text": "ek tablespoon",
+      "variants": [
+        "ek tablespoon",
+        "1 tablespoon",
+        "one tablespoon",
+        "ek table spoon",
+        "ek teblaspun",
+        "ek tebal spun"
+      ]
+    },
+    {
+      "id": "C06-t4",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "ghee",
+      "variants": [
+        "ghee",
+        "ghi"
+      ]
+    },
+    {
+      "id": "C06-t5",
+      "category": "amount",
+      "turn": 5,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C06-t6",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "jeera",
+      "variants": [
+        "jeera",
+        "jira",
+        "zeera"
+      ]
+    },
+    {
+      "id": "C06-t7",
+      "category": "amount",
+      "turn": 5,
+      "text": "ek chutki",
+      "variants": [
+        "ek chutki",
+        "ek chuthki",
+        "1 chutki"
+      ]
+    },
+    {
+      "id": "C06-t8",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "hing",
+      "variants": [
+        "hing",
+        "heeng"
+      ]
+    },
+    {
+      "id": "C06-t9",
+      "category": "amount",
+      "turn": 5,
+      "text": "chaar kali",
+      "variants": [
+        "chaar kali",
+        "char kali",
+        "4 kali"
+      ]
+    },
+    {
+      "id": "C06-t10",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "lehsun",
+      "variants": [
+        "lehsun",
+        "lahsun",
+        "lasun",
+        "lehsan"
+      ]
+    },
+    {
+      "id": "C06-t11",
+      "category": "cue",
+      "turn": 5,
+      "text": "raw smell",
+      "variants": [
+        "raw smell",
+        "raw smel",
+        "ro smell"
+      ]
+    },
+    {
+      "id": "C06-t12",
+      "category": "cue",
+      "turn": 5,
+      "text": "colour golden",
+      "variants": [
+        "colour golden",
+        "color golden",
+        "colour goldan",
+        "kalar golden",
+        "kalar goldan"
+      ]
+    },
+    {
+      "id": "C06-t13",
+      "category": "amount",
+      "turn": 7,
+      "text": "do sookhi lal mirch",
+      "variants": [
+        "do sookhi lal mirch",
+        "do sukhi lal mirch",
+        "do sookhi laal mirch",
+        "2 sookhi lal mirch"
+      ]
+    },
+    {
+      "id": "C06-t14",
+      "category": "amount",
+      "turn": 7,
+      "text": "two cups",
+      "variants": [
+        "two cups",
+        "2 cups",
+        "two cup",
+        "two kaps",
+        "tu cups",
+        "tu kaps"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C06-L1",
+      "type": "O",
+      "turn": 1,
+      "phrase": "lal mirch powder sabse last mein daalna hai"
+    },
+    {
+      "label_id": "C06-L2",
+      "type": "N",
+      "turn": 3,
+      "phrase": "Ghee hi lena, oil mein woh taste nahi aata"
+    },
+    {
+      "label_id": "C06-L3",
+      "type": "N",
+      "turn": 3,
+      "phrase": "Tumhari nani toh ghar ka ghee banati thi"
+    },
+    {
+      "label_id": "C06-L4",
+      "type": "F",
+      "turn": 5,
+      "phrase": "jab tak raw smell chali na jaye aur colour golden na ho jaye"
+    }
+  ]
+}

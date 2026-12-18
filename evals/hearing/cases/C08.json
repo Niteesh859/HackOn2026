@@ -1,0 +1,219 @@
+{
+  "id": "C08",
+  "split": "dev",
+  "solo": true,
+  "dataset_version": "v1",
+  "duration_s": 58.37,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 15.79,
+      "text": "Shikanji! Summer mein isse achha kuch nahi hota. Jab hum Dilli mein rehte the na, station ke bahar ek shikanji wala tha, do rupaye ka glass, aur kya taste tha, aaj tak yaad hai."
+    },
+    {
+      "n": 2,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 16.09,
+      "end": 27.13,
+      "text": "Achha achha, ab recipe pe aati hoon. Jug mein do nimbu squeeze karo. Teen tablespoon cheeni, half teaspoon kala namak, aur half teaspoon jeera powder daal do."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 27.43,
+      "end": 37.3,
+      "text": "Ab spoon se stir karti raho jab tak cheeni poori dissolve na ho jaye, neeche daane nahi dikhne chahiye. Haan, bas, ab perfect ho gaya."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 37.6,
+      "end": 47.25,
+      "text": "Ab chhe ice cubes aur chhe pudine ke patte daalo. Kuch log paani ki jagah soda daalte hain, bachchon ko achha lagta hai, tumhari marzi."
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 47.55,
+      "end": 58.37,
+      "text": "Bas, ab glass mein daal do aur chilled chilled pi lo, garmi bhaag jayegi. Woh station wala aaj hota toh meri shikanji peeke sharma jaata, sach mein."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C08-t1",
+      "category": "amount",
+      "turn": 2,
+      "text": "do nimbu",
+      "variants": [
+        "do nimbu",
+        "do nimboo",
+        "do neembu",
+        "2 nimbu",
+        "do ninbu"
+      ]
+    },
+    {
+      "id": "C08-t2",
+      "category": "amount",
+      "turn": 2,
+      "text": "teen tablespoon",
+      "variants": [
+        "teen tablespoon",
+        "3 tablespoon",
+        "tin tablespoon",
+        "teen teblaspun",
+        "teen tebal spun"
+      ]
+    },
+    {
+      "id": "C08-t3",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C08-t4",
+      "category": "amount",
+      "turn": 2,
+      "text": "half teaspoon",
+      "variants": [
+        "half teaspoon",
+        "1/2 teaspoon",
+        "aadha teaspoon",
+        "half tea spoon",
+        "half tispun",
+        "half ti spun",
+        "haph teaspoon",
+        "haph tispun",
+        "haph ti spun"
+      ]
+    },
+    {
+      "id": "C08-t5",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "kala namak",
+      "variants": [
+        "kala namak",
+        "kaala namak"
+      ]
+    },
+    {
+      "id": "C08-t6",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "jeera powder",
+      "variants": [
+        "jeera powder",
+        "jira powder",
+        "zeera powder",
+        "jeera paudar"
+      ]
+    },
+    {
+      "id": "C08-t7",
+      "category": "cue",
+      "turn": 3,
+      "text": "poori dissolve",
+      "variants": [
+        "poori dissolve",
+        "puri dissolve"
+      ]
+    },
+    {
+      "id": "C08-t8",
+      "category": "amount",
+      "turn": 4,
+      "text": "chhe ice cubes",
+      "variants": [
+        "chhe ice cubes",
+        "che ice cubes",
+        "6 ice cubes",
+        "chhe ice cube",
+        "chhe ice kyubs",
+        "chhe ais cubes",
+        "chhe ais kyubs",
+        "chhah ice cubes",
+        "chhah ice kyubs",
+        "chhah ais cubes",
+        "chhah ais kyubs"
+      ]
+    },
+    {
+      "id": "C08-t9",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "pudine ke patte",
+      "variants": [
+        "pudine ke patte",
+        "pudina ke patte",
+        "podine ke patte",
+        "pudine ke pate"
+      ]
+    },
+    {
+      "id": "C08-t10",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C08-t11",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "soda",
+      "variants": [
+        "soda"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C08-L1",
+      "type": "N",
+      "turn": 1,
+      "phrase": "station ke bahar ek shikanji wala tha"
+    },
+    {
+      "label_id": "C08-L2",
+      "type": "F",
+      "turn": 3,
+      "phrase": "jab tak cheeni poori dissolve na ho jaye"
+    },
+    {
+      "label_id": "C08-L3",
+      "type": "N",
+      "turn": 4,
+      "phrase": "paani ki jagah soda daalte hain"
+    },
+    {
+      "label_id": "C08-L4",
+      "type": "X",
+      "turn": 4,
+      "phrase": "paani ki jagah"
+    },
+    {
+      "label_id": "C08-L5",
+      "type": "N",
+      "turn": 5,
+      "phrase": "Woh station wala aaj hota toh"
+    }
+  ]
+}

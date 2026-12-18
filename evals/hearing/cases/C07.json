@@ -1,0 +1,274 @@
+{
+  "id": "C07",
+  "split": "holdout",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 54.78,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 11.19,
+      "text": "Shikanji banani hai, garmi hai, jaldi karo. Pehle do nimbu ko counter pe haath se press karke roll karo, ten second, phir cut kar lo. Jug mein dono nimbu squeeze kar do, aur seeds nikaal dena."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 11.49,
+      "end": 13.38,
+      "text": "Squeeze kar diye. Cheeni kitni?"
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 13.68,
+      "end": 18.64,
+      "text": "Chaar tablespoon cheeni daalo. Nahi, wait, teen. Teen tablespoon, chaar nahi."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 18.94,
+      "end": 24.84,
+      "text": "Ab do glass thanda paani daalo, fridge wala, aur spoon se one minute tak stir karo. Rukna nahi."
+    },
+    {
+      "n": 5,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 25.14,
+      "end": 26.71,
+      "text": "Kala namak kitna?"
+    },
+    {
+      "n": 6,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 27.01,
+      "end": 35.81,
+      "text": "Thoda sa. Aur yeh roasted jeera hai, maine pees ke rakha tha, half teaspoon daal do. Quarter teaspoon normal namak bhi, aur quarter teaspoon kali mirch."
+    },
+    {
+      "n": 7,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 36.11,
+      "end": 38.27,
+      "text": "Yeh jeera aapne kab roast kiya?"
+    },
+    {
+      "n": 8,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 38.57,
+      "end": 54.78,
+      "text": "Arre woh sab chhodo abhi. Ab chhe pudine ke patte haath se crush karke daalo, aur chhe ice cubes. Ek baar aur stir karo, strainer se chhaan ke glass mein daalo, aur sabko serve karo. Chalo, ho gaya, ab nimbu ke chhilke phenk do aur counter wipe kar do."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C07-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "do nimbu",
+      "variants": [
+        "do nimbu",
+        "do nimboo",
+        "do neembu",
+        "2 nimbu",
+        "do ninbu"
+      ]
+    },
+    {
+      "id": "C07-t2",
+      "category": "amount",
+      "turn": 3,
+      "text": "chaar tablespoon",
+      "variants": [
+        "chaar tablespoon",
+        "char tablespoon",
+        "4 tablespoon",
+        "chaar teblaspun",
+        "chaar tebal spun"
+      ]
+    },
+    {
+      "id": "C07-t3",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C07-t4",
+      "category": "amount",
+      "turn": 3,
+      "text": "teen tablespoon",
+      "variants": [
+        "teen tablespoon",
+        "3 tablespoon",
+        "tin tablespoon",
+        "teen teblaspun",
+        "teen tebal spun"
+      ]
+    },
+    {
+      "id": "C07-t5",
+      "category": "amount",
+      "turn": 4,
+      "text": "do glass",
+      "variants": [
+        "do glass",
+        "2 glass",
+        "do glaas"
+      ]
+    },
+    {
+      "id": "C07-t6",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "thanda paani",
+      "variants": [
+        "thanda paani",
+        "thanda pani",
+        "thandaa paani"
+      ]
+    },
+    {
+      "id": "C07-t7",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "kala namak",
+      "variants": [
+        "kala namak",
+        "kaala namak"
+      ]
+    },
+    {
+      "id": "C07-t8",
+      "category": "amount",
+      "turn": 6,
+      "text": "thoda sa",
+      "variants": [
+        "thoda sa",
+        "thora sa",
+        "thodasa"
+      ]
+    },
+    {
+      "id": "C07-t9",
+      "category": "ingredient",
+      "turn": 6,
+      "text": "roasted jeera",
+      "variants": [
+        "roasted jeera",
+        "roasted jira",
+        "roasted zeera"
+      ]
+    },
+    {
+      "id": "C07-t10",
+      "category": "amount",
+      "turn": 6,
+      "text": "half teaspoon",
+      "variants": [
+        "half teaspoon",
+        "1/2 teaspoon",
+        "aadha teaspoon",
+        "half tea spoon",
+        "half tispun",
+        "half ti spun",
+        "haph teaspoon",
+        "haph tispun",
+        "haph ti spun"
+      ]
+    },
+    {
+      "id": "C07-t11",
+      "category": "amount",
+      "turn": 6,
+      "text": "quarter teaspoon",
+      "variants": [
+        "quarter teaspoon",
+        "1/4 teaspoon",
+        "quarter tea spoon",
+        "quarter tsp",
+        "quarter tispun",
+        "quarter ti spun",
+        "kvartar teaspoon",
+        "kvartar tispun",
+        "kvartar ti spun"
+      ]
+    },
+    {
+      "id": "C07-t12",
+      "category": "ingredient",
+      "turn": 6,
+      "text": "kali mirch",
+      "variants": [
+        "kali mirch",
+        "kaali mirch",
+        "kali mirchi"
+      ]
+    },
+    {
+      "id": "C07-t13",
+      "category": "ingredient",
+      "turn": 8,
+      "text": "pudine ke patte",
+      "variants": [
+        "pudine ke patte",
+        "pudina ke patte",
+        "podine ke patte",
+        "pudine ke pate"
+      ]
+    },
+    {
+      "id": "C07-t14",
+      "category": "amount",
+      "turn": 8,
+      "text": "chhe ice cubes",
+      "variants": [
+        "chhe ice cubes",
+        "che ice cubes",
+        "6 ice cubes",
+        "chhe ice cube",
+        "chhe ice kyubs",
+        "chhe ais cubes",
+        "chhe ais kyubs",
+        "chhah ice cubes",
+        "chhah ice kyubs",
+        "chhah ais cubes",
+        "chhah ais kyubs"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C07-L1",
+      "type": "S",
+      "turn": 3,
+      "phrase": "Nahi, wait, teen"
+    },
+    {
+      "label_id": "C07-L2",
+      "type": "U",
+      "turn": 6,
+      "phrase": "Thoda sa"
+    },
+    {
+      "label_id": "C07-L3",
+      "type": "X",
+      "turn": 6,
+      "phrase": "yeh roasted jeera hai, maine pees ke rakha tha"
+    }
+  ]
+}

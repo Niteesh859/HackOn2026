@@ -1,0 +1,259 @@
+{
+  "id": "C01",
+  "split": "dev",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 52.54,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 9.02,
+      "text": "Chalo chalo, jaldi dekho, chai aise banti hai, ek baar mein seekh lo. Pateele mein dedh cup paani chadha do, aur gas poori tez rakho."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 9.32,
+      "end": 11.58,
+      "text": "Okay dadi, paani chadha diya. Ab kya?"
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 11.88,
+      "end": 17.93,
+      "text": "Ab adrak kootke daal do, thoda sa. Aur do elaichi, chhilke ke saath hi daal do, chheelne mein time waste mat karo."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 18.23,
+      "end": 22.62,
+      "text": "Paani ubalne do pehle. Haan, ubal gaya, ab chai patti daalo."
+    },
+    {
+      "n": 5,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 22.92,
+      "end": 24.87,
+      "text": "Kitni patti daalun?"
+    },
+    {
+      "n": 6,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 25.17,
+      "end": 30.8,
+      "text": "Arre bas itni. Roz banati hoon, naap ke thodi daalti hoon."
+    },
+    {
+      "n": 7,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 31.1,
+      "end": 37.96,
+      "text": "Ab isko ubalne do jab tak rang achha gehra na ho jaye. Phir ek cup doodh daal do, full cream wala, aur chammach se ek baar chala do."
+    },
+    {
+      "n": 8,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 38.26,
+      "end": 39.71,
+      "text": "Aur cheeni kab daalni hai?"
+    },
+    {
+      "n": 9,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 40.01,
+      "end": 52.54,
+      "text": "Cheeni abhi daal do, do chhote chammach. Phir do ubaal aane do, bas. Gas band karo, chhalni se chhaan lo, aur garam garam cup mein daal do. Ho gaya, itna hi kaam tha. Ab kal subah tum banaogi, main sirf dekhungi."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C01-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "dedh cup",
+      "variants": [
+        "dedh cup",
+        "derh cup",
+        "dhed cup",
+        "1.5 cup",
+        "dedh cups",
+        "dedh kap"
+      ]
+    },
+    {
+      "id": "C01-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C01-t3",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "adrak",
+      "variants": [
+        "adrak",
+        "adrakh"
+      ]
+    },
+    {
+      "id": "C01-t4",
+      "category": "amount",
+      "turn": 3,
+      "text": "thoda sa",
+      "variants": [
+        "thoda sa",
+        "thora sa",
+        "thodasa"
+      ]
+    },
+    {
+      "id": "C01-t5",
+      "category": "amount",
+      "turn": 3,
+      "text": "do elaichi",
+      "variants": [
+        "do elaichi",
+        "do ilaichi",
+        "do elachi",
+        "2 elaichi"
+      ]
+    },
+    {
+      "id": "C01-t6",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "chai patti",
+      "variants": [
+        "chai patti",
+        "chai pati",
+        "chaipatti",
+        "chay patti"
+      ]
+    },
+    {
+      "id": "C01-t7",
+      "category": "amount",
+      "turn": 6,
+      "text": "bas itni",
+      "variants": [
+        "bas itni",
+        "bus itni",
+        "bas itna"
+      ]
+    },
+    {
+      "id": "C01-t8",
+      "category": "cue",
+      "turn": 7,
+      "text": "rang achha gehra",
+      "variants": [
+        "rang achha gehra",
+        "rang acha gehra",
+        "rang achha gahra",
+        "rang acha gahra"
+      ]
+    },
+    {
+      "id": "C01-t9",
+      "category": "amount",
+      "turn": 7,
+      "text": "ek cup",
+      "variants": [
+        "ek cup",
+        "1 cup",
+        "one cup",
+        "ek kap"
+      ]
+    },
+    {
+      "id": "C01-t10",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "doodh",
+      "variants": [
+        "doodh",
+        "dudh",
+        "dood"
+      ]
+    },
+    {
+      "id": "C01-t11",
+      "category": "ingredient",
+      "turn": 9,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C01-t12",
+      "category": "amount",
+      "turn": 9,
+      "text": "do chhote chammach",
+      "variants": [
+        "do chhote chammach",
+        "do chote chammach",
+        "do chhote chamach",
+        "do chote chamach",
+        "2 chhote chammach"
+      ]
+    },
+    {
+      "id": "C01-t13",
+      "category": "cue",
+      "turn": 9,
+      "text": "do ubaal",
+      "variants": [
+        "do ubaal",
+        "do ubal",
+        "2 ubaal"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C01-L1",
+      "type": "U",
+      "turn": 3,
+      "phrase": "thoda sa"
+    },
+    {
+      "label_id": "C01-L2",
+      "type": "U",
+      "turn": 6,
+      "phrase": "bas itni"
+    },
+    {
+      "label_id": "C01-L3",
+      "type": "F",
+      "turn": 7,
+      "phrase": "jab tak rang achha gehra na ho jaye"
+    },
+    {
+      "label_id": "C01-L4",
+      "type": "F",
+      "turn": 9,
+      "phrase": "do ubaal aane do"
+    }
+  ]
+}

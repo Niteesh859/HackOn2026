@@ -1,0 +1,250 @@
+{
+  "id": "C09",
+  "split": "holdout",
+  "solo": true,
+  "dataset_version": "v1",
+  "duration_s": 52.11,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 11.59,
+      "text": "Sooji ka halwa, fifteen minute mein ready, dhyan se dekho. Pehle doosre burner pe dedh cup paani garam hone rakh do. Ab kadhai mein quarter cup ghee garam karo, low flame pe, aur usmein half cup sooji daal do."
+    },
+    {
+      "n": 2,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 11.89,
+      "end": 19.47,
+      "text": "Ab chalati raho, rukna nahi, bilkul nahi. Jab tak colour golden na ho jaye aur roasted khushboo na aane lage. Clock mat dekho, colour dekho."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 19.77,
+      "end": 28.13,
+      "text": "Haan, ab colour aa gaya, khushboo bhi aa rahi hai. Toh ab woh garam paani dheere dheere daalo, aur chalati raho, two minute tak, non-stop."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 28.43,
+      "end": 38.78,
+      "text": "Ab cheeni ki baari. Ek cup cheeni daal do. Nahi nahi, ek cup nahi, half cup. Sooji ke barabar cheeni, half cup."
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 39.08,
+      "end": 52.11,
+      "text": "Ab pakao jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage. Phir quarter teaspoon elaichi powder aur aath kaju kaat ke daal do. Gas off karo. Ho gaya, garam garam khao, thanda mat hone dena."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C09-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "dedh cup",
+      "variants": [
+        "dedh cup",
+        "derh cup",
+        "dhed cup",
+        "1.5 cup",
+        "dedh cups",
+        "dedh kap"
+      ]
+    },
+    {
+      "id": "C09-t2",
+      "category": "amount",
+      "turn": 1,
+      "text": "quarter cup",
+      "variants": [
+        "quarter cup",
+        "1/4 cup",
+        "quarter cups",
+        "quarter kap",
+        "kvartar cup",
+        "kvartar kap"
+      ]
+    },
+    {
+      "id": "C09-t3",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "ghee",
+      "variants": [
+        "ghee",
+        "ghi"
+      ]
+    },
+    {
+      "id": "C09-t4",
+      "category": "amount",
+      "turn": 1,
+      "text": "half cup",
+      "variants": [
+        "half cup",
+        "1/2 cup",
+        "aadha cup",
+        "half cups",
+        "half kap",
+        "haph cup",
+        "haph kap"
+      ]
+    },
+    {
+      "id": "C09-t5",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "sooji",
+      "variants": [
+        "sooji",
+        "suji",
+        "soojee"
+      ]
+    },
+    {
+      "id": "C09-t6",
+      "category": "cue",
+      "turn": 2,
+      "text": "colour golden",
+      "variants": [
+        "colour golden",
+        "color golden",
+        "colour goldan",
+        "kalar golden",
+        "kalar goldan"
+      ]
+    },
+    {
+      "id": "C09-t7",
+      "category": "cue",
+      "turn": 2,
+      "text": "roasted khushboo",
+      "variants": [
+        "roasted khushboo",
+        "roasted khushbu",
+        "roasted khusboo"
+      ]
+    },
+    {
+      "id": "C09-t8",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C09-t9",
+      "category": "amount",
+      "turn": 4,
+      "text": "ek cup",
+      "variants": [
+        "ek cup",
+        "1 cup",
+        "one cup",
+        "ek kap"
+      ]
+    },
+    {
+      "id": "C09-t10",
+      "category": "amount",
+      "turn": 4,
+      "text": "half cup",
+      "variants": [
+        "half cup",
+        "1/2 cup",
+        "aadha cup",
+        "half cups",
+        "half kap",
+        "haph cup",
+        "haph kap"
+      ]
+    },
+    {
+      "id": "C09-t11",
+      "category": "cue",
+      "turn": 5,
+      "text": "sides na chhodne",
+      "variants": [
+        "sides na chhodne",
+        "sides na chodne",
+        "side na chhodne",
+        "saids na chhodne"
+      ]
+    },
+    {
+      "id": "C09-t12",
+      "category": "amount",
+      "turn": 5,
+      "text": "quarter teaspoon",
+      "variants": [
+        "quarter teaspoon",
+        "1/4 teaspoon",
+        "quarter tea spoon",
+        "quarter tsp",
+        "quarter tispun",
+        "quarter ti spun",
+        "kvartar teaspoon",
+        "kvartar tispun",
+        "kvartar ti spun"
+      ]
+    },
+    {
+      "id": "C09-t13",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "elaichi powder",
+      "variants": [
+        "elaichi powder",
+        "ilaichi powder",
+        "elachi powder",
+        "elaichi paudar",
+        "ilaychi paudar"
+      ]
+    },
+    {
+      "id": "C09-t14",
+      "category": "amount",
+      "turn": 5,
+      "text": "aath kaju",
+      "variants": [
+        "aath kaju",
+        "aath kaaju",
+        "8 kaju",
+        "aat kaju"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C09-L1",
+      "type": "F",
+      "turn": 2,
+      "phrase": "Jab tak colour golden na ho jaye aur roasted khushboo na aane lage"
+    },
+    {
+      "label_id": "C09-L2",
+      "type": "S",
+      "turn": 4,
+      "phrase": "ek cup nahi, half cup"
+    },
+    {
+      "label_id": "C09-L3",
+      "type": "F",
+      "turn": 5,
+      "phrase": "jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage"
+    }
+  ]
+}

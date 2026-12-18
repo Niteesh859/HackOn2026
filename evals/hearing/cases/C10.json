@@ -1,0 +1,307 @@
+{
+  "id": "C10",
+  "split": "dev",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 64.13,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 12.74,
+      "text": "Sooji ka halwa toh har pooja mein banta tha hamare ghar. Tumhare dada ji prasad se pehle hi taste kar lete the, phir mujhse daant padti thi unko."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 13.04,
+      "end": 15.17,
+      "text": "Dadi, start toh karo."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 15.47,
+      "end": 28.43,
+      "text": "Haan haan. Kadhai mein ghee daalo, itna, andaaz se. Phir half cup sooji, aur low flame pe roast karo jab tak golden na ho jaye aur khushboo na aane lage."
+    },
+    {
+      "n": 4,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 28.73,
+      "end": 30.29,
+      "text": "Golden ho gayi. Ab cheeni?"
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 30.59,
+      "end": 46.27,
+      "text": "Haan, cheeni daal do, half cup. Nahi nahi, wait, pehle paani, cheeni baad mein. Dedh cup paani toh maine shuru mein hi doosre burner pe garam hone rakh diya tha, woh daal do dheere se, aur two minute chalao."
+    },
+    {
+      "n": 6,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 46.57,
+      "end": 48.32,
+      "text": "Daal diya. Ab cheeni?"
+    },
+    {
+      "n": 7,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 48.62,
+      "end": 59.97,
+      "text": "Haan ab daalo, half cup cheeni, aur three minute chalao. Elaichi powder thoda sa. Kesar ho toh do strands daal do, nahi hai toh no problem."
+    },
+    {
+      "n": 8,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 60.27,
+      "end": 64.13,
+      "text": "Aur aath kaju upar se. Bas, prasad ready."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C10-t1",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "ghee",
+      "variants": [
+        "ghee",
+        "ghi"
+      ]
+    },
+    {
+      "id": "C10-t2",
+      "category": "amount",
+      "turn": 3,
+      "text": "itna",
+      "variants": [
+        "itna",
+        "itnaa"
+      ]
+    },
+    {
+      "id": "C10-t3",
+      "category": "amount",
+      "turn": 3,
+      "text": "andaaz se",
+      "variants": [
+        "andaaz se",
+        "andaz se",
+        "andaaz say"
+      ]
+    },
+    {
+      "id": "C10-t4",
+      "category": "amount",
+      "turn": 3,
+      "text": "half cup",
+      "variants": [
+        "half cup",
+        "1/2 cup",
+        "aadha cup",
+        "half cups",
+        "half kap",
+        "haph cup",
+        "haph kap"
+      ]
+    },
+    {
+      "id": "C10-t5",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "sooji",
+      "variants": [
+        "sooji",
+        "suji",
+        "soojee"
+      ]
+    },
+    {
+      "id": "C10-t6",
+      "category": "cue",
+      "turn": 3,
+      "text": "golden na ho jaye",
+      "variants": [
+        "golden na ho jaye",
+        "golden na ho jaaye",
+        "golden na ho jae",
+        "goldan na ho jaye",
+        "goldan na ho jae"
+      ]
+    },
+    {
+      "id": "C10-t7",
+      "category": "cue",
+      "turn": 3,
+      "text": "khushboo",
+      "variants": [
+        "khushboo",
+        "khushbu",
+        "khusboo"
+      ]
+    },
+    {
+      "id": "C10-t8",
+      "category": "amount",
+      "turn": 5,
+      "text": "dedh cup",
+      "variants": [
+        "dedh cup",
+        "derh cup",
+        "dhed cup",
+        "1.5 cup",
+        "dedh cups",
+        "dedh kap"
+      ]
+    },
+    {
+      "id": "C10-t9",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C10-t10",
+      "category": "amount",
+      "turn": 7,
+      "text": "half cup",
+      "variants": [
+        "half cup",
+        "1/2 cup",
+        "aadha cup",
+        "half cups",
+        "half kap",
+        "haph cup",
+        "haph kap"
+      ]
+    },
+    {
+      "id": "C10-t11",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C10-t12",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "elaichi powder",
+      "variants": [
+        "elaichi powder",
+        "ilaichi powder",
+        "elachi powder",
+        "elaichi paudar",
+        "ilaychi paudar"
+      ]
+    },
+    {
+      "id": "C10-t13",
+      "category": "amount",
+      "turn": 7,
+      "text": "thoda sa",
+      "variants": [
+        "thoda sa",
+        "thora sa",
+        "thodasa"
+      ]
+    },
+    {
+      "id": "C10-t14",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "kesar",
+      "variants": [
+        "kesar",
+        "keshar"
+      ]
+    },
+    {
+      "id": "C10-t15",
+      "category": "amount",
+      "turn": 7,
+      "text": "do strands",
+      "variants": [
+        "do strands",
+        "2 strands",
+        "do strand"
+      ]
+    },
+    {
+      "id": "C10-t16",
+      "category": "amount",
+      "turn": 8,
+      "text": "aath kaju",
+      "variants": [
+        "aath kaju",
+        "aath kaaju",
+        "8 kaju",
+        "aat kaju"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C10-L1",
+      "type": "N",
+      "turn": 1,
+      "phrase": "Tumhare dada ji prasad se pehle hi taste kar lete the"
+    },
+    {
+      "label_id": "C10-L2",
+      "type": "U",
+      "turn": 3,
+      "phrase": "ghee daalo, itna, andaaz se"
+    },
+    {
+      "label_id": "C10-L3",
+      "type": "F",
+      "turn": 3,
+      "phrase": "jab tak golden na ho jaye aur khushboo na aane lage"
+    },
+    {
+      "label_id": "C10-L4",
+      "type": "S",
+      "turn": 5,
+      "phrase": "pehle paani, cheeni baad mein"
+    },
+    {
+      "label_id": "C10-L5",
+      "type": "O",
+      "turn": 5,
+      "phrase": "maine shuru mein hi doosre burner pe garam hone rakh diya tha"
+    },
+    {
+      "label_id": "C10-L6",
+      "type": "U",
+      "turn": 7,
+      "phrase": "Elaichi powder thoda sa"
+    },
+    {
+      "label_id": "C10-L7",
+      "type": "N",
+      "turn": 7,
+      "phrase": "Kesar ho toh do strands daal do"
+    }
+  ]
+}
