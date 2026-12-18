@@ -155,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     - --cases "C01, C03," -> ids stripped, blanks dropped; "--cases ," -> treated as no ids
     - bad selection (see select_cases) -> SystemExit with a message
     - --fake -> fake_recipe per case, no agent import, no model
+    - real run with BEDROCK_MODEL_ID missing (env and .env) -> SystemExit with a setup message before any case runs
     - a case failing (PipelineFailure or crash) -> recorded and scored as failed; run goes on
     - --out in a missing folder -> parents created; default evals/runs/<UTC stamp>[-fake].json
     """
@@ -167,6 +168,13 @@ def main(argv: list[str] | None = None) -> int:
 
     ids = [c.strip() for c in args.cases.split(",") if c.strip()] if args.cases else None
     dirs = select_cases(args.split, ids)
+    if not args.fake:
+        from agent.contracts import ConfigError, prepare_local_run  # lazy: --fake needs no agent
+        try:
+            model_id = prepare_local_run()
+        except ConfigError as e:
+            raise SystemExit(f"setup: {e}")
+        print(f"model: {model_id}", file=sys.stderr)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(args.out) if args.out else ROOT / "runs" / f"{stamp}{'-fake' if args.fake else ''}.json"
 

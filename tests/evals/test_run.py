@@ -85,6 +85,28 @@ def fake_contracts(monkeypatch, behaviour):
     monkeypatch.setitem(sys.modules, "agent.contracts", mod)
 
 
+def fake_setup(monkeypatch, prepare):
+    mod = types.ModuleType("agent.contracts")
+    mod.ConfigError = type("ConfigError", (RuntimeError,), {})
+    mod.prepare_local_run = prepare(mod) if prepare.__code__.co_argcount else prepare
+    monkeypatch.setitem(sys.modules, "agent.contracts", mod)
+    return mod
+
+
+def test_missing_model_stops_before_any_case(tmp_path, monkeypatch):
+    def no_model(mod):
+        def prepare():
+            raise mod.ConfigError("BEDROCK_MODEL_ID is not set")
+        return prepare
+    calls = []
+    monkeypatch.setattr(run, "run_pipeline", lambda case: calls.append(case["id"]))
+    fake_setup(monkeypatch, no_model)
+    with pytest.raises(SystemExit) as e:
+        run.main(["--cases", "C01", "--out", str(tmp_path / "run.json")])
+    assert "setup: BEDROCK_MODEL_ID is not set" in str(e.value)
+    assert calls == [] and not (tmp_path / "run.json").exists()
+
+
 def test_run_pipeline_returns_recipe(monkeypatch):
     case = load_case(CASES / "C01")
     seen = {}
@@ -146,6 +168,7 @@ def test_failures_are_scored_and_run_goes_on(tmp_path, monkeypatch):
         return None, "crash", "RuntimeError: boom"
 
     monkeypatch.setattr(run, "run_pipeline", pipeline)
+    fake_setup(monkeypatch, lambda: "fake-model")
     out = tmp_path / "run.json"
     assert run.main(["--cases", " C01, C03,", "--out", str(out)]) == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
