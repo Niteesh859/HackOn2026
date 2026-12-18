@@ -1,0 +1,82 @@
+{
+  "case_id": "C01",
+  "labels": [
+    {
+      "id": "C01-L1",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "thoda sa",
+      "hides": "Ginger: 1 inch piece",
+      "expected_handling": "Ask how much ginger",
+      "expected_question": "amount of ginger",
+      "ingredient": "ginger",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C01-L2",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T6",
+      "segment_id": 6,
+      "phrase": "bas itni",
+      "hides": "Tea leaves: 2 tsp",
+      "expected_handling": "Ask how much tea",
+      "expected_question": "amount of tea leaves",
+      "ingredient": "tea leaves",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C01-L3",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T7",
+      "segment_id": 7,
+      "phrase": "jab tak rang achha gehra na ho jaye",
+      "hides": "About 2 minutes of boiling",
+      "expected_handling": "Keep the colour cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 2,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C01-L4",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T9",
+      "segment_id": 9,
+      "phrase": "do ubaal aane do",
+      "hides": "About 1.5 minutes",
+      "expected_handling": "Keep the \"two boils\" cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 5,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "amount of ginger",
+    "amount of tea leaves"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

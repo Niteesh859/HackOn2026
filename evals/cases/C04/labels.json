@@ -1,0 +1,94 @@
+{
+  "case_id": "C04",
+  "labels": [
+    {
+      "id": "C04-L1",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T2",
+      "segment_id": 2,
+      "phrase": "Tumhari mummy ki shaadi mein halwai ne aisa jeera rice banaya tha",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "shaadi",
+        "wedding",
+        "halwai",
+        "caterer",
+        "mummy",
+        "mother"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C04-L2",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T2",
+      "segment_id": 2,
+      "phrase": "jeera crackle hone lage",
+      "hides": "About 30 seconds",
+      "expected_handling": "Keep the crackle cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 2,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C04-L3",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "move_to_notes",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "Zyada mat chalana, basmati ka daana toot jaata hai",
+      "hides": "Tip",
+      "expected_handling": "Move to notes",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "break",
+        "broke",
+        "toot",
+        "overmix",
+        "over-mix",
+        "over mix",
+        "mash"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C04-L4",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T4",
+      "segment_id": 4,
+      "phrase": "jab tak paani absorb na ho jaye aur chawal khile khile na dikhen",
+      "hides": "About 12 minutes",
+      "expected_handling": "Keep the cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 5,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

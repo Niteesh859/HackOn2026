@@ -1,0 +1,213 @@
+{
+  "case_id": "C12",
+  "dataset_version": "v1",
+  "split": "holdout",
+  "roles": [],
+  "title": "besan chilla",
+  "dish": "besan chilla",
+  "yield": "4 chillas",
+  "ingredients": [
+    {
+      "item": "gram flour 1 cup",
+      "name": "gram flour",
+      "aliases": [
+        "besan",
+        "chickpea flour"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "carom seeds 1/4 tsp",
+      "name": "carom seeds",
+      "aliases": [
+        "ajwain",
+        "carom"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "salt 1/2 tsp",
+      "name": "salt",
+      "aliases": [
+        "namak"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "turmeric 1/4 tsp",
+      "name": "turmeric",
+      "aliases": [
+        "haldi",
+        "turmeric powder"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "water 1 cup",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "chopped onion 2 tbsp",
+      "name": "chopped onion",
+      "aliases": [
+        "onion",
+        "pyaaz",
+        "pyaz"
+      ],
+      "amount": "2 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "green chilli 1, chopped",
+      "name": "green chilli",
+      "aliases": [
+        "hari mirch",
+        "green chili",
+        "chilli",
+        "chili"
+      ],
+      "amount": "1",
+      "prep": "chopped",
+      "optional": false,
+      "expected_amount": "1",
+      "amount_scored": true
+    },
+    {
+      "item": "chopped coriander 1 tbsp",
+      "name": "chopped coriander",
+      "aliases": [
+        "coriander",
+        "hara dhaniya",
+        "dhaniya",
+        "cilantro",
+        "coriander leaves"
+      ],
+      "amount": "1 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "oil 1 tsp per chilla",
+      "name": "oil",
+      "aliases": [
+        "cooking oil",
+        "vegetable oil"
+      ],
+      "amount": "1 tsp per chilla",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "mix carom seeds into the flour first",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 1,
+      "text": "add salt and turmeric",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add the water to make a batter",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 3,
+      "text": "add onion, chilli and coriander",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "text": "whisk 1 minute",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 5,
+      "text": "rest covered 5 minutes",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 6,
+      "text": "heat the pan on medium",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 7,
+      "text": "add oil",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 8,
+      "text": "spread a quarter of the batter",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 9,
+      "text": "cook 2 minutes, flip, 1 minute",
+      "segments": [
+        8
+      ]
+    },
+    {
+      "index": 10,
+      "text": "repeat for all four",
+      "segments": [
+        8
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

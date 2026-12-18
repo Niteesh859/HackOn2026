@@ -1,0 +1,110 @@
+{
+  "case_id": "C02",
+  "labels": [
+    {
+      "id": "C02-L1",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T1",
+      "segment_id": 1,
+      "phrase": "Tumhare dada ji ko meri chai itni pasand thi",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "dada",
+        "grandfather",
+        "grandpa",
+        "paanch baje",
+        "5 am",
+        "five in the morning"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C02-L2",
+      "type": "O",
+      "type_name": "Out of order",
+      "action": "reorder",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "maine paani ke saath hi daal di thi",
+      "hides": "Ginger and cardamom went in with the water, before the tea leaves",
+      "expected_handling": "Move to the first step",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 0,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C02-L3",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "mark_optional",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "tulsi ke patte bhi daal deti hoon",
+      "hides": "Optional variation",
+      "expected_handling": "Mark tulsi as optional",
+      "expected_question": null,
+      "ingredient": "tulsi leaves",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C02-L4",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T7",
+      "segment_id": 7,
+      "phrase": "Thodi si daal do, andaaz se",
+      "hides": "Sugar: 2 tsp",
+      "expected_handling": "Ask how much sugar",
+      "expected_question": "amount of sugar",
+      "ingredient": "sugar",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C02-L5",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T7",
+      "segment_id": 7,
+      "phrase": "Tumhari bua toh bina cheeni ke peeti hai",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "bua",
+        "aunt",
+        "diet",
+        "bina cheeni"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "amount of sugar"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

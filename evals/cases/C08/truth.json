@@ -1,0 +1,163 @@
+{
+  "case_id": "C08",
+  "dataset_version": "v1",
+  "split": "dev",
+  "roles": [
+    "dadi_only"
+  ],
+  "title": "nimbu shikanji",
+  "dish": "nimbu shikanji",
+  "yield": "2 glasses",
+  "ingredients": [
+    {
+      "item": "lemons 2",
+      "name": "lemons",
+      "aliases": [
+        "lemon",
+        "nimbu",
+        "lime"
+      ],
+      "amount": "2",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2",
+      "amount_scored": true
+    },
+    {
+      "item": "sugar 3 tbsp",
+      "name": "sugar",
+      "aliases": [
+        "cheeni",
+        "chini"
+      ],
+      "amount": "3 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "3 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "black salt 1/2 tsp",
+      "name": "black salt",
+      "aliases": [
+        "kala namak"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "cumin powder 1/2 tsp",
+      "name": "cumin powder",
+      "aliases": [
+        "jeera powder",
+        "roasted cumin powder"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "chilled water 2 glasses",
+      "name": "chilled water",
+      "aliases": [
+        "water",
+        "cold water",
+        "thanda paani",
+        "paani"
+      ],
+      "amount": "2 glasses",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "ice 6 cubes",
+      "name": "ice",
+      "aliases": [
+        "ice cubes"
+      ],
+      "amount": "6 cubes",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "6 cubes",
+      "amount_scored": true
+    },
+    {
+      "item": "mint leaves 6",
+      "name": "mint leaves",
+      "aliases": [
+        "mint",
+        "pudina"
+      ],
+      "amount": "6",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "6",
+      "amount_scored": true
+    },
+    {
+      "item": "soda in place of water",
+      "name": "soda",
+      "aliases": [
+        "soda water",
+        "club soda"
+      ],
+      "amount": null,
+      "prep": "in place of water",
+      "optional": true,
+      "expected_amount": null,
+      "amount_scored": false
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "squeeze the lemons into a jug",
+      "segments": [
+        2
+      ]
+    },
+    {
+      "index": 1,
+      "text": "add sugar, black salt and cumin powder",
+      "segments": [
+        2
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add the water",
+      "segments": [
+        4
+      ]
+    },
+    {
+      "index": 3,
+      "text": "stir until the sugar has fully dissolved (about 1 minute)",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "text": "add ice and mint",
+      "segments": [
+        4
+      ]
+    },
+    {
+      "index": 5,
+      "text": "pour into glasses",
+      "segments": [
+        5
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

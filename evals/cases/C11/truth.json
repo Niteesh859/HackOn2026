@@ -1,0 +1,214 @@
+{
+  "case_id": "C11",
+  "dataset_version": "v1",
+  "split": "dev",
+  "roles": [
+    "clean_control"
+  ],
+  "title": "besan chilla",
+  "dish": "besan chilla",
+  "yield": "4 chillas",
+  "ingredients": [
+    {
+      "item": "gram flour 1 cup",
+      "name": "gram flour",
+      "aliases": [
+        "besan",
+        "chickpea flour"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "salt 1/2 tsp",
+      "name": "salt",
+      "aliases": [
+        "namak"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "turmeric 1/4 tsp",
+      "name": "turmeric",
+      "aliases": [
+        "haldi",
+        "turmeric powder"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "carom seeds 1/4 tsp",
+      "name": "carom seeds",
+      "aliases": [
+        "ajwain",
+        "carom"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "water 1 cup",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "finely chopped onion 2 tbsp",
+      "name": "finely chopped onion",
+      "aliases": [
+        "onion",
+        "pyaaz",
+        "pyaz"
+      ],
+      "amount": "2 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "chopped tomato 1 tbsp",
+      "name": "chopped tomato",
+      "aliases": [
+        "tomato",
+        "tamatar"
+      ],
+      "amount": "1 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "green chilli 1, chopped",
+      "name": "green chilli",
+      "aliases": [
+        "hari mirch",
+        "green chili",
+        "chilli",
+        "chili"
+      ],
+      "amount": "1",
+      "prep": "chopped",
+      "optional": false,
+      "expected_amount": "1",
+      "amount_scored": true
+    },
+    {
+      "item": "chopped coriander 1 tbsp",
+      "name": "chopped coriander",
+      "aliases": [
+        "coriander",
+        "hara dhaniya",
+        "dhaniya",
+        "cilantro",
+        "coriander leaves"
+      ],
+      "amount": "1 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "oil 1 tsp per chilla",
+      "name": "oil",
+      "aliases": [
+        "cooking oil",
+        "vegetable oil"
+      ],
+      "amount": "1 tsp per chilla",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tsp per chilla",
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "mix flour, salt, turmeric and carom seeds",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "text": "add the water slowly while whisking, 1 minute",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add onion, tomato, chilli and coriander",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 3,
+      "text": "rest the batter covered 5 minutes",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 4,
+      "text": "heat the pan on medium 1 minute",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 5,
+      "text": "add 1 tsp oil",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 6,
+      "text": "spread a quarter of the batter in a circle",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 7,
+      "text": "cook 2 minutes, flip, 1 minute",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 8,
+      "text": "repeat for all four",
+      "segments": [
+        7
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

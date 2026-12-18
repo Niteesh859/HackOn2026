@@ -1,11 +1,12 @@
 # agent/ notes
 
 **What it is for:** The intelligent side (B in `context/overview.md`). Turns a recording of someone cooking, with amounts given "andaaz se" (by estimate), into a recipe file with questions for the gaps.
-**Owner:** _unassigned_ · **Last updated:** _never_
+**Owner:** _unassigned_ · **Last updated:** 2026-12-18
 
 ## Instructions for agents
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
+- **Read `context/extraction-pipeline.md` fully first.** It is the v0 design (steps hear → prepare → extract → check) and replaces the B1–B5 file plan below.
 - Read "Backend: how the work is organised" in `context/overview.md`. This folder is the **intelligent side (B1–B5)**: audio in, recipe file out.
 - **Design for every case.** Before you write an API or a logic function, list every case it can meet (decision table, state transitions, boundaries, bad paths). Put the list in its docstring under `Cases:` and make the code handle each one. How: `context/testing.md` → "Design for every case".
 - Read `context/testing.md`. The **Testing** section below is your part of it.
@@ -43,12 +44,14 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 
 | Part | Choice | Version | Status | Notes |
 |---|---|---|---|---|
-| Language | Python | _TBD_ | decided | same version as backend |
-| Agent framework | Strands Agents | _TBD_ | decided | |
+| Language | Python | 3.14 (tested) | decided | same version as backend; venv `agent/.venv` (gitignored) |
+| Agent framework | Strands Agents (`strands-agents`) | 1.70.0 | decided | `agent(..., structured_output_model=DraftRecipe, limits={"structured_output_attempts": 1})` in `model.py` |
 | Model host | Amazon Bedrock | | decided | |
-| Model | _TBD_ | | TBD | model ID and region; set in `model.py` |
-| Transcription (B1) | Amazon Transcribe | | likely | no custom vocabulary |
-| Tests | pytest | _TBD_ | likely | see `tests/NOTES.md` |
+| Model | _TBD_ | | TBD | env `BEDROCK_MODEL_ID` (+ `AWS_REGION`), read in `config.py` only |
+| Transcription (B1) | Amazon Transcribe | | decided | no custom vocabulary; `hi-IN` + `en-IN` language id (spec §2) |
+| Validation | pydantic | 2.14 | decided | `schema.py` |
+| AWS SDK | boto3 + `botocore[crt]` | 1.45 | decided | crt needed for `aws login` credentials |
+| Tests | pytest | 9.2 | decided | see `tests/NOTES.md` |
 | Dependencies | `agent/requirements.txt` | | | |
 
 ## Branches
@@ -72,22 +75,29 @@ Full plan: `context/testing.md`. Your part:
 
 - **Unit tests** in `tests/agent/`:
   - **B3 composing:** given fixed labelled segments, steps come out in the right order and corrections are dropped. No LLM.
-  - **B5 packaging:** a recipe file is accepted or rejected against the schema. Use `tests/fixtures/sample-recipe.json`.
+  - **B5 packaging:** a recipe file is accepted or rejected against the schema. Use `tests/fixtures/recipe_file.json`.
+  - Now: `tests/agent/test_check.py` (16), `test_extract.py` (7), `test_contracts.py` (4); fake model; 0.4 s.
 - **Never test LLM output in the suite.** Check prompt changes by hand with `run_local.py`, then score them on `evals/dataset/release/v1` (see `evals/NOTES.md`).
 - **Fakes only:** no real Bedrock, no real Transcribe.
 
 ## Handoff
 What other folders need to know about this one.
 
-- **Entry point:** _TBD_ (exact signature in `contracts.py`; audio in, recipe file out; errors raised)
+- `agent.contracts.build_recipe_from_segments(segments, recipe_id, *, call_model=None) -> RecipeFile` — function — raises `PipelineFailure(.reason, .detail)` — working
+- `agent.contracts.build_recipe(audio: AudioRef, recipe_id) -> PipelineResult` — function — never raises for expected failures — planned (build steps 6–7)
+- Shapes: `agent/schema.py`; sample `tests/fixtures/recipe_file.json` (+ `segments.json`)
 - **Recipe file:** must match `context/recipe-schema.md`. Includes ingredients with quantities, steps with timestamps, notes, highlights on anything uncertain, and the open questions (each tied to one line).
 - **Runtime needs:** _TBD_ (typical run time, memory, dependency size; for `infra/`)
 
 ## Dev context
 What an agent with no prior context needs to start work here.
 
-- **Install / run locally:** _TBD_ (`run_local.py` command and a sample input path)
-- **Transcribe settings:** _TBD_ (language codes or language detection)
+- **Install:** `uv venv agent/.venv --python 3.14 && uv pip install --python agent/.venv/bin/python -r agent/requirements.txt pytest`
+- **Run locally (real model):** `aws login`, set `BEDROCK_MODEL_ID`, then `agent/.venv/bin/python -m agent.run_local evals/cases/C01/segments.json`
+- **Tests:** `agent/.venv/bin/python -m pytest tests/agent -q` (from repo root)
+- **Retry budget:** `extract.extract` makes at most 2 model calls; an attempt is invalid on schema errors or any `check.rule_errors` (passed in as `accept`)
+- **Optional items:** check requires a question for every null amount, incl. optional ones (e.g. tulsi); evals excuse those questions
+- **Transcribe settings:** language identification over `hi-IN`, `en-IN`; speaker labels on (spec §3; `hear.py` not built yet)
 - **Known failures:** _TBD_
 - **Tried and dropped:** _TBD_ (prompt or design changes that didn't work, so nobody repeats them)
 
@@ -103,4 +113,9 @@ _None yet._
 
 ## Log
 
-_No entries yet._
+### 2026-12-18 · Extraction pipeline v0, build steps 1–4
+- Did: `schema.py`, `check.py`, `prompts/extract.py`, `model.py`, `config.py`, `extract.py`, `contracts.py`, `run_local.py` per `context/extraction-pipeline.md`
+- Exposes: `contracts.build_recipe_from_segments` — function — working
+- Needs: Bedrock model id (`BEDROCK_MODEL_ID`) + AWS creds for the baseline eval
+- Affects: evals (`evals/run.py` calls it), tests (`tests/fixtures/recipe_file.json` is the shared sample)
+- Open: build steps 6–8 (prepare, hear, Lambda) wait for the baseline score

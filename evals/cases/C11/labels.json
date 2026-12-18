@@ -1,0 +1,10 @@
+{
+  "case_id": "C11",
+  "labels": [],
+  "expected_questions": [],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

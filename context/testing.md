@@ -68,7 +68,7 @@ Before you write an API or a logic function:
 
 ## The shared fixture
 
-- **`tests/fixtures/sample-recipe.json`** is the single sample recipe file.
+- **`tests/fixtures/recipe_file.json`** is the single sample recipe file.
 - The backend tests, the frontend render test and the agent's packaging test all use it.
 - If the recipe shape changes, all three fail at once, which is exactly when you want to know.
 - Change it only together with `context/recipe-schema.md`, and log the change under **Contract changes** in `context/NOTES.md`.
@@ -86,6 +86,6 @@ Before you write an API or a logic function:
 | `tests/backend/` | A1, A4, A5 unit tests and the four integration tests |
 | `tests/agent/` | B3 and B5 unit tests |
 | `tests/frontend/` | `client.ts` tests and the recipe page render test |
-| `tests/fixtures/` | `sample-recipe.json` and other shared samples |
+| `tests/fixtures/` | `recipe_file.json` and other shared samples |
 | `tests/smoke/` | The after-deploy smoke check. It isn't part of the suite, because it hits the real stack |
 | `tests/demo-checklist.md` | The manual demo checklist |

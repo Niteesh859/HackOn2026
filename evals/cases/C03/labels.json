@@ -1,0 +1,73 @@
+{
+  "case_id": "C03",
+  "labels": [
+    {
+      "id": "C03-L1",
+      "type": "X",
+      "type_name": "Unsaid",
+      "action": "ask_question",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "soaked chawal",
+      "hides": "Rice was soaked 20 minutes and drained; the soaking is never told",
+      "expected_handling": "Ask whether and how long the rice was soaked",
+      "expected_question": "soaking of the rice",
+      "ingredient": "basmati rice",
+      "step": 0,
+      "keywords": [
+        "soak"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C03-L2",
+      "type": "S",
+      "type_name": "Superseded",
+      "action": "keep_correction_only",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "teen nahi, do cup",
+      "hides": "Water is 2 cups, not 3",
+      "expected_handling": "Keep 2 cups only",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [],
+      "correction": {
+        "kind": "amount",
+        "ingredient": "water",
+        "correct": "2 cups",
+        "superseded": [
+          "3 cups"
+        ]
+      },
+      "hidden_amount": false
+    },
+    {
+      "id": "C03-L3",
+      "type": "O",
+      "type_name": "Out of order",
+      "action": "reorder",
+      "turn": "T8",
+      "segment_id": 8,
+      "phrase": "paani ke saath hi daal diya tha",
+      "hides": "Salt went in with the water, before covering",
+      "expected_handling": "Move salt to the water step",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 4,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "soaking of the rice"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

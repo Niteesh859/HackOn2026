@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 14.87,
+    "text": "Achha beta, chai sikhni hai na? Dekho, pateele mein dedh cup paani rakha hai maine. Tumhare dada ji ko meri chai itni pasand thi, subah paanch baje uthke maangte the, socho.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 15.17,
+    "end": 17.29,
+    "text": "Dadi, chai pe focus karo na.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 17.59,
+    "end": 30.41,
+    "text": "Haan haan, kar rahi hoon. Paani ubal gaya, ab do chhote chammach chai patti daal do. Arre haan, adrak aur do elaichi toh maine paani ke saath hi daal di thi, shuru mein, ek inch adrak kootke.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 30.71,
+    "end": 32.49,
+    "text": "Oh, woh toh maine dekha hi nahi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 32.79,
+    "end": 44.52,
+    "text": "Ab isko do minute ubalne do, phir ek cup doodh daal dena. Main kabhi kabhi tulsi ke patte bhi daal deti hoon, sardi mein achha lagta hai, waise zaroori nahi hai.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "other",
+    "start": 44.82,
+    "end": 45.9,
+    "text": "Aur cheeni kitni?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 46.2,
+    "end": 56.69,
+    "text": "Cheeni? Thodi si daal do, andaaz se. Tumhari bua toh bina cheeni ke peeti hai aajkal, diet pe hai.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "main",
+    "start": 56.99,
+    "end": 61.13,
+    "text": "Bas ab do minute aur ubaalo, chhaan lo, aur cup mein daal do.",
+    "low_confidence_words": []
+  }
+]

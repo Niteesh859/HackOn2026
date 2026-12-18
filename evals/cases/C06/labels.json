@@ -1,0 +1,88 @@
+{
+  "case_id": "C06",
+  "labels": [
+    {
+      "id": "C06-L1",
+      "type": "O",
+      "type_name": "Out of order",
+      "action": "reorder",
+      "turn": "T1",
+      "segment_id": 1,
+      "phrase": "lal mirch powder sabse last mein daalna hai",
+      "hides": "The last step is told first; T7 only points back to it",
+      "expected_handling": "Place chilli powder after the heat is off",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 5,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C06-L2",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "move_to_notes",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "Ghee hi lena, oil mein woh taste nahi aata",
+      "hides": "Tip",
+      "expected_handling": "Move to notes",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "oil"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C06-L3",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "Tumhari nani toh ghar ka ghee banati thi",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "nani",
+        "grandmother",
+        "mohall",
+        "neighbo",
+        "homemade ghee",
+        "ghar ka ghee"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C06-L4",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "jab tak raw smell chali na jaye aur colour golden na ho jaye",
+      "hides": "About 1 minute",
+      "expected_handling": "Keep the smell and colour cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 2,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

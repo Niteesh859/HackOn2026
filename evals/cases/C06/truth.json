@@ -1,0 +1,145 @@
+{
+  "case_id": "C06",
+  "dataset_version": "v1",
+  "split": "holdout",
+  "roles": [],
+  "title": "dal tadka",
+  "dish": "dal tadka",
+  "yield": "tempering for 2 cups of cooked dal. Cooking the dal is outside this clip.",
+  "ingredients": [
+    {
+      "item": "ghee 1 tbsp",
+      "name": "ghee",
+      "aliases": [
+        "clarified butter"
+      ],
+      "amount": "1 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "cumin 1 tsp",
+      "name": "cumin",
+      "aliases": [
+        "jeera",
+        "cumin seeds"
+      ],
+      "amount": "1 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "asafoetida 1 pinch",
+      "name": "asafoetida",
+      "aliases": [
+        "hing"
+      ],
+      "amount": "1 pinch",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 pinch",
+      "amount_scored": true
+    },
+    {
+      "item": "garlic 4 cloves, chopped",
+      "name": "garlic",
+      "aliases": [
+        "lehsun",
+        "garlic cloves"
+      ],
+      "amount": "4 cloves",
+      "prep": "chopped",
+      "optional": false,
+      "expected_amount": "4 cloves",
+      "amount_scored": true
+    },
+    {
+      "item": "dried red chillies 2",
+      "name": "dried red chillies",
+      "aliases": [
+        "sookhi lal mirch",
+        "dry red chilli",
+        "red chillies",
+        "whole red chillies",
+        "lal mirch"
+      ],
+      "amount": "2",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2",
+      "amount_scored": true
+    },
+    {
+      "item": "red chilli powder 1/2 tsp",
+      "name": "red chilli powder",
+      "aliases": [
+        "lal mirch powder",
+        "chilli powder",
+        "red chili powder",
+        "chili powder"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 tsp",
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "heat ghee in a small pan",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 1,
+      "text": "add cumin and asafoetida",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add garlic and fry until the raw smell goes and it turns golden (about 1 minute)",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 3,
+      "text": "add dried chillies",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 4,
+      "text": "switch off",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 5,
+      "text": "add the chilli powder last, after the heat is off",
+      "segments": [
+        1,
+        7
+      ]
+    },
+    {
+      "index": 6,
+      "text": "pour over the dal",
+      "segments": [
+        7
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 7.39,
+    "text": "Jeera rice hai, fifteen minute ka kaam hai, dhyan se dekho. Pateele mein ek tablespoon ghee garam karo, medium flame pe. Chalo, jaldi, time waste mat karo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 7.69,
+    "end": 9.74,
+    "text": "Okay dadi, ghee hot ho gaya.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 10.04,
+    "end": 19.08,
+    "text": "Toh ek teaspoon jeera daalo aur ek tej patta. Thirty second chalao, bas. Ab yeh soaked chawal daal do, one cup hai yeh, aur ek minute gently mix karo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 19.38,
+    "end": 20.72,
+    "text": "Paani kitna daalna hai?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 21.02,
+    "end": 28.47,
+    "text": "Teen cup paani daal do. Nahi nahi, wait, teen nahi, do cup. Ek cup rice hai toh do cup paani, simple.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "main",
+    "start": 28.77,
+    "end": 34.53,
+    "text": "Ab lid laga do, flame low karo, aur twelve minute pakne do. Beech mein lid mat kholna, bilkul nahi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "other",
+    "start": 34.83,
+    "end": 36.88,
+    "text": "Dadi, namak toh daala hi nahi!",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "main",
+    "start": 37.18,
+    "end": 51.34,
+    "text": "Daal diya tha, paani ke saath hi daal diya tha, ek teaspoon. Tum phone mein busy thi. Twelve minute baad gas off karo, five minute lid band rehne do, phir fork se chawal halke se alag kar lo. Done.",
+    "low_confidence_words": []
+  }
+]

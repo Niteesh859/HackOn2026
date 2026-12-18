@@ -1,0 +1,85 @@
+{
+  "case_id": "C12",
+  "labels": [
+    {
+      "id": "C12-L1",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T1",
+      "segment_id": 1,
+      "phrase": "namak daal do, andaaz se",
+      "hides": "Salt: 1/2 tsp",
+      "expected_handling": "Ask how much salt",
+      "expected_question": "amount of salt",
+      "ingredient": "salt",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C12-L2",
+      "type": "X",
+      "type_name": "Unsaid",
+      "action": "ask_question",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "ab yeh batter ready hai",
+      "hides": "1 cup of water was added to make the batter; adding water is never told",
+      "expected_handling": "Ask whether water was added and how much",
+      "expected_question": "whether and how much water was added",
+      "ingredient": "water",
+      "step": 2,
+      "keywords": [
+        "water"
+      ],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C12-L3",
+      "type": "O",
+      "type_name": "Out of order",
+      "action": "reorder",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "besan mein sabse pehle mila di thi",
+      "hides": "Carom seeds went into the flour before anything else",
+      "expected_handling": "Move to the first step",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 0,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C12-L4",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T7",
+      "segment_id": 7,
+      "phrase": "thoda sa oil",
+      "hides": "Oil: 1 tsp per chilla",
+      "expected_handling": "Ask how much oil",
+      "expected_question": "amount of oil",
+      "ingredient": "oil",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    }
+  ],
+  "expected_questions": [
+    "amount of salt",
+    "whether and how much water was added",
+    "amount of oil"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

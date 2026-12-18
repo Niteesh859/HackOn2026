@@ -1,0 +1,147 @@
+{
+  "case_id": "C03",
+  "dataset_version": "v1",
+  "split": "dev",
+  "roles": [],
+  "title": "jeera rice",
+  "dish": "jeera rice",
+  "yield": "serves 2",
+  "ingredients": [
+    {
+      "item": "basmati rice 1 cup",
+      "name": "basmati rice",
+      "aliases": [
+        "rice",
+        "chawal",
+        "basmati"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "ghee 1 tbsp",
+      "name": "ghee",
+      "aliases": [
+        "clarified butter"
+      ],
+      "amount": "1 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "cumin 1 tsp",
+      "name": "cumin",
+      "aliases": [
+        "jeera",
+        "cumin seeds"
+      ],
+      "amount": "1 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "bay leaf 1",
+      "name": "bay leaf",
+      "aliases": [
+        "tej patta"
+      ],
+      "amount": "1",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1",
+      "amount_scored": true
+    },
+    {
+      "item": "water 2 cups",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "2 cups",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2 cups",
+      "amount_scored": true
+    },
+    {
+      "item": "salt 1 tsp",
+      "name": "salt",
+      "aliases": [
+        "namak"
+      ],
+      "amount": "1 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 tsp",
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "soak the rice 20 minutes and drain",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 1,
+      "text": "heat ghee on medium",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add cumin and bay leaf, 30 seconds",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 3,
+      "text": "add rice and stir gently 1 minute",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "text": "add 2 cups water and the salt together",
+      "segments": [
+        5,
+        8
+      ]
+    },
+    {
+      "index": 5,
+      "text": "cover, low heat, 12 minutes without lifting the lid",
+      "segments": [
+        6
+      ]
+    },
+    {
+      "index": 6,
+      "text": "switch off and rest covered 5 minutes",
+      "segments": [
+        8
+      ]
+    },
+    {
+      "index": 7,
+      "text": "fluff with a fork",
+      "segments": [
+        8
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

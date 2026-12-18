@@ -1,0 +1,155 @@
+{
+  "case_id": "C10",
+  "dataset_version": "v1",
+  "split": "dev",
+  "roles": [
+    "hard"
+  ],
+  "title": "sooji halwa",
+  "dish": "sooji halwa",
+  "yield": "serves 2 to 3",
+  "ingredients": [
+    {
+      "item": "water 1.5 cups",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "1.5 cups",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1.5 cups",
+      "amount_scored": true
+    },
+    {
+      "item": "ghee 1/4 cup",
+      "name": "ghee",
+      "aliases": [
+        "clarified butter"
+      ],
+      "amount": "1/4 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "semolina 1/2 cup",
+      "name": "semolina",
+      "aliases": [
+        "sooji",
+        "suji",
+        "rava"
+      ],
+      "amount": "1/2 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "sugar 1/2 cup",
+      "name": "sugar",
+      "aliases": [
+        "cheeni",
+        "chini"
+      ],
+      "amount": "1/2 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "cardamom powder 1/4 tsp",
+      "name": "cardamom powder",
+      "aliases": [
+        "elaichi powder",
+        "cardamom"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "cashews 8",
+      "name": "cashews",
+      "aliases": [
+        "kaju",
+        "cashew nuts"
+      ],
+      "amount": "8",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "8",
+      "amount_scored": true
+    },
+    {
+      "item": "2 strands of saffron",
+      "name": "saffron",
+      "aliases": [
+        "kesar"
+      ],
+      "amount": "2 strands",
+      "prep": null,
+      "optional": true,
+      "expected_amount": "2 strands",
+      "amount_scored": false
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "set the water to heat on a second burner at the start",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 1,
+      "text": "heat ghee",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add semolina and roast on low until golden and fragrant (about 7 minutes)",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 3,
+      "text": "pour in the hot water slowly and stir 2 minutes",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 4,
+      "text": "then add sugar and stir 3 minutes",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 5,
+      "text": "add cardamom powder",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 6,
+      "text": "top with cashews",
+      "segments": [
+        8
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

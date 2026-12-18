@@ -1,7 +1,7 @@
 # evals/ notes
 
 **What it is for:** The only reliable way to tell whether a prompt change made recipes better or worse. Run by hand, not in the test suite.
-**Status: ON** (since 2026-12-18). Dataset pipeline in `evals/dataset/`; scoring harness not built yet.
+**Status: ON** (since 2026-12-18). Dataset pipeline in `evals/dataset/`; scoring harness `evals/run.py` (rule-based).
 **Owner:** _unassigned_ · **Last updated:** 2026-12-18
 
 ## Instructions for agents
@@ -43,7 +43,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Part | Choice | Version | Status | Notes |
 |---|---|---|---|---|
 | Language | Python | _TBD_ | decided | same version as agent |
-| Scoring method | _TBD_ | | TBD | rules where possible, judge for the rest; per-check plan in `dataset/release/README.md` §3 |
+| Scoring method | rule-based `evals/score.py` | | decided | unsure matches flagged `needs_judge` (count as missed); rules in `evals/README.md` |
 | Test-clip TTS | google-genai, `gemini-3.8-flash-tts` | >=2.25.0 (3.11.1 tested) | decided | `dataset/` only; key `GEMINI_API_KEY` in repo-root `.env` |
 | Dataset tools | stdlib only (`dataset/*.py`), local venv `dataset/.venv` | Python 3.14 tested | decided | `pip install -r dataset/requirements.txt` |
 
@@ -53,7 +53,8 @@ What other folders need to know about this one.
 - **Dataset:** `evals/dataset/release/v1/clips.jsonl` — output — 12 clips (dev 8, holdout C06 C07 C09 C12), 45 labels, 13 expected questions — stable
 - **Latest score:** _TBD_ (each measure, the date, and the agent version or commit)
 - **Change since last run:** _TBD_ (gains and drops, with the cases that moved)
-- **Run command:** _TBD_
+- **Run command:** `agent/.venv/bin/python -m evals.run` (dev split; `--fake` = perfect output, no model; results in `evals/runs/`, gitignored)
+- **Cases:** `evals/cases/C01..C12/{segments,truth,labels}.json`, built by `python -m evals.build_cases` (`--check` to verify)
 
 ## Dev context
 What an agent with no prior context needs to start work here.
@@ -74,6 +75,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-18 · Scoring harness
+- Did: `evals/build_cases.py`, `score.py`, `fake.py`, `run.py`, `README.md`; cases C01–C12 from `release/v1`
+- Exposes: `python -m evals.run [--split dev|holdout|all] [--cases ..] [--fake]` — CLI — working
+- Needs: `agent.contracts.build_recipe_from_segments`; Bedrock creds for real runs
+- Affects: agent (baseline score pending)
+- Open: thresholds set without real output; v1 truth needs hand annotations (in `build_cases.py`)
 
 ### 2026-12-18 · Evals switched on; dataset v1
 - Did: test-clip pipeline moved here from `agent/dataset/` → `evals/dataset/`; dataset `release/v1` (12 clips) with audio committed

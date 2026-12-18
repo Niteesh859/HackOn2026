@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 15.79,
+    "text": "Shikanji! Summer mein isse achha kuch nahi hota. Jab hum Dilli mein rehte the na, station ke bahar ek shikanji wala tha, do rupaye ka glass, aur kya taste tha, aaj tak yaad hai.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "main",
+    "start": 16.09,
+    "end": 27.13,
+    "text": "Achha achha, ab recipe pe aati hoon. Jug mein do nimbu squeeze karo. Teen tablespoon cheeni, half teaspoon kala namak, aur half teaspoon jeera powder daal do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 27.43,
+    "end": 37.3,
+    "text": "Ab spoon se stir karti raho jab tak cheeni poori dissolve na ho jaye, neeche daane nahi dikhne chahiye. Haan, bas, ab perfect ho gaya.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "main",
+    "start": 37.6,
+    "end": 47.25,
+    "text": "Ab chhe ice cubes aur chhe pudine ke patte daalo. Kuch log paani ki jagah soda daalte hain, bachchon ko achha lagta hai, tumhari marzi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 47.55,
+    "end": 58.37,
+    "text": "Bas, ab glass mein daal do aur chilled chilled pi lo, garmi bhaag jayegi. Woh station wala aaj hota toh meri shikanji peeke sharma jaata, sach mein.",
+    "low_confidence_words": []
+  }
+]

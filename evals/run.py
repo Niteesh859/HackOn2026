@@ -1,0 +1,151 @@
+"""Run the extraction pipeline on the eval cases and print a score table.
+
+    python -m evals.run [--split dev|holdout|all] [--cases C01,C03] [--out PATH] [--fake]
+
+- Default split is dev. Holdout (C06 C07 C09 C12) is for confirming a change only; never
+  tune prompts on it.
+- Calls agent.contracts.build_recipe_from_segments (the real model) for each case, unless
+  --fake, which scores a 'perfect' recipe built from each case's truth (no model, no network).
+- Saves raw outputs + scores to --out (default evals/runs/<UTC timestamp>.json).
+Cases must exist: run `python -m evals.build_cases` first.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+import time
+import traceback
+from pathlib import Path
+
+from evals.score import LABEL_TYPES, aggregate, load_case, score_case
+
+ROOT = Path(__file__).resolve().parent
+CASES = ROOT / "cases"
+
+
+def select_cases(split: str, ids: list[str] | None) -> list[Path]:
+    dirs = sorted(d for d in CASES.iterdir() if d.is_dir()) if CASES.exists() else []
+    if not dirs:
+        raise SystemExit("no cases in evals/cases/; run: python -m evals.build_cases")
+    if ids:
+        known = {d.name for d in dirs}
+        missing = [i for i in ids if i not in known]
+        if missing:
+            raise SystemExit(f"unknown cases: {missing}")
+        return [d for d in dirs if d.name in ids]
+    if split == "all":
+        return dirs
+    return [d for d in dirs if json.loads((d / "truth.json").read_text(encoding="utf-8"))["split"] == split]
+
+
+def run_pipeline(case: dict) -> tuple[dict | None, str | None, str | None]:
+    """-> (recipe dict, failure reason, error detail). Imports the agent lazily."""
+    from agent.contracts import build_recipe_from_segments  # lazy: needs model config
+    from agent.schema import PipelineFailure, Segment
+
+    segments = [Segment.model_validate(s) for s in case["segments"]]
+    try:
+        recipe = build_recipe_from_segments(segments, recipe_id=case["id"])
+        return recipe.model_dump(), None, None
+    except PipelineFailure as e:
+        return None, e.reason, e.detail
+    except Exception as e:  # a crash is a failure too, but keep the trace for the run file
+        return None, "crash", "".join(traceback.format_exception_only(e)).strip()
+
+
+def _pct(n: int, d: int) -> str:
+    return f"{n}/{d}" + (f" ({100 * n / d:.0f}%)" if d else "")
+
+
+def format_table(agg: dict, scores: list[dict]) -> str:
+    lines = [f"{'type':<6}{'caught':>8}{'missed':>8}{'judge?':>8}{'total':>7}"]
+    for t in LABEL_TYPES:
+        b = agg["by_type"][t]
+        lines.append(f"{t:<6}{b['caught']:>8}{b['missed']:>8}{b['needs_judge']:>8}{b['total']:>7}")
+    lines.append(f"{'all':<6}{agg['labels_caught']:>8}{agg['labels_total'] - agg['labels_caught']:>8}"
+                 f"{sum(b['needs_judge'] for b in agg['by_type'].values()):>8}{agg['labels_total']:>7}")
+    lines.append("")
+    pf = agg["order_pair_fraction"]
+    tau = agg["kendall_tau"]
+    lines += [
+        f"expected questions asked : {_pct(agg['questions_expected_asked'], agg['questions_expected'])}",
+        f"false alarms             : {agg['false_alarms']} (clean control: {agg['false_alarms_clean_control']}; "
+        f"excused {agg['excused_questions']}, fixed-topic {agg['fixed_topic_questions']}, "
+        f"questions total {agg['questions_total']})",
+        f"ingredients found        : {_pct(agg['ingredients_found'], agg['ingredients_truth'])}",
+        f"amounts right            : {_pct(agg['amounts_right'], agg['ingredients_truth'])}",
+        f"steps matched            : {_pct(agg['steps_matched'], agg['steps_truth'])}",
+        f"order right (pairs)      : {agg['order_concordant']}/{agg['order_concordant'] + agg['order_discordant']}"
+        + (f" ({100 * pf:.0f}%), kendall tau {tau:.2f}" if pf is not None else ""),
+        f"riya violations          : {agg['riya_violations']}",
+        f"failures                 : {agg['failures']}/{agg['cases']}",
+        f"needs judge              : {agg['needs_judge']}",
+        "",
+        f"{'case':<5}{'split':<8}{'labels':>8}{'asked':>7}{'FA':>4}{'amounts':>9}{'steps':>7}{'order':>7}  status",
+    ]
+    for s in scores:
+        caught = sum(r["caught"] for r in s["labels"])
+        o = s["order"]
+        order = f"{o['pair_fraction']:.2f}" if o["pair_fraction"] is not None else "-"
+        status = f"FAILED {s['failure']}" if s["failed"] else "ok"
+        missed = [r["id"].split("-")[-1] + ("?" if r["needs_judge"] else "") for r in s["labels"] if not r["caught"]]
+        if missed and not s["failed"]:
+            status += " missed " + ",".join(missed)
+        lines.append(
+            f"{s['case_id']:<5}{s['split']:<8}{caught:>4}/{len(s['labels']):<3}"
+            f"{s['questions']['expected_asked']:>3}/{s['questions']['expected']:<3}"
+            f"{len(s['questions']['false_alarms']):>4}"
+            f"{s['ingredients']['amounts_right']:>5}/{s['ingredients']['truth']:<3}"
+            f"{o['matched_steps']:>3}/{o['truth_steps']:<3}{order:>7}  {status}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Score the extraction pipeline on evals/cases/.")
+    ap.add_argument("--split", choices=["dev", "holdout", "all"], default="dev")
+    ap.add_argument("--cases", help="comma-separated case ids (overrides --split)")
+    ap.add_argument("--out", help="run file (default evals/runs/<timestamp>.json)")
+    ap.add_argument("--fake", action="store_true", help="score a perfect recipe built from truth; no model")
+    args = ap.parse_args(argv)
+
+    ids = [c.strip() for c in args.cases.split(",") if c.strip()] if args.cases else None
+    dirs = select_cases(args.split, ids)
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out = Path(args.out) if args.out else ROOT / "runs" / f"{stamp}{'-fake' if args.fake else ''}.json"
+
+    results, scores = [], []
+    for d in dirs:
+        case = load_case(d)
+        t0 = time.monotonic()
+        if args.fake:
+            from evals.fake import fake_recipe
+            recipe, failure, detail = fake_recipe(case), None, None
+        else:
+            recipe, failure, detail = run_pipeline(case)
+        secs = time.monotonic() - t0
+        s = score_case(recipe, failure, case)
+        scores.append(s)
+        results.append({"case_id": case["id"], "seconds": round(secs, 2), "failure": failure,
+                        "failure_detail": detail, "recipe": recipe, "score": s})
+        print(f"{case['id']}: {'FAILED ' + failure if failure else 'ok'} ({secs:.1f}s)", file=sys.stderr)
+
+    agg = aggregate(scores)
+    table = format_table(agg, scores)
+    run = {
+        "created_utc": stamp, "mode": "fake" if args.fake else "pipeline",
+        "split": "custom" if ids else args.split, "cases": [d.name for d in dirs],
+        "dataset_version": scores[0] and json.loads((dirs[0] / "truth.json").read_text(encoding="utf-8"))["dataset_version"],
+        "aggregate": agg, "results": results, "table": table,
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(table)
+    print(f"\nsaved {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

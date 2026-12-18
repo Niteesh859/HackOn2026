@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 8.96,
+    "text": "Omelette banana hai, five minute ka kaam hai, dhyan se dekho. Bowl mein do ande todo. Usmein do tablespoon finely chopped pyaaz, ek tablespoon tamatar, aur ek hari mirch kaat ke daalo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "main",
+    "start": 9.26,
+    "end": 19.37,
+    "text": "Namak itna sa, bas. Quarter teaspoon kali mirch, aur ek tablespoon hara dhaniya. Ab fork se thirty second beat karo, jaldi jaldi haath chalao, ruko mat.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 19.67,
+    "end": 27.35,
+    "text": "Ab pan garam karo, aur ek tablespoon oil daalo. Nahi, wait, oil nahi, butter daalo, ek teaspoon. Oil rehne do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "main",
+    "start": 27.65,
+    "end": 35.03,
+    "text": "Butter melt ho gaya, ab anda daal do aur pan ghuma ke poora spread karo. Flame medium rakho, high nahi. Spoon se mat hilana, bas chhod do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 35.33,
+    "end": 48.33,
+    "text": "Ab dhyan se dekho, flip kab karna hai. Jab edges golden ho jayein aur upar se geela na dikhe, tab palat do. Doosri side thirty second, bas. Phir plate mein nikaalo aur garam garam khao. Chalo, ab next wala tum banao, main yahin khadi hoon, dekhti hoon.",
+    "low_confidence_words": []
+  }
+]

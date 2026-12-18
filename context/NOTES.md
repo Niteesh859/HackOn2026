@@ -64,8 +64,8 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 |---|---|---|
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
 | backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
-| agent/ | Python, Strands Agents, Amazon Bedrock; Amazon Transcribe likely (B1); model TBD | decided / likely |
-| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); scoring method TBD | decided / TBD |
+| agent/ | Python 3.14, Strands Agents 1.70, Amazon Bedrock, Amazon Transcribe, pydantic; design `context/extraction-pipeline.md`; model TBD | decided |
+| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); rule-based scoring (`evals/run.py`) | decided |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
 | CI | GitHub Actions, `.github/workflows/ci.yml`; placeholder, checks nothing yet | decided |
@@ -78,7 +78,7 @@ The full plan is in `context/testing.md`. In short:
 - Unit tests only where a mistake hurts: A1, A4, A5 (backend), and B3, B5 (agent).
 - Four backend integration tests, with fakes.
 - Frontend: type check, build, `client.ts` tests and one render test.
-- One shared fixture, `tests/fixtures/sample-recipe.json`, used by backend, frontend and agent tests.
+- One shared fixture, `tests/fixtures/recipe_file.json`, used by backend, frontend and agent tests.
 - Every testable error gets a test that reproduces it. Never weaken a failing test.
 
 ## CI
@@ -104,7 +104,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 |---|---|---|---|
 | frontend/ | _unassigned_ | not started | — |
 | backend/ | _unassigned_ | not started | — |
-| agent/ | _unassigned_ | not started | — |
+| agent/ | _unassigned_ | in progress | 2026-12-18 |
 | evals/ | _unassigned_ | in progress | 2026-12-18 |
 | infra/ | _unassigned_ | not started | — |
 | tests/ | _unassigned_ | not started | — |
@@ -124,9 +124,9 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** see Open decisions (transcription owner, `apply_answer()`, Flask hosting)
 
 ### agent/
-- **Does:** intelligent side B1–B5: audio in, recipe file (with questions) out. Runs once per recording.
-- **Exposes:** entry point in `contracts.py` _TBD_; runtime needs _TBD_.
-- **Needs:** Bedrock and Transcribe access (infra); `recipe-schema.md`; `labels.md`.
+- **Does:** audio in, recipe file (with questions) out, once per recording. v0 design: `context/extraction-pipeline.md` (hear → prepare → extract → check, one model call).
+- **Exposes:** `agent.contracts.build_recipe_from_segments` (working); `build_recipe(AudioRef, recipe_id) -> PipelineResult` (planned); shapes in `agent/schema.py`, sample `tests/fixtures/recipe_file.json`.
+- **Needs:** Bedrock model id + Transcribe access (infra).
 - **Open:** see Open decisions (transcription owner, `apply_answer()`)
 
 ### evals/
@@ -143,7 +143,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 ### tests/
 - **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures.
-- **Exposes:** run commands _TBD_; `tests/fixtures/sample-recipe.json` _TBD_.
+- **Exposes:** run commands _TBD_; `tests/fixtures/recipe_file.json` _TBD_.
 - **Needs:** stable interfaces from agent and backend; `recipe-schema.md`.
 - **Open:** none
 

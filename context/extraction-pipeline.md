@@ -11,7 +11,7 @@ The extraction pipeline is the "intelligent" half of Andaaz Se. It takes one aud
 - It runs once per recording. Nothing in it runs when a user later answers a question.
 - The rest of the backend is "clerical": it stores records, checks permissions and tracks status. It never sees a transcript.
 
-This is version 0. It is deliberately small. We will improve it in steps, judged by scores on 16 labelled test clips.
+This is version 0. It is deliberately small. We will improve it in steps, judged by scores on 12 labelled test clips.
 
 ## 2. Fixed decisions (do not change without being asked)
 
@@ -63,7 +63,7 @@ backend/functions/run_pipeline/
 └─ handler.py          # Lambda: thin glue between the backend and agent.contracts
 
 evals/
-├─ cases/C01 ... C16/  # segments.json, truth.json, labels.json per clip
+├─ cases/C01 ... C12/  # segments.json, truth.json, labels.json per clip
 ├─ run.py              # runs the pipeline on the cases and prints the score table
 └─ README.md
 
@@ -236,11 +236,11 @@ A prompt change is a behaviour change. After any edit to the prompt, run `evals/
 
 ## 10. Evals
 
-- The 16 labelled clips are described in `Andaaz-Se-Test-Clips.md`. Each becomes a folder in `evals/cases/`.
+- The 12 labelled clips are described in `evals/dataset/Andaaz-Se-Test-Clips.md` (frozen as `evals/dataset/release/v1`). Each becomes a folder in `evals/cases/`.
 - `segments.json` is built from the script text (perfect transcript). This tests steps 3 and 4 without Transcribe.
 - `truth.json` is the true recipe. `labels.json` is the list of planted problems.
 - `evals/run.py` calls `build_recipe_from_segments` for each case and prints, per problem type: caught, missed, false alarms. It also reports amounts right and order right.
-- C15 has nothing planted. Any question it produces is a false alarm.
+- C11 has nothing planted. Any question it produces is a false alarm.
 - Evals call the real model. They are run by hand, never as part of the test suite.
 
 ## 11. Tests
@@ -268,7 +268,7 @@ A prompt change is a behaviour change. After any edit to the prompt, run `evals/
 2. `check.py` with its tests.
 3. `prompts/extract.py`, `model.py`, `extract.py` with the fake-model test.
 4. `contracts.build_recipe_from_segments` and `run_local.py`.
-5. `evals/` on the 16 cases. Record the first score table as the baseline.
+5. `evals/` on the 12 cases. Record the first score table as the baseline.
 6. `prepare.py` with its tests.
 7. `hear.py`, then `contracts.build_recipe`.
 8. `backend/functions/run_pipeline/handler.py`.

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 11.59,
+    "text": "Sooji ka halwa, fifteen minute mein ready, dhyan se dekho. Pehle doosre burner pe dedh cup paani garam hone rakh do. Ab kadhai mein quarter cup ghee garam karo, low flame pe, aur usmein half cup sooji daal do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "main",
+    "start": 11.89,
+    "end": 19.47,
+    "text": "Ab chalati raho, rukna nahi, bilkul nahi. Jab tak colour golden na ho jaye aur roasted khushboo na aane lage. Clock mat dekho, colour dekho.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 19.77,
+    "end": 28.13,
+    "text": "Haan, ab colour aa gaya, khushboo bhi aa rahi hai. Toh ab woh garam paani dheere dheere daalo, aur chalati raho, two minute tak, non-stop.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "main",
+    "start": 28.43,
+    "end": 38.78,
+    "text": "Ab cheeni ki baari. Ek cup cheeni daal do. Nahi nahi, ek cup nahi, half cup. Sooji ke barabar cheeni, half cup.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 39.08,
+    "end": 52.11,
+    "text": "Ab pakao jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage. Phir quarter teaspoon elaichi powder aur aath kaju kaat ke daal do. Gas off karo. Ho gaya, garam garam khao, thanda mat hone dena.",
+    "low_confidence_words": []
+  }
+]

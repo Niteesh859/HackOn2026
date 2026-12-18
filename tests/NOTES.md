@@ -66,7 +66,7 @@ From `context/testing.md`:
 | `tests/backend/` | A1, A4, A5 unit tests and 4 integration tests | about 15–20 tests |
 | `tests/agent/` | B3 and B5 unit tests | about 5–8 tests |
 | `tests/frontend/` | `client.ts` tests and the recipe page render test | about 4–5 tests |
-| `tests/fixtures/` | `sample-recipe.json`, shared by all three | — |
+| `tests/fixtures/` | `recipe_file.json`, shared by all three | — |
 | `tests/smoke/` | After-deploy check: sign in, list recipes, get one. Not in the suite | 1 |
 | `tests/demo-checklist.md` | Manual demo walkthrough, clicked through once a day | — |
 
@@ -76,7 +76,7 @@ Total: about 25–35 tests.
 What other folders need to know about this one.
 
 - **Run commands:** _TBD_ (whole suite; one folder, e.g. `pytest tests/backend`; frontend tests)
-- **Fixtures:** `tests/fixtures/sample-recipe.json` _TBD_ (must match `context/recipe-schema.md`; change both together)
+- **Fixtures:** `tests/fixtures/recipe_file.json` _TBD_ (must match `context/recipe-schema.md`; change both together)
 - **Coverage:** _TBD_ (which items from `context/testing.md` exist so far)
 
 ## Dev context

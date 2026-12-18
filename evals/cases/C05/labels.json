@@ -1,0 +1,72 @@
+{
+  "case_id": "C05",
+  "labels": [
+    {
+      "id": "C05-L1",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T2",
+      "segment_id": 2,
+      "phrase": "Namak itna sa",
+      "hides": "Salt: 1/4 tsp",
+      "expected_handling": "Ask how much salt",
+      "expected_question": "amount of salt",
+      "ingredient": "salt",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C05-L2",
+      "type": "S",
+      "type_name": "Superseded",
+      "action": "keep_correction_only",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "oil nahi, butter daalo, ek teaspoon",
+      "hides": "1 tsp butter, not 1 tbsp oil",
+      "expected_handling": "Keep the butter only",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [],
+      "correction": {
+        "kind": "swap",
+        "ingredient": "butter",
+        "correct": "1 tsp",
+        "superseded_ingredient": "oil",
+        "superseded": [
+          "1 tbsp"
+        ]
+      },
+      "hidden_amount": false
+    },
+    {
+      "id": "C05-L3",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "Jab edges golden ho jayein aur upar se geela na dikhe",
+      "hides": "About 2 minutes",
+      "expected_handling": "Keep the cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 5,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "amount of salt"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}
