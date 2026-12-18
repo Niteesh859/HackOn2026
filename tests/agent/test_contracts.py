@@ -169,3 +169,146 @@ def test_prepare_local_run_without_model_id_raises_config_error(monkeypatch):
     monkeypatch.delenv("BEDROCK_MODEL_ID", raising=False)
     with pytest.raises(contracts.ConfigError):
         contracts.prepare_local_run()
+
+
+# --- build_recipe: full pipeline with hear, prepare and S3 faked -------------------------
+
+import sys
+import types
+
+from botocore.exceptions import ClientError
+
+from agent.schema import AudioRef
+
+AUDIO = AudioRef(bucket="b", key="audio/u1/abc123.m4a")
+
+
+class FakeHearError(Exception):
+    def __init__(self, detail):
+        super().__init__(detail)
+        self.detail = detail
+
+
+@pytest.fixture
+def hear_module(monkeypatch):
+    """The hear module build_recipe resolves HearError from: a stand-in until agent/hear.py lands,
+    then still a stand-in so these tests never reach Transcribe."""
+    fake = types.ModuleType("agent.hear")
+    fake.HearError = FakeHearError
+    fake.transcribe = lambda audio, recipe_id: pytest.fail("real hear called")
+    monkeypatch.setitem(sys.modules, "agent.hear", fake)
+    return fake
+
+
+class FakeS3:
+    def __init__(self, fail_keys=()):
+        self.puts = {}
+        self.fail_keys = fail_keys
+
+    def put_object(self, Bucket, Key, Body, ContentType):
+        if Key in self.fail_keys:
+            raise ClientError({"Error": {"Code": "AccessDenied", "Message": "no"}}, "PutObject")
+        self.puts[(Bucket, Key)] = (json.loads(Body), ContentType)
+
+
+def run(s3, *, hear_fn=None, prepare_fn=None, call_model=None, audio=AUDIO, recipe_id="abc123"):
+    return contracts.build_recipe(
+        audio, recipe_id,
+        hear_fn=hear_fn or (lambda a, r: {"raw": True}),
+        prepare_fn=prepare_fn or (lambda raw: load_segments()),
+        call_model=call_model or (lambda s, u: fixture_draft()),
+        s3_client=s3,
+    )
+
+
+def recipe_keys(s3):
+    return [k for (_, k) in s3.puts if k.startswith("recipes/")]
+
+
+def test_build_recipe_success_writes_recipe_and_counts_questions(hear_module):
+    s3 = FakeS3()
+    result = run(s3)
+    expected = json.loads((FIX / "recipe_file.json").read_text())
+    assert result.ok and result.failure_reason is None
+    assert result.recipe_key == "recipes/u1/abc123.json"
+    assert result.question_count == len(expected["questions"])
+    body, ctype = s3.puts[("b", "recipes/u1/abc123.json")]
+    assert body == expected and ctype == "application/json"
+    segs, _ = s3.puts[("b", "transcripts/u1/abc123/segments.json")]
+    assert segs == [s.model_dump() for s in load_segments()]
+
+
+def test_build_recipe_hear_error_is_transcription_failed(hear_module):
+    def hear_fn(a, r):
+        raise FakeHearError("job FAILED: unsupported media")
+    s3 = FakeS3()
+    result = run(s3, hear_fn=hear_fn)
+    assert not result.ok and result.failure_reason == "transcription_failed"
+    assert result.failure_detail == "job FAILED: unsupported media"
+    assert result.recipe_key is None and s3.puts == {}
+
+
+def test_build_recipe_prepare_value_error_is_transcription_failed(hear_module):
+    def prepare_fn(raw):
+        raise ValueError("no items")
+    s3 = FakeS3()
+    result = run(s3, prepare_fn=prepare_fn)
+    assert not result.ok and result.failure_reason == "transcription_failed"
+    assert s3.puts == {}
+
+
+@pytest.mark.parametrize("case", ["no_speech", "not_a_recipe", "model_output_invalid"])
+def test_build_recipe_pipeline_failures_return_ok_false_without_recipe(hear_module, case):
+    bad = fixture_draft()
+    bad["questions"] = []
+    segments = {"no_speech": [words_segment(1, "main", 5)]}.get(case, load_segments())
+    model = {"not_a_recipe": lambda s, u: {"is_recipe": False}}.get(case, lambda s, u: bad)
+    s3 = FakeS3()
+    result = run(s3, prepare_fn=lambda raw: segments, call_model=model)
+    assert not result.ok and result.failure_reason == case and result.failure_detail
+    assert result.recipe_key is None and recipe_keys(s3) == []
+
+
+@pytest.mark.parametrize("key,recipe_id", [
+    ("recipes/u1/abc123.m4a", "abc123"),   # wrong prefix
+    ("audio/abc123.m4a", "abc123"),        # no user id
+    ("audio/u1/x/abc123.m4a", "abc123"),   # too deep
+    ("audio//abc123.m4a", "abc123"),       # empty user id
+    ("audio/u1/abc123", "abc123"),         # no extension
+    ("audio/u1/.m4a", ""),                 # empty recipe id
+    ("audio/u1/abc123.m4a", "other"),      # recipe id mismatch
+])
+def test_build_recipe_bad_key_raises_before_hear(hear_module, key, recipe_id):
+    calls = []
+    with pytest.raises(ValueError):
+        run(FakeS3(), audio=AudioRef(bucket="b", key=key), recipe_id=recipe_id,
+            hear_fn=lambda a, r: calls.append(1))
+    assert calls == []
+
+
+def test_parse_audio_key_splits_on_last_dot():
+    assert contracts.parse_audio_key("audio/u1/r.1.m4a") == ("u1", "r.1")
+
+
+def test_build_recipe_debug_segments_write_failure_does_not_fail(hear_module):
+    s3 = FakeS3(fail_keys={"transcripts/u1/abc123/segments.json"})
+    result = run(s3)
+    assert result.ok and recipe_keys(s3) == ["recipes/u1/abc123.json"]
+
+
+def test_build_recipe_unexpected_hear_error_propagates(hear_module):
+    def hear_fn(a, r):
+        raise RuntimeError("bug")
+    with pytest.raises(RuntimeError):
+        run(FakeS3(), hear_fn=hear_fn)
+
+
+def test_build_recipe_logs_steps_without_transcript(hear_module, caplog):
+    caplog.set_level(logging.INFO, logger="agent")
+    run(FakeS3())
+    lines = info_lines(caplog)
+    steps = [l.split()[1] for l in lines]
+    assert steps == ["step=hear", "step=prepare", "step=extract", "step=check", "step=write"]
+    assert all(l.startswith("recipe=abc123 ") for l in lines)
+    for seg in load_segments():
+        assert all(seg.text not in l for l in lines)
