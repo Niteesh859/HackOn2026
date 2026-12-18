@@ -85,7 +85,8 @@ Full plan: `context/testing.md`. Your part:
 What other folders need to know about this one.
 
 - `agent.contracts.build_recipe_from_segments(segments, recipe_id, *, call_model=None) -> RecipeFile` — function — raises `PipelineFailure(.reason, .detail)` — working
-- `agent.contracts.build_recipe(audio: AudioRef, recipe_id) -> PipelineResult` — function — never raises for expected failures — planned (build steps 6–7)
+- `agent.contracts.build_recipe(audio: AudioRef, recipe_id) -> PipelineResult` — function — hear → prepare → extract → check, writes `recipes/{user_id}/{recipe_id}.json`; never raises for expected failures; `ValueError` for a bad key — working (not yet run on AWS)
+- `agent.hear.transcribe(audio, recipe_id) -> dict` / `agent.prepare.prepare(raw) -> list[Segment]` — functions — internal to agent/ — working
 - Shapes: `agent/schema.py`; sample `tests/fixtures/recipe_file.json` (+ `segments.json`)
 - **Recipe file:** must match `context/recipe-schema.md`. Includes ingredients with quantities, steps with timestamps, notes, highlights on anything uncertain, and the open questions (each tied to one line).
 - **Runtime needs:** _TBD_ (typical run time, memory, dependency size; for `infra/`)
@@ -101,7 +102,10 @@ What an agent with no prior context needs to start work here.
 - **Logging:** `contracts` writes one INFO line per step: `recipe=<id> step=extract|check outcome=<ok|reason> duration=`; per-attempt lines in `extract` are DEBUG
 - **Retry budget:** `extract.extract` makes at most 2 model calls; an attempt is invalid on schema errors or any `check.rule_errors` (passed in as `accept`)
 - **Optional items:** check requires a question for every null amount, incl. optional ones (e.g. tulsi); evals excuse those questions
-- **Transcribe settings:** language identification over `hi-IN`, `en-IN`; speaker labels on (spec §3; `hear.py` not built yet)
+- **Transcribe settings:** `TRANSCRIBE_LANGUAGE_MODE` = `multi` (default; `IdentifyMultipleLanguages` over hi-IN, en-IN) | `identify` | `hi-IN` | `en-IN`; speaker labels on, `TRANSCRIBE_MAX_SPEAKERS`=2; poll `TRANSCRIBE_POLL_SECONDS`=5, timeout `TRANSCRIBE_TIMEOUT_SECONDS`=840
+- **Transcribe output:** written by Transcribe to `transcripts/{user_id}/{recipe_id}/transcribe.json` in the audio bucket; contracts adds `segments.json` (best effort). Job name `andaaz-se-<recipe_id>`; a repeated S3 event rejoins the existing job
+- **Script:** hi-IN output is Devanagari (AWS docs); prompt and eval segments are romanised. Not handled in the pipeline yet; check on the first real job
+- **Sample Transcribe result:** `tests/fixtures/transcribe_result.json` is hand-made from the documented format; replace with a real job output
 - **Known failures:** _TBD_
 - **Tried and dropped:** _TBD_ (prompt or design changes that didn't work, so nobody repeats them)
 
@@ -116,6 +120,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-18 · Transcribe: hear, prepare, build_recipe (build steps 6–7)
+- Did: `hear.py` (Transcribe job, poll, read result from S3), `prepare.py` (words → segments), `contracts.build_recipe` (S3 recipe write)
+- Did: one audio-key parser (`hear.parse_audio_key`); one INFO line per step from contracts (hear logs DEBUG); 488 tests
+- Exposes: `contracts.build_recipe` — function — working (fakes only)
+- Needs: S3 bucket + Transcribe and S3 IAM (infra); a real job to confirm output shape and script
+- Open: Devanagari vs romanised text; hear-before-baseline order changed on request
 
 ### 2026-12-18 · Run locally on Bedrock
 - Did: `config.load_env_file()` (repo-root `.env`, real env wins); `contracts.prepare_local_run()`; `run_local` and `evals.run` fail fast on missing setup
