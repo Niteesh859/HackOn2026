@@ -56,6 +56,7 @@ DEFAULT_MODEL = "transcribe-2-pro"
 _SPEAKER_MARKER = re.compile(r"<\|speaker:(\d+)\|>")
 _AUDIO_EVENT = re.compile(r"\[[^\]]*\]")
 _LOOKAHEAD = 3  # how many transcript tokens ahead a timed word may be matched
+_MAX_PIECES = 8  # most segments one transcript word may be split into
 
 
 # --------------------------------------------------------------------------- HTTP
@@ -227,25 +228,24 @@ def _speaker_at(turns: list[tuple[str, float, float, str]], start: float, end: f
     return min(turns, key=lambda t: min(abs(mid - t[1]), abs(mid - t[2])))[0]
 
 
-def _from_segments(segments: list, turns: list, text: str) -> list[dict]:
-    """Items from Fish's word-level segments (exact timing), punctuation taken from the text.
+def _skeleton(word: str) -> str:
+    """Letters and digits only: NFD, casefolded, without marks (category M) or punctuation (P).
 
-    Punctuation: the transcript (turn texts, or `text` without markers) is tokenised; each timed
-    word is matched to the next transcript token with the same letters (looking up to
-    _LOOKAHEAD tokens ahead) and that token's trailing punctuation is emitted after the word.
+    Fish's word-level segments drop Devanagari vowel signs and split words where they were
+    ("बनाना" -> "बन", "न"), while its transcript text keeps them. Skeletons compare the two.
 
-    Cases:
-    - segment not an object, text not a string, bad / negative times, end < start -> HearError
-    - segment with blank text -> skipped
-    - word matched in the transcript -> its trailing punctuation follows as a punctuation item
-    - word not matched (Fish normalised it, e.g. "35" vs "3.5") -> no punctuation, word kept
-    - speaker_turns present -> each word gets the speaker of its turn; absent -> no speaker_label
+    Cases: "बनाना," -> "बनन"; "अंडे" -> "अड"; "3.5" -> "35"; "Bowl" -> "bowl"; "..." -> ""
     """
-    source = " ".join(t[3] for t in turns) if turns else text
-    tokens = [_split_token(tok) for tok in _clean(source).split()]
-    tokens = [(_norm(w), p) for w, p in tokens if w]
-    pos = 0
-    items: list[dict] = []
+    return "".join(ch for ch in unicodedata.normalize("NFD", word).casefold()
+                   if not unicodedata.category(ch)[0] in "MPZ")
+
+
+def _parse_segments(segments: list) -> list[tuple[str, float, float, str]]:
+    """Fish segments as (text, start, end, skeleton); blank ones skipped.
+
+    Cases: not an object, text not a string, bad / negative times, end < start -> HearError
+    """
+    out = []
     for seg in segments:
         if not isinstance(seg, dict) or not isinstance(seg.get("text"), str):
             raise HearError("Fish ASR response has a bad segment")
@@ -253,17 +253,71 @@ def _from_segments(segments: list, turns: list, text: str) -> list[dict]:
         if end < start:
             raise HearError("Fish ASR response has a segment ending before it starts")
         word = seg["text"].strip()
-        if not word:
-            continue
-        speaker = _speaker_at(turns, start, end)
-        items.append(_word_item(word, start, end, speaker))
-        key = _norm(word)
+        if word:
+            out.append((word, start, end, _skeleton(word)))
+    return out
+
+
+def _pieces_for(segs: list, i: int, target: str) -> int | None:
+    """Index j such that segs[i..j] skeletons concatenate to exactly `target`, else None.
+
+    Cases: one segment equal -> i; "बन"+"न" for "बनन" -> i+1; overshoot / mismatch / empty target -> None
+    """
+    if not target:
+        return None
+    acc = ""
+    for j in range(i, min(i + _MAX_PIECES, len(segs))):
+        acc += segs[j][3]
+        if acc == target:
+            return j
+        if not target.startswith(acc):
+            return None
+    return None
+
+
+def _from_segments(segments: list, turns: list, text: str) -> list[dict]:
+    """Items from Fish's word-level segments (exact timing), word text from the transcript.
+
+    Fish's segments can lose characters (Devanagari vowel signs, "3.5" -> "35") and split one word
+    into pieces; its transcript (turn texts, or `text` without markers) is exact. Each transcript
+    word (looking up to _LOOKAHEAD words ahead) is matched to the run of segments whose skeletons
+    concatenate to its skeleton (_skeleton); the item takes the transcript word's text, the first
+    piece's start and the last piece's end, followed by the word's trailing punctuation.
+
+    Cases:
+    - segment not an object, text not a string, bad / negative times, end < start -> HearError
+    - segment with blank text -> skipped
+    - "बन" + "न" (0.3-0.5, 0.5-0.7) for transcript "बनाना," -> one word "बनाना" 0.3-0.7, then ","
+    - "35" for transcript "3.5" -> word "3.5"
+    - segment matching no transcript word nearby -> kept as Fish gave it, no punctuation
+    - transcript words never matched (Fish skipped them) -> dropped (they have no timing)
+    - speaker_turns present -> each word gets the speaker of the turn containing its midpoint;
+      absent -> no speaker_label
+    """
+    source = " ".join(t[3] for t in turns) if turns else text
+    tokens = [(w, p, _skeleton(w)) for w, p in (_split_token(tok) for tok in _clean(source).split()) if w]
+    segs = _parse_segments(segments)
+    pos, i = 0, 0
+    items: list[dict] = []
+    while i < len(segs):
+        match = None
         for k in range(pos, min(pos + _LOOKAHEAD, len(tokens))):
-            if tokens[k][0] == key:
-                pos = k + 1
-                if tokens[k][1]:
-                    items.append(_punct_item(tokens[k][1], speaker))
+            j = _pieces_for(segs, i, tokens[k][2])
+            if j is not None:
+                match = (k, j)
                 break
+        if match is None:
+            word, start, end, _ = segs[i]
+            items.append(_word_item(word, start, end, _speaker_at(turns, start, end)))
+            i += 1
+            continue
+        k, j = match
+        start, end = segs[i][1], segs[j][2]
+        speaker = _speaker_at(turns, start, end)
+        items.append(_word_item(tokens[k][0], start, end, speaker))
+        if tokens[k][1]:
+            items.append(_punct_item(tokens[k][1], speaker))
+        pos, i = k + 1, j + 1
     return items
 
 

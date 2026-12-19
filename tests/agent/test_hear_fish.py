@@ -102,11 +102,42 @@ def test_word_level_response_used_as_is_with_speakers_and_punctuation():
     assert all(s.low_confidence_words == [] for s in segments)
 
 
-def test_normalised_word_keeps_timing_and_skips_punctuation():
+def test_normalised_number_takes_the_transcript_text():
+    # regression: Fish segments say "35" for "3.5"; the old adapter kept "35" (a wrong amount)
     payload = {"text": "Add 3.5 cups.", "segments": [seg("Add", 0, 0.3), seg("35", 0.3, 0.6), seg("cups", 0.6, 1.0)]}
     raw = to_transcribe_shape(payload)
-    assert [s.text for s in prepare(raw)] == ["Add 35 cups."]
+    assert [s.text for s in prepare(raw)] == ["Add 3.5 cups."]
     assert raw["speakers"] == "none" and all("speaker_label" not in i for i in raw["results"]["items"])
+
+
+def test_devanagari_words_rebuilt_from_split_segments_without_vowel_signs():
+    # regression from a real Fish response (clip C05): segments drop vowel signs and split words,
+    # "बनाना" -> "बन", "न"; "है" -> "ह"; "अंडे" -> "अ", "ड". Text must come from the transcript.
+    turns = [{"speaker": "speaker:0", "start": 0.0, "end": 3.0,
+              "text": "Omelette बनाना है, 2 अंडे तोड़ो। जल्दी-जल्दी!"}]
+    segs = [seg("Omelette", 0.0, 0.32), seg("बन", 0.32, 0.56), seg("न", 0.56, 0.72), seg("ह", 0.72, 1.12),
+            seg("2", 1.12, 1.2), seg("अ", 1.2, 1.3), seg("ड", 1.3, 1.5), seg("त", 1.5, 1.6), seg("ड", 1.6, 1.8),
+            seg("जल", 1.8, 2.0), seg("द", 2.0, 2.2), seg("जल", 2.2, 2.4), seg("द", 2.4, 2.6)]
+    raw = to_transcribe_shape({"text": "", "segments": segs, "speaker_turns": turns})
+    words = [(i["alternatives"][0]["content"], i.get("start_time"), i.get("end_time"))
+             for i in raw["results"]["items"]]
+    assert words == [("Omelette", "0.000", "0.320"), ("बनाना", "0.320", "0.720"), ("है", "0.720", "1.120"),
+                     (",", None, None), ("2", "1.120", "1.200"), ("अंडे", "1.200", "1.500"),
+                     ("तोड़ो", "1.500", "1.800"), ("।", None, None), ("जल्दी-जल्दी", "1.800", "2.600"),
+                     ("!", None, None)]
+    assert [s.text for s in prepare(raw)] == ["Omelette बनाना है, 2 अंडे तोड़ो। जल्दी-जल्दी!"]
+
+
+def test_segment_matching_no_transcript_word_is_kept_as_given():
+    payload = {"text": "hello world", "segments": [seg("hello", 0, 0.5), seg("zzz", 0.5, 0.7), seg("world", 0.7, 1.0)]}
+    words = [i["alternatives"][0]["content"] for i in to_transcribe_shape(payload)["results"]["items"]]
+    assert words == ["hello", "zzz", "world"]
+
+
+def test_transcript_word_fish_did_not_time_is_dropped():
+    payload = {"text": "one two three", "segments": [seg("one", 0, 0.3), seg("three", 0.6, 1.0)]}
+    words = [i["alternatives"][0]["content"] for i in to_transcribe_shape(payload)["results"]["items"]]
+    assert words == ["one", "three"]
 
 
 def test_segment_level_turns_spread_evenly():
