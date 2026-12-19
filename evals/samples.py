@@ -74,7 +74,8 @@ def run_clip(clip: dict, *, hear=None, build=None) -> dict:
     """One clip end to end; failures are recorded, never raised (except setup errors).
 
     Cases:
-    - success -> {"clip", "segments", "recipe", "seconds"}
+    - success -> {"clip", "segments", "recipe", "seconds", "timing"}; timing = seconds for
+      hear_prepare (Fish + prepare) and extract_check (model call(s) + rules)
     - hearing error (HearError, prepare ValueError) -> failure "transcription_failed"
     - PipelineFailure (no_speech, not_a_recipe, model_output_invalid) -> failure = its reason
     - ConfigError -> propagates (stop the run: keys missing)
@@ -92,14 +93,18 @@ def run_clip(clip: dict, *, hear=None, build=None) -> dict:
     except (HearError, ValueError) as exc:
         out.update(failure="transcription_failed", failure_detail=getattr(exc, "detail", None) or str(exc))
         out["seconds"] = round(time.monotonic() - t0, 1)
+        out["timing"] = {"hear_prepare": out["seconds"]}
         return out
+    t1 = time.monotonic()
     out["segments"] = [s.model_dump() for s in segments]
     try:
         recipe = build(segments, f"sample-{clip['id']}")
         out["recipe"] = recipe.model_dump()
     except PipelineFailure as exc:
         out.update(failure=exc.reason, failure_detail=exc.detail)
-    out["seconds"] = round(time.monotonic() - t0, 1)
+    t2 = time.monotonic()
+    out["seconds"] = round(t2 - t0, 1)
+    out["timing"] = {"hear_prepare": round(t1 - t0, 2), "extract_check": round(t2 - t1, 2)}
     return out
 
 

@@ -55,3 +55,9 @@ def test_render_recipe_and_failure():
 
 def test_main_bad_case_exits_2(capsys):
     assert samples.main(["--split", "dev", "--cases", "C06"]) == 2
+
+
+def test_run_clip_records_step_timing():
+    rec = samples.run_clip(CLIP, hear=lambda p, r: ({}, [SEG]), build=lambda s, r: FakeRecipe())
+    assert set(rec["timing"]) == {"hear_prepare", "extract_check"}
+    assert all(v >= 0 for v in rec["timing"].values())
