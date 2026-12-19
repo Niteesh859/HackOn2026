@@ -52,9 +52,9 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 What other folders need to know about this one.
 
 - **Dataset:** `evals/dataset/release/v1/clips.jsonl` — output — 12 clips (dev 8, holdout C06 C07 C09 C12), 45 labels, 13 expected questions — stable
-- **Latest score:** 2026-12-19, dev split, `nvidia/nemotron-3.5-super-vl:free` via OpenRouter, run `evals/runs/20261219T080951Z.json`, **scored with the v1 scorer** (recipe schema v1): labels 26/31, expected questions 7/8, false alarms 1 (clean control 0), ingredients 54/55, amounts 54/55, steps 55/59, order 158/160 (tau 0.97), riya violations 0, failures 0/8, needs judge 2. Known scorer bug in it: C05-L2 missed on "butter, not oil" (fixed in the v2 scorer)
+- **Latest score:** 2026-12-19, split all (dev + holdout), recipe schema v2, `nvidia/nemotron-3.5-super-vl:free` via OpenRouter, agent commit `4e3c029`, run `evals/runs/20261219T085713Z.json`: labels 36/45 (dev 24/31, holdout 12/14), expected questions 11/13, false alarms 0 (clean control 0), ingredients 84/85, amounts 84/85, steps 88/93, order 267/269 (tau 0.99), riya violations 0, failures 0/12, needs judge 0. Hearing (Fish, all 12): terms 168/168, evidence 45/45, other->main 20%. Report: `evals/reports/2026-12-19-tech-report.md`
 - **Recipe schema:** scorer reads schema v2 (`agent/schema.py`); rules in `evals/README.md` "Matching rules"
-- **Change since last run:** _TBD_ (gains and drops, with the cases that moved)
+- **Change since last run:** vs the v1 dev baseline (26/31): F 7/7->10/10, O 2/3->5/5, S 2/3->5/5, false alarms 1->0; N drop 7 misses (C02 C04 C06 C08 C10: family stories kept in free-text notes; open product decision); X still misses C03-L1, C07-L3
 - **Run command:** `agent/.venv/bin/python -m evals.run` (dev split; `--fake` = perfect output, no model; results in `evals/runs/`, gitignored)
 - **Cases:** `evals/cases/C01..C12/{segments,truth,labels}.json`, built by `python -m evals.build_cases` (`--check` to verify)
 - **Hearing eval:** `python -m evals.hearing.run --mode identify|multi` (needs `EVAL_BUCKET` + AWS creds; `--fake` = perfect hearing, `--offline` = rescore saved runs); cases `evals/hearing/cases/` from `terms.json` — working (not yet run on AWS)
