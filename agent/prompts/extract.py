@@ -35,8 +35,8 @@ and script, exactly as they appear in the transcript; never translate or transli
 How to fill the draft:
 - is_recipe: true when the segments contain cooking instructions, otherwise false (rule 10).
 - title: the dish name as spoken, in the original language and script of the transcript, or null if it is never said.
-- ingredients: ids i1, i2, i3 ... name in simple English. amount is one string as a cook writes it \
-("2 tsp", "1.5 cups", "a pinch"), or null when the speaker gives no amount or only a vague one; never split it into number and unit. \
+- ingredients: ids i1, i2, i3 ... name in simple English. amount is one string as a cook writes it, in digits and \
+English units even when it was said in Hindi ("डेढ़ कप" -> "1.5 cups", "do chhote chammach" -> "2 small spoons", "a pinch"), or null when the speaker gives no amount or only a vague one; never split it into number and unit. \
 note: free text about this ingredient, or null.
 - steps: ids s1, s2, s3 ... listed in cooking order (the list order is the order). cue is null when the step has a plain time \
 or no cue. note: free text about this step (a tip, a warning), or null.

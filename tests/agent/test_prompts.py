@@ -57,3 +57,9 @@ def test_prompt_keeps_title_and_cues_in_original_language_and_script():
     assert "original language and script" in EXTRACT_PROMPT
     assert "never translate or transliterate" in EXTRACT_PROMPT
     assert "written in Roman letters." not in EXTRACT_PROMPT  # Fish writes Hindi in Devanagari
+
+
+def test_prompt_asks_for_amounts_in_digits_and_english_units():
+    # regression 2026-12-19 samples: "original script" leaked into amounts ("डेढ़ कप" instead of "1.5 cups")
+    from agent.prompts.extract import EXTRACT_PROMPT
+    assert "in digits and" in EXTRACT_PROMPT and '"1.5 cups"' in EXTRACT_PROMPT
