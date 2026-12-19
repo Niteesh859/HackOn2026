@@ -38,6 +38,9 @@ def _duplicate_ids(ids: list[str]) -> list[str]:
     return dups
 
 
+UNTITLED = "Untitled recipe"  # title when the dish name is never said
+
+
 def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     """Return short human-readable rule errors for a recipe draft; empty list = passes.
 
@@ -47,7 +50,8 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
 
     Cases:
     - valid draft -> []
-    - title missing or blank -> error
+    - title missing or blank -> fine: check() uses UNTITLED (the dish is not always named; the family
+      can rename it in the app). Decided 2026-12-19 after C06/C07 had no spoken dish name.
     - no steps -> error
     - duplicate id within ingredients / steps / questions -> one error per id
     - from_segments id not in segments (ingredient or step) -> error
@@ -67,8 +71,6 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     """
     errors: list[str] = []
 
-    if draft.title is None or not draft.title.strip():
-        errors.append("title is missing")
     if not draft.steps:
         errors.append("no steps")
 
@@ -152,7 +154,7 @@ def check(draft: DraftRecipe, segments: list[Segment], recipe_id: str) -> Recipe
     return RecipeFile(
         schema_version=SCHEMA_VERSION,
         recipe_id=recipe_id,
-        title=draft.title,
+        title=(draft.title or "").strip() or UNTITLED,
         ingredients=ingredients,
         steps=steps,
         notes=draft.notes,

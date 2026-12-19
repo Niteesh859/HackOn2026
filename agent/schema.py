@@ -69,6 +69,20 @@ class Segment(_Strict):
 
 # ---------- recipe parts (shared by draft and file) ----------
 
+_NULL_WORDS = {"none", "null", "nil", "n/a"}
+
+
+def _null_word(value: object) -> object:
+    """A model's word for "nothing" in an optional text field -> None.
+
+    Regression (2026-12-19 samples): the model wrote the text "None" for title and notes on
+    6 of 12 clips. Cases: "None", " null ", "N/A", "nil" -> None; any other value unchanged.
+    """
+    if isinstance(value, str) and value.strip().lower() in _NULL_WORDS:
+        return None
+    return value
+
+
 def _null_or_text(value: str | None, what: str) -> str | None:
     if value is not None and not value.strip():
         raise ValueError(f"{what} must be null when empty, not a blank string")
@@ -90,6 +104,11 @@ class Ingredient(_Strict):
     amount: str | None = Field(description="As a cook writes it ('2 tsp', '1.5 cups'), or null when unknown. Never guessed.")
     note: str | None = Field(description="Free text about this ingredient, e.g. 'Optional.' or a variation; null if none.")
     from_segments: list[int] = Field(min_length=1)
+
+    @field_validator("amount", "note", mode="before")
+    @classmethod
+    def _null_words(cls, value: object) -> object:
+        return _null_word(value)
 
     @field_validator("amount")
     @classmethod
@@ -118,6 +137,11 @@ class DraftStep(_Strict):
     note: str | None = Field(description="Free text about this step (a tip, a warning); null if none.")
     from_segments: list[int] = Field(min_length=1)
 
+    @field_validator("cue", "note", mode="before")
+    @classmethod
+    def _null_words(cls, value: object) -> object:
+        return _null_word(value)
+
     @field_validator("note")
     @classmethod
     def _note_not_blank(cls, value: str | None) -> str | None:
@@ -135,6 +159,11 @@ class DraftQuestion(_Strict):
     text: str = Field(min_length=1, description="Simple English.")
     about: str | None = Field(description="Id of an ingredient or step, or null for a general question.")
 
+    @field_validator("about", mode="before")
+    @classmethod
+    def _null_words(cls, value: object) -> object:
+        return _null_word(value)
+
 
 class DraftRecipe(_Strict):
     """Model output (step 3). Set is_recipe=False, and leave the lists empty, when the
@@ -146,6 +175,7 @@ class DraftRecipe(_Strict):
     - any list item invalid -> rejected
     - notes blank -> rejected (null when there is nothing)
     - ingredients / steps / questions null -> [] (the model writes null for "none")
+    - title, notes, amount, note, cue, about given as the text "None" / "null" / "N/A" -> null
     - extra top-level key -> rejected
     """
 
@@ -160,6 +190,11 @@ class DraftRecipe(_Strict):
     @classmethod
     def _notes_not_blank(cls, value: str | None) -> str | None:
         return _null_or_text(value, "notes")
+
+    @field_validator("title", "notes", mode="before")
+    @classmethod
+    def _null_words(cls, value: object) -> object:
+        return _null_word(value)
 
     @field_validator("ingredients", "steps", "questions", mode="before")
     @classmethod

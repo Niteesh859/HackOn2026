@@ -189,7 +189,10 @@ Schema v2 (2026-12-19). Copy of `tests/fixtures/recipe_file.json`:
 Field rules:
 
 - `amount` is one string as a cook would write it ("2 tsp", "1.5 cups"), or `null` when unknown. Do not split it into number and unit.
-- `note` (on every ingredient and step) and `notes` (one for the whole recipe) are free text, or `null`. Never a blank string. Tips, warnings, stories, variations and serving ideas go here.
+- `title` is the dish name as spoken, in the transcript's original language and script. If the dish is never named, it is "Untitled recipe" (the family can rename it).
+- `note` (on every ingredient and step) and `notes` (one for the whole recipe) are free text, or `null`. Never a blank string. Cooking tips, warnings, variations and serving ideas go here. Family stories and other tangents are dropped, never kept in notes (decision 2026-12-19).
+- `cue` stays in the original language and script, exactly as transcribed.
+- From the model, the text "None", "null", "nil" or "N/A" in any of these optional fields means `null` (`schema.py`).
 - An optional ingredient is a normal ingredient whose `note` starts with "Optional".
 - Steps are in cooking order: the list position is the order. There is no `order` field.
 - `cue` holds a doneness cue in the speaker's own words, unchanged. It is `null` when the step has a plain time or no cue.
@@ -206,6 +209,7 @@ Rules `check.py` must enforce in code:
 - Every ingredient with `amount: null` has exactly one question about it.
 - Every `from_segments` id exists and belongs to a `main` speaker segment.
 - Compute `start_seconds` for every step. Keep every list in the draft's order.
+- A missing or blank title becomes "Untitled recipe" (`check.UNTITLED`); it does not fail the recipe.
 
 Not checked in code: that a low-confidence word affecting an amount or ingredient got a question (the model translates words, so code cannot tell). The prompt (rule 8) and evals cover it.
 

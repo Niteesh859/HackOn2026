@@ -406,3 +406,23 @@ def test_recipe_file_still_rejects_null_lists():
     data["questions"] = None
     with pytest.raises(ValidationError):
         RecipeFile.model_validate(data)
+
+
+@pytest.mark.parametrize("word", ["None", "null", " N/A ", "nil", "NONE"])
+def test_null_words_from_the_model_become_null(word):
+    # regression: the model wrote the text "None" for title and notes on 6 of 12 sample clips
+    draft = DraftRecipe.model_validate({
+        "is_recipe": True, "title": word, "notes": word,
+        "ingredients": [{"id": "i1", "name": "salt", "amount": word, "note": word, "from_segments": [1]}],
+        "steps": [{"id": "s1", "text": "Mix.", "cue": word, "note": word, "from_segments": [1]}],
+        "questions": [{"id": "q1", "text": "How much salt?", "about": word}],
+    })
+    assert draft.title is None and draft.notes is None
+    assert draft.ingredients[0].amount is None and draft.ingredients[0].note is None
+    assert draft.steps[0].cue is None and draft.steps[0].note is None
+    assert draft.questions[0].about is None
+
+
+def test_real_words_containing_none_are_kept():
+    draft = DraftRecipe.model_validate({"is_recipe": True, "title": "None-such pickle", "notes": "No salt, none at all."})
+    assert draft.title == "None-such pickle" and draft.notes == "No salt, none at all."

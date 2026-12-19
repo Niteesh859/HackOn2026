@@ -66,8 +66,17 @@ def test_missing_title_and_no_steps_are_invalid():
     draft["questions"] = []
     draft["ingredients"] = [draft["ingredients"][0]]
     errors = check.rule_errors(schema.DraftRecipe(**draft), load_segments())
-    assert errors == ["title is missing", "no steps"]
+    assert errors == ["no steps"]  # a missing title is not an error since 2026-12-19
     assert run(draft).reason == "model_output_invalid"
+
+
+@pytest.mark.parametrize("title", [None, "   ", "None"])
+def test_missing_title_becomes_untitled(title):
+    # decision 2026-12-19: C06/C07 never named the dish; a missing title must not lose the recipe
+    draft = load_draft_dict()
+    draft["title"] = title
+    assert check.rule_errors(schema.DraftRecipe(**draft), load_segments()) == []
+    assert run(draft).title == check.UNTITLED
 
 
 def test_about_unknown_id_fails():
@@ -210,11 +219,6 @@ def test_question_about_null_does_not_count_for_a_null_amount():
     assert result.detail == "i2 has no amount and 0 questions about it (need 1)"
 
 
-def test_blank_title_is_invalid():
-    draft = load_draft_dict()
-    draft["title"] = "   "
-    errors = check.rule_errors(schema.DraftRecipe(**draft), load_segments())
-    assert errors == ["title is missing"]
 
 
 def test_same_segment_twice_in_from_segments_is_accepted():
