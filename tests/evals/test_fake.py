@@ -20,7 +20,7 @@ def draft_of(recipe):
         is_recipe=True, title=recipe["title"], ingredients=recipe["ingredients"],
         steps=[{k: v for k, v in s.items() if k != "start_seconds"} for s in recipe["steps"]],
         notes=recipe["notes"],
-        questions=[{k: v for k, v in q.items() if k not in ("answer", "state")} for q in recipe["questions"]],
+        questions=[{k: v for k, v in q.items() if k != "answer"} for q in recipe["questions"]],
     )
 
 
@@ -39,7 +39,7 @@ def test_fake_recipe_cites_only_main_segments(cid):
     case = load_case(CASES / cid)
     recipe = fake_recipe(case)
     main_ids = {s["id"] for s in case["segments"] if s["speaker"] == "main"}
-    for part in ("ingredients", "steps", "notes"):
+    for part in ("ingredients", "steps"):
         for item in recipe[part]:
             assert set(item["from_segments"]) <= main_ids, (part, item["id"])
 
@@ -47,9 +47,9 @@ def test_fake_recipe_cites_only_main_segments(cid):
 def test_hidden_amount_is_null_with_one_amount_question():
     recipe = fake_recipe(load_case(CASES / "C01"))
     ginger = next(i for i in recipe["ingredients"] if i["name"] == "ginger")
-    assert ginger["amount"] is None and ginger["certain"] is False
-    asks = [q for q in recipe["questions"] if q["about"] == ginger["id"] and q["fills"] == "amount"]
-    assert len(asks) == 1
+    assert ginger["amount"] is None and ginger["note"] is None
+    asks = [q for q in recipe["questions"] if q["about"] == ginger["id"]]
+    assert len(asks) == 1 and asks[0]["answer"] is None
 
 
 def test_cue_steps_keep_phrase_and_drop_made_up_times():
@@ -64,14 +64,14 @@ def test_cue_steps_keep_phrase_and_drop_made_up_times():
 
 def test_clean_control_has_no_questions_or_notes():
     recipe = fake_recipe(load_case(CASES / "C11"))
-    assert recipe["questions"] == [] and recipe["notes"] == []
+    assert recipe["questions"] == [] and recipe["notes"] is None
 
 
 def test_move_to_notes_label_becomes_a_note():
     case = load_case(CASES / "C04")
     recipe = fake_recipe(case)
     phrases = [l["phrase"] for l in case["labels"]["labels"] if l["action"] == "move_to_notes"]
-    assert [n["text"] for n in recipe["notes"]] == phrases
+    assert phrases and recipe["notes"] == "\n".join(phrases)
 
 
 def test_step_start_seconds_is_earliest_segment():
@@ -88,3 +88,27 @@ def test_case_without_main_segment_fails_clearly():
     case["segments"] = [{**s, "speaker": "other"} for s in case["segments"]]
     with pytest.raises(ValueError, match="no main-speaker segment"):
         fake_recipe(case)
+
+
+def test_v2_shape_no_v1_fields():
+    recipe = fake_recipe(load_case(CASES / "C10"))
+    assert recipe["schema_version"] == 2 and recipe["notes"] is None or isinstance(recipe["notes"], str)
+    for i in recipe["ingredients"]:
+        assert set(i) == {"id", "name", "amount", "note", "from_segments"}
+    for st in recipe["steps"]:
+        assert set(st) == {"id", "text", "cue", "note", "from_segments", "start_seconds"}
+    for q in recipe["questions"]:
+        assert set(q) == {"id", "text", "about", "answer"}
+
+
+def test_optional_truth_item_gets_optional_note():
+    recipe = fake_recipe(load_case(CASES / "C10"))
+    saffron = next(i for i in recipe["ingredients"] if i["name"] == "saffron")
+    assert saffron["note"] == "Optional."
+    assert all(i["note"] is None for i in recipe["ingredients"] if i["name"] != "saffron")
+
+
+def test_steps_are_in_truth_order_by_list_position():
+    case = load_case(CASES / "C02")
+    recipe = fake_recipe(case)
+    assert [s["id"] for s in recipe["steps"]] == [f"s{st['index'] + 1}" for st in case["truth"]["steps"]]

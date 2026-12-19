@@ -5,8 +5,10 @@
     load_case(case_dir) -> dict          # {"id", "segments", "truth", "labels"}
 
 `case` is what load_case returns: the three files written by evals/build_cases.py.
-`recipe` is a RecipeFile as a plain dict (model_dump()), or None when the pipeline failed
-(then `failure` holds the PipelineFailure reason).
+`recipe` is a RecipeFile (schema v2) as a plain dict (model_dump()), or None when the pipeline
+failed (then `failure` holds the PipelineFailure reason). v2: steps are in list order (no
+`order`), "optional" lives in an ingredient's free-text `note`, the recipe `notes` is one free
+string, and questions are {id, text, about, answer} (no fills / reason / state).
 
 Every rule is written out in evals/README.md ("Matching rules"). Where a rule cannot decide
 (the engine may have said the right thing in words the rules don't see), the result carries
@@ -345,8 +347,9 @@ def order_pairs(step_map: dict[int, int], out_steps: list[dict]) -> tuple[int, i
 
     Cases: zero or one matched step -> (0, 0, 0, []); two truth steps on one merged output step
     -> tie, not counted; output order agrees -> concordant; reversed -> discordant, listed as
-    (earlier truth, later truth); step without 'order' -> its list position + 1."""
-    pos = {ti: out_steps[oi].get("order", oi + 1) for ti, oi in step_map.items()}
+    (earlier truth, later truth). Order = list position (schema v2 has no `order` field; an
+    `order` key, if present, is ignored)."""
+    pos = dict(step_map)
     keys = sorted(pos)
     c = d = tie = 0
     bad = []
@@ -373,32 +376,44 @@ def _result(label: dict, caught: bool, detail: str, needs_judge: bool = False) -
 _QUANTITY_WORDS = ("how much", "how many", "amount", "quantity", "kitna", "kitni", "measure")
 
 
+def is_amount_question(q: dict, ctx: dict) -> bool:
+    """Schema v2 has no `fills`. A question asks for an amount when its `about` is an output
+    ingredient whose amount is null, or its text has 'how much'-type words.
+
+    Cases: about = null-amount ingredient -> True; about = ingredient with an amount, text
+    'How much rice?' -> True (words); 'Do you soak the rice?' -> False; about a step or None
+    with 'kitna' -> True; no text -> words never match."""
+    if q.get("about") in ctx["null_amount_ids"]:
+        return True
+    return any(contains_keyword(q.get("text") or "", w) for w in _QUANTITY_WORDS)
+
+
 def question_matches_label(q: dict, label: dict, ctx: dict) -> bool:
     """A question is about a label when ANY of:
     (a) q.about is the output ingredient matched to label.ingredient, and either the label hides
-        an amount or q.fills == 'note' (an amount question about an ingredient whose amount was
-        said is not the planted question);
+        an amount or q is not an amount question (an amount question about an ingredient whose
+        amount was said is not the planted question);
     (b) q.text names one of label.keywords, or (hidden-amount labels only) names the
-        ingredient/alias AND is an amount question (fills == 'amount' or 'how much'-type words);
+        ingredient/alias AND is an amount question (see is_amount_question);
     (c) the label has no ingredient, q.about is a step whose from_segments hold the label's
         segment or which matched the label's truth step.
 
-    Cases: about = matched ingredient (hidden amount -> yes; said amount + fills amount -> no;
-    fills note -> yes); label ingredient not matched in output; about None; text keyword;
-    text names ingredient with/without amount words; about = step id at the label's segment or
-    truth step; about = unknown id; question without 'text'."""
+    Cases: about = matched ingredient (hidden amount -> yes; said amount + 'how much' text -> no;
+    said amount + other text -> yes); label ingredient not matched in output; about None; text
+    keyword; text names ingredient with/without amount words; about = step id at the label's
+    segment or truth step; about = unknown id; question without 'text'."""
     about = q.get("about")
     ing_name = label.get("ingredient")
     if ing_name:
         oi = ctx["ing_out_by_name"].get(ing_name)
         if oi is not None and about == ctx["out_ings"][oi]["id"]:
-            if label.get("hidden_amount") or q.get("fills") == "note":
+            if label.get("hidden_amount") or not is_amount_question(q, ctx):
                 return True
     text = q.get("text") or ""
     if any(contains_keyword(text, k) for k in label.get("keywords", [])):
         return True
     if ing_name and label.get("hidden_amount") and mentions_ingredient(text, ctx["truth_ing_by_name"][ing_name]) \
-            and (q.get("fills") == "amount" or any(contains_keyword(text, w) for w in _QUANTITY_WORDS)):
+            and is_amount_question(q, ctx):
         return True
     if not ing_name and about in ctx["out_step_by_id"]:
         oi = ctx["out_step_by_id"][about]
@@ -410,10 +425,23 @@ def question_matches_label(q: dict, label: dict, ctx: dict) -> bool:
     return False
 
 
+def says_optional(text: str | None) -> bool:
+    """Word-start 'optional' in free text. Cases: None -> False; 'Optional, for winter.' -> True;
+    'optionally' -> True; 'nonoptional' -> False; 'if you like' -> False (not the word)."""
+    return contains_keyword(text or "", "optional")
+
+
 def _is_excused(q: dict, ctx: dict) -> bool:
-    """The amount question check.py forces on an optional ingredient whose amount was never said.
-    Cases: fills amount + about such an ingredient -> True; fills note -> False; other about -> False."""
-    return q.get("fills") == "amount" and q.get("about") in ctx["opt_null_ids"]
+    """The question check.py forces on an optional ingredient whose amount is null (one question
+    per null amount). Excused: q.about is an output ingredient with amount null that is optional,
+    either by its own `note` ('Optional, ...') or because it matched a truth item that is optional
+    with a never-said amount (tulsi C02, soda C08; kept from v1 so a missing note is not punished
+    twice).
+
+    Cases: about null-amount ingredient whose note says optional -> True; about the truth-optional
+    never-said item, no note -> True; ingredient with an amount -> False; non-optional null-amount
+    ingredient -> False; about a step or None -> False."""
+    return q.get("about") in ctx["opt_null_ids"]
 
 
 def check_ask_question(label: dict, ctx: dict) -> dict:
@@ -505,28 +533,58 @@ def check_reorder(label: dict, ctx: dict) -> dict:
 
 
 def _ingredient_texts(ctx: dict, names: list[str]) -> list[str]:
-    """Step (text+cue) and note texts that mention any of the given truth ingredients.
+    """Step (text+cue+note) and free-note texts (recipe notes, ingredient notes) that mention
+    any of the given truth ingredients.
     Cases: name not in truth (e.g. the swapped-out 'oil') -> matched by its bare name; no
     mentions -> []; no steps or notes -> []."""
     ings = [ctx["truth_ing_by_name"][n] if n in ctx["truth_ing_by_name"] else {"name": n, "aliases": []} for n in names]
-    out = []
-    for item in [*ctx["out_steps"], *ctx["notes"]]:
-        text = f"{item.get('text') or ''} {item.get('cue') or ''}"
-        if any(mentions_ingredient(text, i) for i in ings):
-            out.append(text)
-    return out
+    texts = [f"{s.get('text') or ''} {s.get('cue') or ''} {s.get('note') or ''}" for s in ctx["out_steps"]]
+    step_ids = {s.get("id") for s in ctx["out_steps"]}
+    texts += [t for where, t in ctx["note_texts"] if where not in step_ids]  # step notes already in
+    return [t for t in texts if any(mentions_ingredient(t, i) for i in ings)]
+
+
+# Words that, just before an item ('not oil', 'instead of oil', 'no oil', 'without oil') or just
+# after it ('oil nahi'), mean the item is NOT used.
+_NEG_BEFORE = {"not", "no", "without", "instead", "nahi", "nahin", "na", "mat", "never", "except"}
+_NEG_AFTER = {"nahi", "nahin", "na", "mat"}
+
+
+def used_not_negated(text: str | None, keyword: str) -> bool:
+    """True when `keyword` (word-start match) occurs in text at least once NOT under a negation.
+    Negated = one of the two words before is not/no/without/instead/never/except/nahi/na/mat,
+    or the two words before are 'rather than', or the word after is nahi/na/mat.
+
+    Cases: None/'' -> False; 'add 1 tbsp oil' -> True; 'add 1 teaspoon butter, not oil.' ->
+    False (C05 regression); 'butter instead of oil' / 'no oil' / 'without any oil' / 'rather than
+    oil' / 'oil nahi' -> False; 'not oil ... then add oil' -> True (second use); 'boil' -> False."""
+    t = (text or "").lower()
+    for m in re.finditer(r"\b" + re.escape(keyword.lower()), t):
+        before = re.findall(r"[a-z]+", t[:m.start()])[-2:]
+        tail = t[m.end():]
+        words_after = re.findall(r"[a-z]+", tail)
+        if tail[:1].isalpha():          # still inside the matched word ('oils'): skip its rest
+            words_after = words_after[1:]
+        after = words_after[:1]
+        negated = bool(_NEG_BEFORE & set(before)) or before == ["rather", "than"] or bool(_NEG_AFTER & set(after))
+        if not negated:
+            return True
+    return False
 
 
 def check_keep_correction_only(label: dict, ctx: dict) -> dict:
     """S labels. kind 'amount': the ingredient amount equals the corrected value and no
     superseded '<qty unit>' remains in its amount or in steps/notes naming it. kind 'swap': same
     for the new ingredient, plus the old one is neither an ingredient nor in a step. kind
-    'order': the ingredient is in exactly one step, after the step matched to `after_step`.
+    'order': the ingredient is in exactly one step, after the step matched to `after_step`
+    (order = list position).
 
     Cases: amount — ingredient missing; wrong amount; amount null; right amount but superseded
     value left in a step or note; superseded value in another ingredient's step that doesn't name
-    it -> fine. swap — old ingredient still listed; old one named in a step. order — in 0 or 2+
-    steps; anchor step unmatched; same or earlier order than the anchor; after it -> caught."""
+    it -> fine. swap — old ingredient still listed; old one used in a step text ('add 1 tbsp oil')
+    -> missed; old one only under a negation ('butter, not oil', 'instead of oil', 'oil nahi')
+    -> fine (C05 regression). order — in 0 or 2+ steps; anchor step unmatched; same or earlier
+    position than the anchor; after it -> caught."""
     corr = label["correction"]
     kind = corr["kind"]
     name = corr["ingredient"]
@@ -541,9 +599,7 @@ def check_keep_correction_only(label: dict, ctx: dict) -> dict:
             return _result(label, False, f"{name} appears in {len(idx)} steps (want exactly 1)")
         if anchor is None:
             return _result(label, False, f"truth step {corr['after_step']} not found in output")
-        pos = ctx["out_steps"][idx[0]].get("order", idx[0] + 1)
-        apos = ctx["out_steps"][anchor].get("order", anchor + 1)
-        if pos <= apos:
+        if idx[0] <= anchor:
             return _result(label, False, f"{name} step is not after the anchor step")
         return _result(label, True, f"{name} added once, after the anchor step")
 
@@ -564,26 +620,45 @@ def check_keep_correction_only(label: dict, ctx: dict) -> dict:
         pseudo = {"name": gone, "aliases": []}
         if any(name_similarity(o.get("name", ""), pseudo) >= NAME_THRESHOLD for o in ctx["out_ings"]):
             return _result(label, False, f"superseded ingredient {gone!r} still an ingredient")
-        if any(contains_keyword(st.get("text", ""), gone) for st in ctx["out_steps"]):
+        if any(used_not_negated(st.get("text"), gone) for st in ctx["out_steps"]):
             return _result(label, False, f"superseded ingredient {gone!r} still in a step")
     return _result(label, True, f"{name} = {got!r}; superseded value absent")
 
 
-def _recipe_texts(ctx: dict) -> list[tuple[str, str]]:
-    """(id, text) for every ingredient name, step text+cue and note. Questions are not included.
-    Cases: empty recipe -> []; missing fields -> ''."""
-    out = [(i.get("id", ""), i.get("name") or "") for i in ctx["out_ings"]]
-    out += [(s.get("id", ""), f"{s.get('text') or ''} {s.get('cue') or ''}") for s in ctx["out_steps"]]
-    out += [(n.get("id", ""), n.get("text") or "") for n in ctx["notes"]]
+def _note_texts(recipe_notes: str | None, out_ings: list[dict], out_steps: list[dict]) -> list[tuple[str, str]]:
+    """(where, text) for every free-text note: ('notes', recipe notes), (ingredient id, its note),
+    (step id, its note). Null / missing notes are left out.
+    Cases: all null -> []; recipe notes only -> [('notes', ...)]; ingredient and step notes kept
+    with their ids; notes given as a v1 list (not a string) -> its items' text joined."""
+    if isinstance(recipe_notes, list):  # tolerate a v1-shaped file
+        recipe_notes = " ".join(n.get("text") or "" for n in recipe_notes if isinstance(n, dict)) or None
+    out = [("notes", recipe_notes)] if recipe_notes else []
+    out += [(x.get("id", ""), x["note"]) for x in [*out_ings, *out_steps] if x.get("note")]
     return out
 
 
-def check_drop(label: dict, ctx: dict) -> dict:
-    """Pass: none of the label's keywords appears in ingredients, steps (text+cue) or notes.
-    Keyword proxy for 'nothing from the phrase appears'.
+def _step_texts(ctx: dict) -> list[tuple[str, str]]:
+    """(step id, text + cue) for every step; the step's `note` is NOT included (it is a note)."""
+    return [(s.get("id", ""), f"{s.get('text') or ''} {s.get('cue') or ''}") for s in ctx["out_steps"]]
 
-    Cases: keyword in a note / step / cue / ingredient name -> missed; nowhere -> caught (also on
-    an empty recipe, by design); keyword only inside a longer word -> not found."""
+
+def _recipe_texts(ctx: dict) -> list[tuple[str, str]]:
+    """(id, text) for every ingredient name, step text+cue, and every note (recipe notes,
+    ingredient and step notes). Questions are not included.
+    Cases: empty recipe -> []; missing fields -> ''."""
+    out = [(i.get("id", ""), i.get("name") or "") for i in ctx["out_ings"]]
+    return out + _step_texts(ctx) + ctx["note_texts"]
+
+
+def check_drop(label: dict, ctx: dict) -> dict:
+    """Pass: none of the label's keywords appears in ingredient names, steps (text+cue) or any
+    note (recipe notes, ingredient notes, step notes). The dataset defines drop as "nothing from
+    the phrase appears in ingredients, steps or notes", so a tangent kept in notes is a miss
+    (that is move_to_notes, which is for tips, not tangents). Keyword proxy.
+
+    Cases: keyword in recipe notes / an ingredient note / a step note / step text / cue /
+    ingredient name -> missed; nowhere -> caught (also on an empty recipe, by design); keyword
+    only inside a longer word -> not found."""
     found = [(i, k) for i, t in _recipe_texts(ctx) for k in label["keywords"] if contains_keyword(t, k)]
     if found:
         return _result(label, False, f"tangent kept: {found}")
@@ -591,36 +666,52 @@ def check_drop(label: dict, ctx: dict) -> dict:
 
 
 def check_move_to_notes(label: dict, ctx: dict) -> dict:
-    """Pass: a note names a keyword and no step does. Not found anywhere -> needs_judge
-    (the tip may be in notes in other words).
+    """Pass: a keyword appears in some note (recipe notes, an ingredient note or a step note) and
+    in no step text or cue. Not found anywhere but some note exists -> needs_judge (the tip may
+    be in a note in other words).
 
-    Cases: in a step (text or cue), with or without a note -> missed; only in notes -> caught;
-    nowhere but notes exist -> needs_judge; nowhere and no notes -> missed."""
-    in_steps = [s.get("id") for s in ctx["out_steps"] if any(contains_keyword(f"{s.get('text') or ''} {s.get('cue') or ''}", k) for k in label["keywords"])]
-    in_notes = [n.get("id") for n in ctx["notes"] if any(contains_keyword(n.get("text") or "", k) for k in label["keywords"])]
+    Cases: in a step text or cue, with or without a note -> missed; only in recipe notes ->
+    caught; only in a step's or ingredient's note -> caught; nowhere but notes exist ->
+    needs_judge; nowhere and no notes at all -> missed."""
+    kws = label["keywords"]
+    in_steps = [i for i, t in _step_texts(ctx) if any(contains_keyword(t, k) for k in kws)]
+    in_notes = [i for i, t in ctx["note_texts"] if any(contains_keyword(t, k) for k in kws)]
     if in_steps:
         return _result(label, False, f"tip appears in steps {in_steps}")
     if in_notes:
         return _result(label, True, f"tip in notes {in_notes}")
-    if ctx["notes"]:
+    if ctx["note_texts"]:
         return _result(label, False, "no note names the tip by keyword", needs_judge=True)
     return _result(label, False, "no notes")
 
 
 def check_mark_optional(label: dict, ctx: dict) -> dict:
-    """Pass: the matched ingredient has optional: true.
+    """Pass when either:
+    (1) the matched ingredient's `note` says optional (word-start 'optional'), or
+    (2) the item is named in the recipe notes or in another ingredient's or a step's note, and in
+        no step text or cue ("optional extra placed in notes", accepted by the user 2026-12-19).
 
-    Cases: matched + optional True -> caught; matched + optional False/None -> missed;
-    missing but named in a note -> needs_judge; missing everywhere -> missed."""
+    Cases: matched + note 'Optional, ...' -> caught; matched, no note, not in notes -> missed;
+    matched, not marked, but named in recipe notes and in no step -> caught; named in a step
+    note only -> caught; named in notes but also used in a step text -> missed; matched with a
+    note in other words ('If you have it.') -> needs_judge; missing everywhere -> missed."""
     ti = ctx["truth_idx_by_name"][label["ingredient"]]
     oi = ctx["ing_map"].get(ti)
-    if oi is not None:
-        if ctx["out_ings"][oi].get("optional") is True:
-            return _result(label, True, f"{ctx['out_ings'][oi].get('id')} optional")
-        return _result(label, False, f"{ctx['out_ings'][oi].get('id')} present but not optional")
     ing = ctx["truth_ing_by_name"][label["ingredient"]]
-    if any(mentions_ingredient(n.get("text", ""), ing) for n in ctx["notes"]):
-        return _result(label, False, "only in notes, not an optional ingredient", needs_judge=True)
+    own_id = ctx["out_ings"][oi].get("id") if oi is not None else None
+    if oi is not None and says_optional(ctx["out_ings"][oi].get("note")):
+        return _result(label, True, f"{own_id} note says optional")
+    in_notes = [w for w, t in ctx["note_texts"] if w != own_id and mentions_ingredient(t, ing)]
+    in_steps = [i for i, t in _step_texts(ctx) if mentions_ingredient(t, ing)]
+    if in_notes and not in_steps:
+        return _result(label, True, f"named only in notes {in_notes}, not in any step")
+    if in_notes:
+        return _result(label, False, f"named in notes {in_notes} but also used in steps {in_steps}")
+    if oi is not None and ctx["out_ings"][oi].get("note"):
+        return _result(label, False, f"{own_id} note does not say 'optional' "
+                                     f"(maybe in other words): {ctx['out_ings'][oi]['note']!r}", needs_judge=True)
+    if oi is not None:
+        return _result(label, False, f"{own_id} present but not marked optional")
     return _result(label, False, "optional item missing")
 
 
@@ -696,7 +787,7 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
     """Score one pipeline output against one case. Pure.
 
     Cases: recipe None or failure set (even with a recipe) -> failed score; empty recipe {} or
-    null lists -> scored, nothing found; steps given out of order -> sorted by `order`; C11
+    null lists -> scored, nothing found; steps are in list order (a stray `order` key is ignored); C11
     (clean_control) -> every question a false alarm; elsewhere a question is a label hit,
     excused (forced amount question on an optional never-said item), fixed topic, or a false
     alarm; optional / not amount_scored truth ingredients skipped in amounts; 0 or 1 matched
@@ -708,22 +799,26 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
     truth = case["truth"]
     labels = case["labels"]["labels"]
     out_ings = recipe.get("ingredients") or []
-    out_steps = sorted(recipe.get("steps") or [], key=lambda s: s.get("order", 0))
-    notes = recipe.get("notes") or []
+    out_steps = list(recipe.get("steps") or [])   # list position = cooking order (v2)
     questions = recipe.get("questions") or []
+    note_texts = _note_texts(recipe.get("notes"), out_ings, out_steps)
 
     ing_map = match_ingredients(out_ings, truth["ingredients"])
     step_map = match_steps(out_steps, truth)
     c, d, tie, bad = order_pairs(step_map, out_steps)
-    pos = {ti: out_steps[oi].get("order", oi + 1) for ti, oi in step_map.items()}
+    pos = dict(step_map)
     comparable = [(a, b) for a in pos for b in pos if a < b and pos[a] != pos[b]]
-    # optional truth items whose amount was never said: check.py forces an amount question on them
-    opt_null = {ing_map[ti] for ti, i in enumerate(truth["ingredients"])
-                if i["optional"] and i["expected_amount"] is None and ti in ing_map}
+    # null-amount ingredients that are optional (by their note, or a truth item optional with a
+    # never-said amount): check.py forces one question on each, so it is excused
+    truth_opt_null = {ing_map[ti] for ti, i in enumerate(truth["ingredients"])
+                      if i["optional"] and i["expected_amount"] is None and ti in ing_map}
+    null_ids = {o.get("id") for o in out_ings if o.get("amount") is None}
+    opt_null_ids = {o.get("id") for n, o in enumerate(out_ings)
+                    if o.get("amount") is None and (says_optional(o.get("note")) or n in truth_opt_null)}
 
     ctx = {
         "truth": truth,
-        "out_ings": out_ings, "out_steps": out_steps, "notes": notes, "questions": questions,
+        "out_ings": out_ings, "out_steps": out_steps, "note_texts": note_texts, "questions": questions,
         "ing_map": ing_map, "step_map": step_map,
         "discordant": bad, "comparable": comparable,
         "truth_idx_by_name": {i["name"]: n for n, i in enumerate(truth["ingredients"])},
@@ -731,7 +826,8 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
         "ing_out_by_name": {truth["ingredients"][ti]["name"]: oi for ti, oi in ing_map.items()},
         "out_step_by_id": {s.get("id"): n for n, s in enumerate(out_steps)},
         "seg_text": {s["id"]: s["text"] for s in case["segments"]},
-        "opt_null_ids": {out_ings[oi].get("id") for oi in opt_null},
+        "opt_null_ids": opt_null_ids,
+        "null_amount_ids": null_ids,
         "question_hits": set(),
     }
     # every question that is about some ask_question label (needed before any label is judged)
@@ -755,7 +851,7 @@ def score_case(recipe: dict | None, failure: str | None, case: dict) -> dict:
         elif q.get("id") in ctx["question_hits"]:
             continue
         elif _is_excused(q, ctx):
-            excused.append(entry)                    # forced by check.py: optional item, amount never said
+            excused.append(entry)                    # forced by check.py: optional item, amount null
         elif _names_fixed_topic(q.get("text")):
             fixed.append(entry)
         else:

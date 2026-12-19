@@ -31,6 +31,9 @@ from evals.score import (
     score_case,
     step_similarity,
     tokens,
+    is_amount_question,
+    says_optional,
+    used_not_negated,
 )
 
 CASES = Path(__file__).resolve().parents[2] / "evals" / "cases"
@@ -105,8 +108,7 @@ def test_unrelated_question_naming_the_ingredient_is_a_false_alarm(cases):
     c = cases["C01"]
     r = fake_recipe(c)
     r["questions"] = [q for q in r["questions"] if q["about"] != ing(r, "tea leaves")["id"]]
-    r["questions"].append({"id": "q9", "text": "Should I use green tea?", "about": None, "fills": "note",
-                           "reason": "unsaid", "answer": None, "state": "open"})
+    r["questions"].append({"id": "q9", "text": "Should I use green tea?", "about": None, "answer": None})
     s = score_case(r, None, c)
     l2 = label(s, "C01-L2")
     assert not l2["caught"] and l2["needs_judge"]       # unmatched question left -> maybe a paraphrase
@@ -140,18 +142,15 @@ def test_superseded_amount_left_in_a_step_misses_s(cases):
 def test_swapped_ingredient_still_listed_misses_s(cases):
     c = cases["C05"]
     r = fake_recipe(c)
-    r["ingredients"].append({"id": "i99", "name": "oil", "amount": "1 tbsp", "optional": False,
-                             "certain": True, "from_segments": [3]})
+    r["ingredients"].append({"id": "i99", "name": "oil", "amount": "1 tbsp", "note": None,
+                             "from_segments": [3]})
     assert not label(score_case(r, None, c), "C05-L2")["caught"]
 
 
 def test_withdrawn_sugar_step_misses_c10_order_correction(cases):
     c = cases["C10"]
     r = fake_recipe(c)
-    for s in r["steps"]:
-        if s["order"] >= 3:
-            s["order"] += 1
-    r["steps"].insert(2, {"id": "s99", "order": 3, "text": "add sugar", "cue": None, "from_segments": [5],
+    r["steps"].insert(2, {"id": "s99", "text": "add sugar", "cue": None, "note": None, "from_segments": [5],
                           "start_seconds": 30.59})
     assert not label(score_case(r, None, c), "C10-L4")["caught"]
 
@@ -159,9 +158,7 @@ def test_withdrawn_sugar_step_misses_c10_order_correction(cases):
 def test_step_left_where_it_was_said_misses_o(cases):
     c = cases["C02"]
     r = fake_recipe(c)
-    first = next(s for s in r["steps"] if s["order"] == 1)
-    second = next(s for s in r["steps"] if s["order"] == 2)
-    first["order"], second["order"] = 2, 1
+    r["steps"][0], r["steps"][1] = r["steps"][1], r["steps"][0]     # list position is the order
     s = score_case(r, None, c)
     assert not label(s, "C02-L2")["caught"]
     assert s["order"]["discordant"] == 1
@@ -170,8 +167,7 @@ def test_step_left_where_it_was_said_misses_o(cases):
 def test_any_question_on_clean_control_is_a_false_alarm(cases):
     c = cases["C11"]
     r = fake_recipe(c)
-    r["questions"].append({"id": "q1", "text": "What heat should the pan be on?", "about": None, "fills": "note",
-                           "reason": "unsaid", "answer": None, "state": "open"})
+    r["questions"].append({"id": "q1", "text": "What heat should the pan be on?", "about": None, "answer": None})
     s = score_case(r, None, c)
     assert len(s["questions"]["false_alarms"]) == 1
     assert aggregate([s])["false_alarms_clean_control"] == 1
@@ -180,35 +176,92 @@ def test_any_question_on_clean_control_is_a_false_alarm(cases):
 def test_fixed_topic_question_is_not_a_false_alarm_elsewhere(cases):
     c = cases["C01"]
     r = fake_recipe(c)
-    r["questions"].append({"id": "q9", "text": "What size pan?", "about": None, "fills": "note",
-                           "reason": "unsaid", "answer": None, "state": "open"})
+    r["questions"].append({"id": "q9", "text": "What size pan?", "about": None, "answer": None})
     s = score_case(r, None, c)
     assert s["questions"]["false_alarms"] == [] and len(s["questions"]["fixed_topic"]) == 1
 
 
 def test_tangent_in_notes_misses_drop(cases):
+    # drop = "nothing from the phrase appears in ingredients, steps or notes" (dataset README)
     c = cases["C02"]
     r = fake_recipe(c)
-    r["notes"].append({"id": "n9", "text": "Dada ji loved this chai.", "from_segments": [1]})
+    r["notes"] = "Dada ji loved this chai."
+    res = label(score_case(r, None, c), "C02-L1")
+    assert not res["caught"] and "notes" in res["detail"]
+
+
+@pytest.mark.parametrize("where", ["ingredient_note", "step_note"])
+def test_tangent_in_an_ingredient_or_step_note_misses_drop(cases, where):
+    c = cases["C02"]
+    r = fake_recipe(c)
+    item = r["ingredients"][0] if where == "ingredient_note" else r["steps"][0]
+    item["note"] = "Dada ji loved this chai."
     assert not label(score_case(r, None, c), "C02-L1")["caught"]
 
 
 def test_tip_as_step_misses_move_to_notes(cases):
     c = cases["C06"]
     r = fake_recipe(c)
-    r["notes"] = []
+    r["notes"] = None
     r["steps"][0]["text"] += " Use ghee, not oil."
     assert not label(score_case(r, None, c), "C06-L2")["caught"]
 
 
-def test_optional_item_only_in_notes_needs_judge(cases):
+def test_optional_item_only_in_notes_passes_n(cases):
+    # v2 (user, 2026-12-19): an optional extra placed in notes, and used in no step, is a pass
     c = cases["C02"]
     r = fake_recipe(c)
     tulsi = ing(r, "tulsi leaves")
     r["ingredients"].remove(tulsi)
     r["questions"] = [q for q in r["questions"] if q["about"] != tulsi["id"]]
-    r["notes"].append({"id": "n9", "text": "Tulsi leaves are nice in winter.", "from_segments": [5]})
+    r["notes"] = "Tulsi leaves are nice in winter."
     res = label(score_case(r, None, c), "C02-L3")
+    assert res["caught"] and not res["needs_judge"]
+
+
+def test_optional_item_in_notes_but_also_used_in_a_step_misses_n(cases):
+    c = cases["C02"]
+    r = fake_recipe(c)
+    tulsi = ing(r, "tulsi leaves")
+    r["ingredients"].remove(tulsi)
+    r["questions"] = [q for q in r["questions"] if q["about"] != tulsi["id"]]
+    r["notes"] = "Tulsi leaves are nice in winter."
+    r["steps"][0]["text"] += " Add the tulsi leaves."
+    res = label(score_case(r, None, c), "C02-L3")
+    assert not res["caught"] and not res["needs_judge"] and "steps" in res["detail"]
+
+
+def test_optional_item_named_in_a_step_note_passes_n(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    ing(r, "saffron")["note"] = None
+    r["steps"][-1]["note"] = "A few saffron strands if you have them."
+    assert label(score_case(r, None, c), "C10-L7")["caught"]
+
+
+@pytest.mark.parametrize("note", ["Optional.", "optional, for colour", "Optionally add 2 strands.",
+                                  "Use 2 strands (optional)."])
+def test_ingredient_note_saying_optional_passes_n(cases, note):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    ing(r, "saffron")["note"] = note
+    assert label(score_case(r, None, c), "C10-L7")["caught"]
+
+
+def test_ingredient_note_in_other_words_needs_judge_n(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    ing(r, "saffron")["note"] = "Only if you have it."
+    res = label(score_case(r, None, c), "C10-L7")
+    assert not res["caught"] and res["needs_judge"]
+
+
+def test_own_ingredient_note_naming_the_item_is_not_notes_placement(cases):
+    # the ingredient's own note naming it does not count as "placed in notes"
+    c = cases["C10"]
+    r = fake_recipe(c)
+    ing(r, "saffron")["note"] = "Saffron strands, soaked."
+    res = label(score_case(r, None, c), "C10-L7")
     assert not res["caught"] and res["needs_judge"]
 
 
@@ -439,18 +492,23 @@ def test_match_steps_needs_words_not_only_segments():
 
 def test_order_pairs_zero_and_one_step():
     assert order_pairs({}, []) == (0, 0, 0, [])
-    assert order_pairs({0: 0}, [{"order": 1}]) == (0, 0, 0, [])
+    assert order_pairs({0: 0}, [{}]) == (0, 0, 0, [])
 
 
 def test_order_pairs_concordant_discordant_and_tie():
-    steps = [{"order": 1}, {"order": 2}, {"order": 3}]
+    steps = [{}, {}, {}]
     assert order_pairs({0: 0, 1: 1, 2: 2}, steps) == (3, 0, 0, [])
     assert order_pairs({0: 1, 1: 0}, steps) == (0, 1, 0, [(0, 1)])
     assert order_pairs({0: 0, 1: 0, 2: 1}, steps) == (2, 0, 1, [])     # 0 and 1 merged: tie
 
 
-def test_order_pairs_missing_order_uses_position():
+def test_order_pairs_uses_list_position():
     assert order_pairs({0: 1, 1: 0}, [{}, {}]) == (0, 1, 0, [(0, 1)])
+
+
+def test_order_pairs_ignores_a_stray_v1_order_key():
+    # v2 has no `order`; list position wins even if a stale key says otherwise
+    assert order_pairs({0: 0, 1: 1}, [{"order": 2}, {"order": 1}]) == (1, 0, 0, [])
 
 
 # ---------- per-label checks, through score_case on the real cases ----------
@@ -480,8 +538,7 @@ def test_amount_question_on_a_said_amount_is_not_the_x_question(cases):
     c = cases["C03"]
     r = fake_recipe(c)
     rice = ing(r, "basmati rice")
-    r["questions"] = [{"id": "q1", "text": "How much rice?", "about": rice["id"], "fills": "amount",
-                       "reason": "unsaid", "answer": None, "state": "open"}]
+    r["questions"] = [{"id": "q1", "text": "How much rice?", "about": rice["id"], "answer": None}]
     s = score_case(r, None, c)
     assert not label(s, "C03-L1")["caught"]
     assert [q["id"] for q in s["questions"]["false_alarms"]] == ["q1"]
@@ -497,6 +554,63 @@ def test_excused_question_does_not_make_a_missed_label_need_judge(cases):
     res = label(s, "C02-L4")
     assert not res["caught"] and not res["needs_judge"]
     assert len(s["questions"]["excused"]) == 1 and s["questions"]["false_alarms"] == []
+
+
+def test_non_amount_question_about_a_said_amount_ingredient_is_the_x_question(cases):
+    # v2 has no fills: "Do you soak the rice?" about rice (amount said) is the planted question
+    c = cases["C03"]
+    r = fake_recipe(c)
+    rice = ing(r, "basmati rice")
+    r["questions"] = [{"id": "q1", "text": "Should the rice be rinsed first?", "about": rice["id"], "answer": None}]
+    s = score_case(r, None, c)
+    assert label(s, "C03-L1")["caught"] and s["questions"]["false_alarms"] == []
+
+
+def test_hidden_amount_question_by_text_with_null_amount_about(cases):
+    # (b): names the ingredient; amount question because `about` is a null-amount ingredient
+    c = cases["C01"]
+    r = fake_recipe(c)
+    ginger = ing(r, "ginger")
+    r["questions"] = [q for q in r["questions"] if q["about"] != ginger["id"]]
+    r["questions"].append({"id": "q9", "text": "Ginger?", "about": None, "answer": None})
+    assert not label(score_case(r, None, c), "C01-L1")["caught"]      # no amount words, about None
+    r["questions"][-1]["text"] = "Kitna ginger?"
+    assert label(score_case(r, None, c), "C01-L1")["caught"]
+
+
+def test_excused_question_needs_null_amount_and_optional(cases):
+    c = cases["C02"]
+    r = fake_recipe(c)
+    tulsi = ing(r, "tulsi leaves")
+    q = next(q for q in r["questions"] if q["about"] == tulsi["id"])
+    q["text"] = "Fresh or dried tulsi?"                     # any question about it, not only "how much"
+    assert len(score_case(r, None, c)["questions"]["excused"]) == 1
+    tulsi["amount"] = "4 leaves"                            # amount given: not forced, so a false alarm
+    s = score_case(r, None, c)
+    assert s["questions"]["excused"] == [] and [x["id"] for x in s["questions"]["false_alarms"]] == [q["id"]]
+
+
+def test_excused_by_optional_note_on_an_ingredient(cases):
+    # an output ingredient the engine marked "Optional" with a null amount: its forced question is excused
+    c = cases["C01"]
+    r = fake_recipe(c)
+    r["ingredients"].append({"id": "i99", "name": "tulsi", "amount": None, "note": "Optional.", "from_segments": [1]})
+    r["questions"].append({"id": "q99", "text": "How much tulsi?", "about": "i99", "answer": None})
+    s = score_case(r, None, c)
+    assert [x["id"] for x in s["questions"]["excused"]] == ["q99"] and s["questions"]["false_alarms"] == []
+    r["ingredients"][-1]["note"] = None                     # not optional, not in truth -> false alarm
+    s = score_case(r, None, c)
+    assert s["questions"]["excused"] == [] and [x["id"] for x in s["questions"]["false_alarms"]] == ["q99"]
+
+
+def test_excused_truth_optional_item_without_optional_note(cases):
+    # kept from v1: tulsi (truth optional, never-said amount) unmarked -> its question still excused
+    c = cases["C02"]
+    r = fake_recipe(c)
+    ing(r, "tulsi leaves")["note"] = None
+    s = score_case(r, None, c)
+    assert len(s["questions"]["excused"]) == 1 and s["questions"]["false_alarms"] == []
+    assert not label(s, "C02-L3")["caught"]                # but mark_optional is missed
 
 
 def test_cue_with_time_said_in_its_segment_is_kept(cases):
@@ -530,10 +644,10 @@ def test_cue_words_only_in_step_text_misses_f(cases):
 def test_reorder_with_truth_step_missing_or_alone_misses_o(cases):
     c = cases["C02"]
     r = fake_recipe(c)
-    r["steps"] = [s for s in r["steps"] if s["order"] != 1]
+    r["steps"] = r["steps"][1:]
     assert not label(score_case(r, None, c), "C02-L2")["caught"]
     r = fake_recipe(c)
-    r["steps"] = [s for s in r["steps"] if s["order"] == 1]
+    r["steps"] = r["steps"][:1]
     res = label(score_case(r, None, c), "C02-L2")
     assert not res["caught"] and "compare" in res["detail"]
 
@@ -569,6 +683,16 @@ def test_order_correction_needs_exactly_one_sugar_step(cases):
     assert "0 steps" in label(score_case(r, None, c), "C10-L4")["detail"]
 
 
+def test_order_correction_sugar_step_before_anchor_misses(cases):
+    c = cases["C10"]
+    r = fake_recipe(c)
+    sugar = next(s for s in r["steps"] if "sugar" in s["text"])
+    r["steps"].remove(sugar)
+    r["steps"].insert(0, sugar)                       # moved to the front of the list
+    res = label(score_case(r, None, c), "C10-L4")
+    assert not res["caught"] and "not after" in res["detail"]
+
+
 def test_order_correction_without_anchor_step_misses(cases):
     c = cases["C10"]
     r = fake_recipe(c)
@@ -576,11 +700,71 @@ def test_order_correction_without_anchor_step_misses(cases):
     assert "not found" in label(score_case(r, None, c), "C10-L4")["detail"]
 
 
+@pytest.mark.parametrize("text", [
+    "Heat a pan and add 1 teaspoon butter, not oil.",          # exactly the C05 real-run step
+    "Heat a pan and add 1 teaspoon butter instead of oil.",
+    "Heat a pan with 1 teaspoon butter; no oil.",
+    "Heat 1 teaspoon butter in a pan, without any oil.",
+    "Heat 1 teaspoon butter rather than oil.",
+    "Heat 1 teaspoon butter, oil nahi.",
+])
+def test_superseded_ingredient_only_under_a_negation_passes_s(cases, text):
+    # regression (first real run, C05): "not oil" failed the swap because "oil" appeared
+    c = cases["C05"]
+    r = fake_recipe(c)
+    next(s for s in r["steps"] if "butter" in s["text"])["text"] = text
+    res = label(score_case(r, None, c), "C05-L2")
+    assert res["caught"], res["detail"]
+
+
+@pytest.mark.parametrize("text", [
+    "Heat a pan and add 1 tbsp oil.",
+    "Heat 1 teaspoon butter, not ghee, then add oil.",
+    "Not butter: heat the oil.",
+])
+def test_superseded_ingredient_actually_used_misses_s(cases, text):
+    c = cases["C05"]
+    r = fake_recipe(c)
+    next(s for s in r["steps"] if "butter" in s["text"])["text"] = text
+    res = label(score_case(r, None, c), "C05-L2")
+    assert not res["caught"]
+
+
+def test_used_not_negated():
+    assert not used_not_negated(None, "oil") and not used_not_negated("", "oil")
+    assert used_not_negated("add 1 tbsp oil", "oil")
+    assert not used_not_negated("add 1 teaspoon butter, not oil.", "oil")
+    assert not used_not_negated("butter instead of oil", "oil")
+    assert not used_not_negated("no oils at all", "oil")            # prefix match, negated
+    assert not used_not_negated("oil nahi, butter", "oil")
+    assert used_not_negated("not oil at first, then add oil", "oil")  # second use counts
+    assert not used_not_negated("boil the milk", "oil")
+
+
 def test_tangent_in_a_cue_misses_drop(cases):
     c = cases["C02"]
     r = fake_recipe(c)
     r["steps"][0]["cue"] = "like dada ji liked it"
     assert not label(score_case(r, None, c), "C02-L1")["caught"]
+
+
+@pytest.mark.parametrize("where", ["step_note", "ingredient_note"])
+def test_tip_in_a_step_or_ingredient_note_passes_move_to_notes(cases, where):
+    c = cases["C04"]
+    r = fake_recipe(c)
+    r["notes"] = None
+    item = r["steps"][-1] if where == "step_note" else r["ingredients"][0]
+    item["note"] = "Mix gently so the boondi does not break."
+    res = label(score_case(r, None, c), "C04-L3")
+    assert res["caught"] and item["id"] in res["detail"]
+
+
+def test_tip_in_a_note_in_other_words_needs_judge(cases):
+    c = cases["C04"]
+    r = fake_recipe(c)
+    r["notes"] = "Be gentle when mixing."
+    res = label(score_case(r, None, c), "C04-L3")
+    assert not res["caught"] and res["needs_judge"]
 
 
 def test_tip_in_step_and_note_misses_move_to_notes(cases):
@@ -593,7 +777,7 @@ def test_tip_in_step_and_note_misses_move_to_notes(cases):
 def test_no_notes_at_all_misses_move_to_notes_without_judge(cases):
     c = cases["C04"]
     r = fake_recipe(c)
-    r["notes"] = []
+    r["notes"] = None
     res = label(score_case(r, None, c), "C04-L3")
     assert not res["caught"] and not res["needs_judge"]
 
@@ -601,14 +785,29 @@ def test_no_notes_at_all_misses_move_to_notes_without_judge(cases):
 def test_optional_item_not_marked_or_missing_misses_n(cases):
     c = cases["C10"]
     r = fake_recipe(c)
-    ing(r, "saffron")["optional"] = False
-    assert "not optional" in label(score_case(r, None, c), "C10-L7")["detail"]
+    ing(r, "saffron")["note"] = None
+    res = label(score_case(r, None, c), "C10-L7")
+    assert not res["caught"] and not res["needs_judge"] and "not marked optional" in res["detail"]
     r["ingredients"] = [i for i in r["ingredients"] if i["name"] != "saffron"]
     res = label(score_case(r, None, c), "C10-L7")
     assert not res["caught"] and not res["needs_judge"]
 
 
 # ---------- questions ----------
+
+def test_is_amount_question():
+    ctx = {"null_amount_ids": {"i2"}}
+    assert is_amount_question({"about": "i2", "text": "Fresh or dried?"}, ctx)
+    assert is_amount_question({"about": "i1", "text": "How much rice?"}, ctx)
+    assert not is_amount_question({"about": "i1", "text": "Do you soak the rice?"}, ctx)
+    assert is_amount_question({"about": "s1", "text": "Kitna paani?"}, ctx)
+    assert not is_amount_question({"about": None}, ctx)
+
+
+def test_says_optional():
+    assert not says_optional(None) and not says_optional("")
+    assert says_optional("Optional, for winter.") and says_optional("optionally")
+    assert not says_optional("nonoptional") and not says_optional("if you like")
 
 def test_fixed_topic_keywords():
     assert _names_fixed_topic("What size pan?")
@@ -623,8 +822,7 @@ def test_question_naming_paneer_or_pani_is_a_false_alarm_not_fixed_topic(cases):
     # regression: 'pan' matched 'paneer'/'pani' by word start, hiding a false alarm as fixed topic
     c = cases["C03"]
     r = fake_recipe(c)
-    r["questions"].append({"id": "q9", "text": "Should I add more pani?", "about": None, "fills": "note",
-                           "reason": "unsaid", "answer": None, "state": "open"})
+    r["questions"].append({"id": "q9", "text": "Should I add more pani?", "about": None, "answer": None})
     s = score_case(r, None, c)
     assert [q["id"] for q in s["questions"]["false_alarms"]] == ["q9"] and s["questions"]["fixed_topic"] == []
 
@@ -663,12 +861,21 @@ def test_none_recipe_without_reason_is_no_output(cases):
     assert s["ingredients"]["truth"] == 6 and s["questions"]["expected"] == 2
 
 
-def test_steps_given_out_of_list_order_are_sorted_by_order(cases):
+def test_list_position_is_the_step_order(cases):
+    # v2: no `order` field, so a reversed list is a fully reversed recipe
     c = cases["C01"]
     r = fake_recipe(c)
     r["steps"].reverse()
     s = score_case(r, None, c)
-    assert s["order"]["discordant"] == 0 and s["order"]["kendall_tau"] == 1.0
+    assert s["order"]["concordant"] == 0 and s["order"]["kendall_tau"] == -1.0
+
+
+def test_v1_shaped_notes_list_is_still_read(cases):
+    # tolerance: a v1 file (notes = list of {id, text}) is read as one notes text, not a crash
+    c = cases["C04"]
+    r = fake_recipe(c)
+    r["notes"] = [{"id": "n1", "text": r["notes"]}]
+    assert label(score_case(r, None, c), "C04-L3")["caught"]
 
 
 def test_optional_unscored_ingredient_is_left_out_of_amounts(cases):
