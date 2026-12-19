@@ -160,8 +160,16 @@ def test_failure_logs_reason_but_no_transcript_or_detail(caplog):
 
 def test_prepare_local_run_returns_model_id_from_env(monkeypatch):
     monkeypatch.setattr(contracts.config, "load_env_file", lambda: [])
+    monkeypatch.setenv("MODEL_PROVIDER", "bedrock")  # openrouter is the default since the free-providers decision
     monkeypatch.setenv("BEDROCK_MODEL_ID", "some-profile")
     assert contracts.prepare_local_run() == "some-profile"
+
+
+def test_prepare_local_run_returns_openrouter_model_by_default(monkeypatch):
+    monkeypatch.setattr(contracts.config, "load_env_file", lambda: [])
+    monkeypatch.delenv("MODEL_PROVIDER", raising=False)
+    monkeypatch.setenv("OPENROUTER_MODEL", "some/model:free")
+    assert contracts.prepare_local_run() == "some/model:free"
 
 
 def test_prepare_local_run_without_model_id_raises_config_error(monkeypatch):
@@ -178,6 +186,7 @@ import types
 
 from botocore.exceptions import ClientError
 
+from agent import hear_fish  # imported now, with the real agent.hear, before any stand-in
 from agent.schema import AudioRef
 
 AUDIO = AudioRef(bucket="b", key="audio/u1/abc123.m4a")
@@ -349,3 +358,111 @@ def test_transcribe_for_eval_errors_propagate_unmapped():
         raise ValueError("no items")
     with pytest.raises(ValueError, match="no items"):
         contracts.transcribe_for_eval(audio, "r1", hear_fn=lambda a, r: {}, prepare_fn=prepare_fn)
+
+
+# --- hear provider dispatch (HEAR_PROVIDER: fish_audio default | transcribe) ---
+
+class FishS3:
+    """put_object recorder that also serves get_object for the audio key."""
+
+    def __init__(self, audio=b"RIFFwav", error=None):
+        self.puts, self.gets, self.audio, self.error = {}, [], audio, error
+
+    def put_object(self, Bucket, Key, Body, ContentType):
+        self.puts[Key] = Body
+
+    def get_object(self, Bucket, Key):
+        self.gets.append((Bucket, Key))
+        if self.error:
+            raise self.error
+        return {"Body": types.SimpleNamespace(read=lambda: self.audio)}
+
+
+@pytest.fixture
+def fish_env(monkeypatch):
+    for name in ("HEAR_PROVIDER", "FISH_ASR_LANGUAGE", "FISH_ASR_MODEL", "FISH_TIMEOUT_SECONDS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("FISH_AUDIO_API_KEY", "fish-key")
+    calls = []
+
+    def fake_transcribe_bytes(audio, **kw):
+        calls.append((audio, kw))
+        return {"raw": True}
+
+    monkeypatch.setattr(hear_fish, "transcribe_bytes", fake_transcribe_bytes)
+    return calls
+
+
+def test_default_hear_is_fish_reading_audio_bytes_from_s3(hear_module, fish_env):
+    s3 = FishS3(audio=b"AUDIO")
+    result = contracts.build_recipe(AUDIO, "abc123", prepare_fn=lambda raw: [], s3_client=s3,
+                                    call_model=lambda *a: pytest.fail("no model call for no_speech"))
+    assert result.failure_reason == "no_speech"
+    assert s3.gets == [(AUDIO.bucket, AUDIO.key)]
+    (audio, kw), = fish_env
+    assert audio == b"AUDIO"
+    assert kw["api_key"] == "fish-key" and kw["filename"] == AUDIO.key.rsplit("/", 1)[-1]
+    assert kw["model"] == "transcribe-2-pro" and kw["language"] is None and kw["timeout"] == 900.0
+
+
+def test_fish_settings_passed_through(hear_module, fish_env, monkeypatch):
+    monkeypatch.setenv("FISH_ASR_LANGUAGE", "hi")
+    monkeypatch.setenv("FISH_ASR_MODEL", "transcribe-1-pro")
+    monkeypatch.setenv("FISH_TIMEOUT_SECONDS", "60")
+    contracts.build_recipe(AUDIO, "abc123", prepare_fn=lambda raw: [], s3_client=FishS3(),
+                           call_model=lambda *a: None)
+    (_audio, kw), = fish_env
+    assert (kw["language"], kw["model"], kw["timeout"]) == ("hi", "transcribe-1-pro", 60.0)
+
+
+def test_fish_missing_key_is_config_error_before_any_read(hear_module, fish_env, monkeypatch):
+    monkeypatch.delenv("FISH_AUDIO_API_KEY")
+    s3 = FishS3()
+    with pytest.raises(contracts.ConfigError, match="FISH_AUDIO_API_KEY"):
+        contracts.build_recipe(AUDIO, "abc123", s3_client=s3)
+    assert s3.gets == [] and fish_env == []
+
+
+def test_fish_audio_unreadable_in_s3_is_transcription_failed(hear_module, fish_env):
+    err = ClientError({"Error": {"Code": "NoSuchKey", "Message": "x"}}, "GetObject")
+    s3 = FishS3(error=err)
+    result = contracts.build_recipe(AUDIO, "abc123", s3_client=s3)
+    assert result.ok is False and result.failure_reason == "transcription_failed"
+    assert "NoSuchKey" in result.failure_detail
+    assert fish_env == [] and s3.puts == {}
+
+
+def test_hear_provider_transcribe_uses_hear_transcribe(hear_module, fish_env, monkeypatch):
+    monkeypatch.setenv("HEAR_PROVIDER", "transcribe")
+    monkeypatch.delenv("FISH_AUDIO_API_KEY")  # not needed for Transcribe
+    seen = []
+    hear_module.transcribe = lambda audio, rid: seen.append(rid) or {"t": 1}
+    s3 = FishS3()
+    contracts.build_recipe(AUDIO, "abc123", prepare_fn=lambda raw: [], s3_client=s3,
+                           call_model=lambda *a: None)
+    assert seen == ["abc123"] and s3.gets == [] and fish_env == []
+
+
+def test_transcribe_file_for_eval_reads_local_file(tmp_path, fish_env):
+    wav = tmp_path / "C01.wav"
+    wav.write_bytes(b"WAVDATA")
+    raw, segs = contracts.transcribe_file_for_eval(wav, "fish_audio-C01-v1", prepare_fn=lambda raw: ["s"])
+    assert raw == {"raw": True} and segs == ["s"]
+    (audio, kw), = fish_env
+    assert audio == b"WAVDATA" and kw["filename"] == "C01.wav"
+
+
+def test_transcribe_file_for_eval_injected_hear_and_errors(tmp_path, fish_env, monkeypatch):
+    wav = tmp_path / "a.wav"
+    wav.write_bytes(b"x")
+    got = contracts.transcribe_file_for_eval(wav, "r", hear_bytes_fn=lambda d, n: {"n": n},
+                                             prepare_fn=lambda raw: [])
+    assert got == ({"n": "a.wav"}, [])
+    with pytest.raises(ValueError):
+        contracts.transcribe_file_for_eval(wav, "  ")
+    with pytest.raises(OSError):
+        contracts.transcribe_file_for_eval(tmp_path / "missing.wav", "r")
+    monkeypatch.delenv("FISH_AUDIO_API_KEY")
+    with pytest.raises(contracts.ConfigError):
+        contracts.transcribe_file_for_eval(wav, "r")
+    assert fish_env == []

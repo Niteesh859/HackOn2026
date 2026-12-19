@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     - --cases "C01, C03," -> ids stripped, blanks dropped; "--cases ," -> treated as no ids
     - bad selection (see select_cases) -> SystemExit with a message
     - --fake -> fake_recipe per case, no agent import, no model
-    - real run with BEDROCK_MODEL_ID missing (env and .env) -> SystemExit with a setup message before any case runs
+    - real run with the model id for MODEL_PROVIDER missing (env and .env) -> SystemExit with a setup message before any case runs
     - a case failing (PipelineFailure or crash) -> recorded and scored as failed; run goes on
     - --out in a missing folder -> parents created; default evals/runs/<UTC stamp>[-fake].json
     """

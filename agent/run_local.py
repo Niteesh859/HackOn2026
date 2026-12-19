@@ -3,7 +3,7 @@
     agent/.venv/bin/python -m agent.run_local tests/fixtures/segments.json
     agent/.venv/bin/python -m agent.run_local evals/cases/C01/segments.json --out /tmp/C01.json
 
-Needs BEDROCK_MODEL_ID and AWS credentials (see agent/NOTES.md). Steps 2-4 (from a raw
+Needs the model settings for MODEL_PROVIDER (OPENROUTER_API_KEY + OPENROUTER_MODEL by default, or BEDROCK_MODEL_ID + AWS credentials; see agent/NOTES.md). Steps 2-4 (from a raw
 Transcribe result) arrive with prepare.py.
 """
 
@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     - PipelineFailure -> "FAILED <reason>: <detail>" on stderr, nothing written, exit 1
     - segments file missing, unreadable, not JSON, or not a list of valid segments ->
       "cannot read segments: ..." on stderr, no model call, exit 2
-    - BEDROCK_MODEL_ID missing (env and .env) or bad MODEL_TEMPERATURE -> "setup: ..." on stderr, exit 2, no model call
+    - model id for MODEL_PROVIDER missing (env and .env) or bad MODEL_TEMPERATURE -> "setup: ..." on stderr, exit 2, no model call
     - --recipe-id given -> used as the recipe id (default "local")
     - missing positional argument -> argparse usage error (SystemExit 2)
     - any other exception (credentials, programming error) -> propagates with a traceback

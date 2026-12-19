@@ -15,7 +15,7 @@ from . import check, config, extract
 from .hear import parse_audio_key as _parse_key  # the one audio-key parser; hear needs no credentials to import
 from .schema import AudioRef, Failure, PipelineFailure, PipelineResult, RecipeFile, Segment
 
-__all__ = ["build_recipe", "build_recipe_from_segments", "transcribe_for_eval", "prepare_local_run",
+__all__ = ["build_recipe", "build_recipe_from_segments", "transcribe_for_eval", "transcribe_file_for_eval", "prepare_local_run",
            "ConfigError", "AudioRef", "PipelineResult", "RecipeFile", "Segment", "PipelineFailure"]
 
 log = logging.getLogger(__name__)
@@ -31,8 +31,8 @@ def prepare_local_run() -> str:
     Returns the model id. Never called on Lambda, where settings come from the environment.
 
     Cases:
-    - BEDROCK_MODEL_ID in the environment or .env -> returned
-    - missing everywhere -> ConfigError (fail fast, before any case runs)
+    - model id for the active MODEL_PROVIDER (OPENROUTER_MODEL or BEDROCK_MODEL_ID) in env or .env -> returned
+    - missing everywhere -> ConfigError naming the right variable (fail fast, before any case runs)
     - bad MODEL_TEMPERATURE -> ConfigError
     """
     config.load_env_file()
@@ -126,8 +126,54 @@ def _transcription_errors() -> tuple[type[BaseException], ...]:
     return (hear.HearError,)
 
 
-def _default_hear():
-    return importlib.import_module(f"{__package__}.hear").transcribe
+def _read_audio(s3, audio: AudioRef) -> bytes:
+    """The audio bytes from S3, for hear providers that take bytes (Fish Audio).
+
+    Cases: object read -> bytes; S3/botocore error (missing object, no access) -> hear.HearError.
+    """
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    from .hear import HearError
+
+    try:
+        return s3.get_object(Bucket=audio.bucket, Key=audio.key)["Body"].read()
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "ClientError")
+        raise HearError(f"could not read the audio from S3: {code}") from exc
+    except BotoCoreError as exc:
+        raise HearError(f"could not read the audio from S3: {type(exc).__name__}") from exc
+
+
+def _fish_bytes_fn(settings):
+    """hear_bytes(data, filename) -> raw, bound to the Fish settings (key checked now, ConfigError if missing)."""
+    from . import hear_fish
+
+    key = settings.require_fish_key()
+
+    def hear_bytes(data: bytes, filename: str) -> dict:
+        return hear_fish.transcribe_bytes(data, filename=filename, api_key=key,
+                                          language=settings.fish_asr_language,
+                                          model=settings.fish_asr_model,
+                                          timeout=settings.fish_timeout_seconds)
+    return hear_bytes
+
+
+def _default_hear(get_s3):
+    """hear_fn(audio, recipe_id) -> raw dict for the configured HEAR_PROVIDER.
+
+    Cases:
+    - transcribe -> agent.hear.transcribe (Transcribe reads the audio from S3 itself)
+    - fish_audio -> read the audio bytes from S3 (get_s3() called lazily), send them to Fish
+    - fish_audio without FISH_AUDIO_API_KEY -> ConfigError (setup error, propagates)
+    """
+    settings = config.load()
+    if settings.hear_provider == "transcribe":
+        return importlib.import_module(f"{__package__}.hear").transcribe
+    hear_bytes = _fish_bytes_fn(settings)
+
+    def fish(audio: AudioRef, recipe_id: str) -> dict:
+        return hear_bytes(_read_audio(get_s3(), audio), audio.key.rsplit("/", 1)[-1])
+    return fish
 
 
 def _default_prepare():
@@ -153,10 +199,11 @@ def build_recipe(audio: AudioRef, recipe_id: str, *, hear_fn=None, prepare_fn=No
     """Full pipeline: hear -> prepare -> extract -> check, then write the recipe file to S3 (§5).
 
     Injection points (tests pass fakes; None uses the real thing, resolved lazily):
-    - hear_fn(audio, recipe_id) -> raw Transcribe dict; default agent.hear.transcribe
+    - hear_fn(audio, recipe_id) -> raw Transcribe-shaped dict; default by HEAR_PROVIDER: fish_audio
+      (audio bytes read from S3, sent to Fish) or transcribe (agent.hear.transcribe)
     - prepare_fn(raw) -> list[Segment]; default agent.prepare.prepare
     - call_model: passed to build_recipe_from_segments
-    - s3_client: anything with put_object(Bucket, Key, Body, ContentType); default boto3 s3 client
+    - s3_client: put_object(Bucket, Key, Body, ContentType) and get_object (Fish); default boto3 s3 client
 
     Writes (same bucket as the audio):
     - recipes/{user_id}/{recipe_id}.json: the recipe file, only on success (§8: never on failure)
@@ -167,7 +214,9 @@ def build_recipe(audio: AudioRef, recipe_id: str, *, hear_fn=None, prepare_fn=No
     Cases:
     - key not audio/<user_id>/<recipe_id>.<ext> -> ValueError, before any hear call
     - recipe_id argument differs from the one in the key (incl. blank) -> ValueError, before any hear call
-    - hear raises hear.HearError -> ok=False transcription_failed, detail = its .detail
+    - hear raises hear.HearError (Transcribe or Fish failure, audio unreadable in S3) -> ok=False
+      transcription_failed, detail = its .detail
+    - FISH_AUDIO_API_KEY missing (fish_audio) -> ConfigError propagates (setup error, not a §8 code)
     - prepare raises ValueError (malformed Transcribe result) -> ok=False transcription_failed
     - fewer than 20 main words -> ok=False no_speech
     - model says no cooking instructions -> ok=False not_a_recipe
@@ -184,7 +233,14 @@ def build_recipe(audio: AudioRef, recipe_id: str, *, hear_fn=None, prepare_fn=No
     user_id, key_recipe_id = parse_audio_key(audio.key)
     if recipe_id != key_recipe_id:
         raise ValueError(f"recipe_id {recipe_id!r} does not match the audio key {audio.key!r}")
-    hear_fn = hear_fn or _default_hear()
+    s3_holder: list = []
+
+    def get_s3():
+        if not s3_holder:
+            s3_holder.append(s3_client or _default_s3_client())
+        return s3_holder[0]
+
+    hear_fn = hear_fn or _default_hear(get_s3)
     prepare_fn = prepare_fn or _default_prepare()
     hear_errors = _transcription_errors()
 
@@ -204,7 +260,7 @@ def build_recipe(audio: AudioRef, recipe_id: str, *, hear_fn=None, prepare_fn=No
         return _failed("transcription_failed", f"could not read the transcript: {type(exc).__name__}")
     log.info("recipe=%s step=prepare outcome=ok duration=%.3fs", recipe_id, time.monotonic() - t1)
 
-    s3 = s3_client or _default_s3_client()
+    s3 = get_s3()
     _write_debug_segments(s3, audio.bucket, f"transcripts/{user_id}/{recipe_id}/segments.json", segments, recipe_id)
 
     try:
@@ -242,9 +298,40 @@ def transcribe_for_eval(audio: AudioRef, recipe_id: str, *, hear_fn=None,
     _user_id, key_recipe_id = parse_audio_key(audio.key)
     if recipe_id != key_recipe_id:
         raise ValueError(f"recipe_id {recipe_id!r} does not match the audio key {audio.key!r}")
-    hear_fn = hear_fn or _default_hear()
+    hear_fn = hear_fn or _default_hear(_default_s3_client)
     prepare_fn = prepare_fn or _default_prepare()
     raw = hear_fn(audio, recipe_id)
+    return raw, prepare_fn(raw)
+
+
+def transcribe_file_for_eval(path, recipe_id: str, *, hear_bytes_fn=None,
+                             prepare_fn=None) -> tuple[dict, list[Segment]]:
+    """Hear + prepare on a LOCAL audio file with Fish Audio (evals/hearing/run.py; no S3, no AWS).
+
+    Settings from agent.config (FISH_AUDIO_API_KEY, FISH_ASR_LANGUAGE, FISH_ASR_MODEL,
+    FISH_TIMEOUT_SECONDS); the caller loads .env first. Failures are raised for the eval to record.
+
+    Injection points: hear_bytes_fn(data, filename) -> raw dict (default: Fish with the settings);
+    prepare_fn(raw) -> list[Segment] (default agent.prepare.prepare).
+
+    Cases:
+    - blank recipe_id -> ValueError, before reading the file (it labels logs and eval runs)
+    - file missing or unreadable -> OSError propagates, no request
+    - FISH_AUDIO_API_KEY missing (default hear) -> ConfigError, no request
+    - Fish failure -> hear.HearError propagates
+    - prepare raises ValueError -> propagates
+    - success -> (raw dict as Fish's adapter returned it, segments)
+    """
+    from pathlib import Path
+
+    if not recipe_id or not recipe_id.strip():
+        raise ValueError("recipe_id must be a non-empty string")
+    path = Path(path)
+    hear_bytes_fn = hear_bytes_fn or _fish_bytes_fn(config.load())
+    prepare_fn = prepare_fn or _default_prepare()
+    t0 = time.monotonic()
+    raw = hear_bytes_fn(path.read_bytes(), path.name)
+    log.debug("recipe=%s step=hear provider=fish_audio duration=%.2fs", recipe_id, time.monotonic() - t0)
     return raw, prepare_fn(raw)
 
 
