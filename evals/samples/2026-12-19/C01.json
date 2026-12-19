@@ -1,0 +1,307 @@
+{
+  "clip": "C01",
+  "split": "dev",
+  "dish": "masala chai",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 9.04,
+      "text": "चलो, चलो, जल्दी देखो, चाय ऐसे बनती है। एक बार में सीख लो। पतीले में डेढ़ कप पानी चढ़ा दो और गैस पूरी तेज रखो। और Okay,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 9.6,
+      "end": 12.16,
+      "text": "दादी, पानी चढ़ा दिया। अब क्या? अब अदरक",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 12.8,
+      "end": 13.6,
+      "text": "कूट",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "main",
+      "start": 15.52,
+      "end": 21.76,
+      "text": "के डाल दो, थोड़ा सा, और दो इलायची छिलके के साथ ही डाल दो। छीलने में time waste मत करो। पानी उबलने दो पहले। हाँ, उबल गया। अब",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "other",
+      "start": 21.84,
+      "end": 24.16,
+      "text": "चाय पत्ती डालो। कितनी पत्ती डालूं? अरे बस इतनी,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "main",
+      "start": 24.48,
+      "end": 24.56,
+      "text": "रोज",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 25.68,
+      "end": 37.12,
+      "text": "बनाती हूँ, नाप के थोड़ी डालती हूँ। अब इसको उबलने दो, जब तक रंग अच्छा गहरा ना हो जाए। फिर एक कप दूध डाल दो, full cream वाला, और चम्मच से",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 39.2,
+      "end": 39.84,
+      "text": "एक बार चला दो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "other",
+      "start": 39.92,
+      "end": 40.4,
+      "text": "और चीनी",
+      "low_confidence_words": []
+    },
+    {
+      "id": 10,
+      "speaker": "other",
+      "start": 42.08,
+      "end": 43.2,
+      "text": "कब डालनी है?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 11,
+      "speaker": "main",
+      "start": 43.28,
+      "end": 52.48,
+      "text": "चीनी अभी डाल दो, दो छोटे चम्मच, फिर दो उबाल आने दो बस। गैस बंद करो, छलनी से छान लो और गरम-गरम कप में डाल दो। हो गया, इतना ही काम था। अब कल सुबह तुम बनाओगी, मैं सिर्फ देखूंगी।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C01",
+    "title": "चाय",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "water",
+        "amount": "1.5 cups",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "ginger",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "cardamom",
+        "amount": "2",
+        "note": "Add with the peel; don't waste time peeling.",
+        "from_segments": [
+          4
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "tea leaves",
+        "amount": null,
+        "note": "She measures a little as she usually makes it.",
+        "from_segments": [
+          6,
+          7
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "milk",
+        "amount": "1 cup",
+        "note": "Full cream.",
+        "from_segments": [
+          7
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "sugar",
+        "amount": "2 small spoons",
+        "note": null,
+        "from_segments": [
+          11
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Put 1.5 cups of water in a pot and keep the gas on full high.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Crush the ginger.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 12.8
+      },
+      {
+        "id": "s3",
+        "text": "Add the crushed ginger and 2 cardamoms (with peel) to the water.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          4
+        ],
+        "start_seconds": 15.52
+      },
+      {
+        "id": "s4",
+        "text": "Let the water boil.",
+        "cue": "उबल गया",
+        "note": null,
+        "from_segments": [
+          4
+        ],
+        "start_seconds": 15.52
+      },
+      {
+        "id": "s5",
+        "text": "Add a little tea leaves (measured).",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          6,
+          7
+        ],
+        "start_seconds": 24.48
+      },
+      {
+        "id": "s6",
+        "text": "Let it boil until the color becomes good dark.",
+        "cue": "जब तक रंग अच्छा गहरा ना हो जाए",
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 25.68
+      },
+      {
+        "id": "s7",
+        "text": "Add 1 cup of full cream milk.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 25.68
+      },
+      {
+        "id": "s8",
+        "text": "Stir once.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          8
+        ],
+        "start_seconds": 39.2
+      },
+      {
+        "id": "s9",
+        "text": "Add 2 small spoons of sugar.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.28
+      },
+      {
+        "id": "s10",
+        "text": "Let two boils come.",
+        "cue": "दो उबाल आने दो",
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.28
+      },
+      {
+        "id": "s11",
+        "text": "Turn off the gas.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.28
+      },
+      {
+        "id": "s12",
+        "text": "Strain through a sieve.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.28
+      },
+      {
+        "id": "s13",
+        "text": "Pour into a hot cup.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.28
+      }
+    ],
+    "notes": "She says the granddaughter will make the tea tomorrow morning while she watches.",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much ginger should be used?",
+        "about": "i2",
+        "answer": null
+      },
+      {
+        "id": "q2",
+        "text": "How much tea leaves should be used?",
+        "about": "i4",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 83.4
+}

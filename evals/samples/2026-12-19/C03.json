@@ -1,0 +1,235 @@
+{
+  "clip": "C03",
+  "split": "dev",
+  "dish": "jeera rice",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.16,
+      "end": 7.36,
+      "text": "जीरा राइस है, 15 minute का काम है, ध्यान से देखो। पतीले में 1 tablespoon घी गरम करो, medium flame पे। चलो, जल्दी, time waste मत करो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 7.36,
+      "end": 9.76,
+      "text": "Okay, दादी, घी hot हो गया। तो",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 9.76,
+      "end": 16.0,
+      "text": "1 teaspoon जीरा डालो और 1 तेजपत्ता। 30 second चलाओ बस। अब ये soaked चावल डाल दो,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "main",
+      "start": 17.6,
+      "end": 19.92,
+      "text": "1 cup है ये, और 1 minute gently mix करो। पानी",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "other",
+      "start": 19.92,
+      "end": 20.96,
+      "text": "कितना डालना है?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "main",
+      "start": 20.96,
+      "end": 21.6,
+      "text": "3 cup पानी",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 23.36,
+      "end": 23.52,
+      "text": "डाल",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 24.64,
+      "end": 34.56,
+      "text": "दो। नहीं, नहीं, wait, 3 नहीं, 2 cup। 1 cup rice है, तो 2 cup पानी। Simple. अब lid लगा दो, flame low करो और 12 minute पकने दो। बीच में lid मत खोलना, बिल्कुल नहीं। दादी,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "other",
+      "start": 35.68,
+      "end": 37.84,
+      "text": "नमक तो डाला ही नहीं। डाल",
+      "low_confidence_words": []
+    },
+    {
+      "id": 10,
+      "speaker": "main",
+      "start": 37.92,
+      "end": 42.88,
+      "text": "दिया था। पानी के साथ ही डाल दिया था, 1 teaspoon। तुम phone में busy थी।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 11,
+      "speaker": "main",
+      "start": 44.08,
+      "end": 51.2,
+      "text": "12 minute बाद gas off करो, 5 minute lid बंद रहने दो, फिर fork से चावल हल्के से अलग कर लो। Done.",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C03",
+    "title": "जीरा राइस",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "ghee",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "cumin seeds",
+        "amount": "1 teaspoon",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "bay leaf",
+        "amount": "1",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "soaked rice",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "water",
+        "amount": "2 cup",
+        "note": null,
+        "from_segments": [
+          4,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "salt",
+        "amount": "1 teaspoon",
+        "note": "Added with the water.",
+        "from_segments": [
+          10
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Heat 1 tablespoon ghee in a pot on medium flame.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.16
+      },
+      {
+        "id": "s2",
+        "text": "Add 1 teaspoon cumin seeds and 1 bay leaf. Stir for 30 seconds.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 9.76
+      },
+      {
+        "id": "s3",
+        "text": "Add the soaked rice and gently mix for 1 minute.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3,
+          4
+        ],
+        "start_seconds": 9.76
+      },
+      {
+        "id": "s4",
+        "text": "Add 2 cups of water.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          6,
+          7,
+          8
+        ],
+        "start_seconds": 20.96
+      },
+      {
+        "id": "s5",
+        "text": "Cover with a lid, lower the flame, and cook for 12 minutes.",
+        "cue": null,
+        "note": "Do not open the lid in between.",
+        "from_segments": [
+          8
+        ],
+        "start_seconds": 24.64
+      },
+      {
+        "id": "s6",
+        "text": "Turn off the gas, keep the lid closed for 5 minutes, then lightly separate the rice with a fork.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 44.08
+      }
+    ],
+    "notes": null,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How long should the rice be soaked before cooking?",
+        "about": "i4",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 95.9
+}

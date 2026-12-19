@@ -1,0 +1,220 @@
+{
+  "clip": "C06",
+  "split": "holdout",
+  "dish": "dal tadka",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 2.56,
+      "text": "तड़का तो दाल की जान होता है, बेटा।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "main",
+      "start": 3.76,
+      "end": 12.08,
+      "text": "एक बात पहले ही बता दूँ, half teaspoon लाल मिर्च powder सबसे last में डालना है, gas off करने के बाद, अभी नहीं।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "other",
+      "start": 12.08,
+      "end": 12.64,
+      "text": "Okay, याद",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "main",
+      "start": 12.64,
+      "end": 26.56,
+      "text": "रखूँगी। अब छोटे pan में 1 tablespoon घी गरम करो। घी ही लेना, oil में वो taste नहीं आता। तुम्हारी नानी तो घर का घी बनाती थी, पूरे मोहल्ले में खुशबू जाती थी।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "other",
+      "start": 27.12,
+      "end": 27.84,
+      "text": "अब जीरा।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "main",
+      "start": 27.84,
+      "end": 30.4,
+      "text": "हाँ, 1 teaspoon जीरा और",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 31.92,
+      "end": 40.8,
+      "text": "1 चुटकी हींग। फिर 4 कली लहसुन काट के डालो और fry करो जब तक raw smell चली ना जाए और color golden ना हो जाए।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 42.24,
+      "end": 42.32,
+      "text": "बस।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "other",
+      "start": 42.56,
+      "end": 43.28,
+      "text": "Golden हो गया। तो",
+      "low_confidence_words": []
+    },
+    {
+      "id": 10,
+      "speaker": "main",
+      "start": 43.28,
+      "end": 50.0,
+      "text": "2 सूखी लाल मिर्च डालो, gas off करो, और वो जो मैंने शुरू में बताया था ना, वो डाल दो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 11,
+      "speaker": "main",
+      "start": 51.2,
+      "end": 56.16,
+      "text": "देखा, याद नहीं रहा ना? फिर ये तड़का 2 cups दाल के ऊपर डाल दो।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C06",
+    "title": "dal",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "ghee",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          4
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "cumin",
+        "amount": "1 teaspoon",
+        "note": null,
+        "from_segments": [
+          6
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "asafoetida",
+        "amount": "1 pinch",
+        "note": null,
+        "from_segments": [
+          7
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "garlic",
+        "amount": "4 cloves",
+        "note": null,
+        "from_segments": [
+          7
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "dried red chilies",
+        "amount": "2",
+        "note": null,
+        "from_segments": [
+          10
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "red chili powder",
+        "amount": "half teaspoon",
+        "note": null,
+        "from_segments": [
+          2
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "dal",
+        "amount": "2 cups",
+        "note": null,
+        "from_segments": [
+          11
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Heat 1 tablespoon ghee in a small pan.",
+        "cue": null,
+        "note": "Use ghee, not oil; oil does not give the same taste.",
+        "from_segments": [
+          4
+        ],
+        "start_seconds": 12.64
+      },
+      {
+        "id": "s2",
+        "text": "Add 1 teaspoon cumin.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          6
+        ],
+        "start_seconds": 27.84
+      },
+      {
+        "id": "s3",
+        "text": "Add 1 pinch asafoetida, then add 4 chopped garlic cloves and fry until the raw smell goes and the color turns golden.",
+        "cue": "raw smell चली ना जाए और color golden ना हो जाए",
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 31.92
+      },
+      {
+        "id": "s4",
+        "text": "Add 2 dried red chilies, turn off the gas, and add half teaspoon red chili powder.",
+        "cue": null,
+        "note": "Add the red chili powder only after turning off the gas, not before.",
+        "from_segments": [
+          10
+        ],
+        "start_seconds": 43.28
+      },
+      {
+        "id": "s5",
+        "text": "Pour this tempering over 2 cups dal.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 51.2
+      }
+    ],
+    "notes": "Tempering is the soul of dal. The cook's grandmother used to make ghee at home, and its fragrance spread through the whole neighborhood.",
+    "questions": []
+  },
+  "seconds": 182.7
+}

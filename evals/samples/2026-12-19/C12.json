@@ -1,0 +1,318 @@
+{
+  "clip": "C12",
+  "split": "holdout",
+  "dish": "besan chilla",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.16,
+      "end": 11.6,
+      "text": "अच्छा, चिला बनाना है ना तुम्हें? एक कप बेसन लिया है मैंने इस bowl में, उसमें नमक डाल दो, अंदाज से, और quarter teaspoon हल्दी।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 12.16,
+      "end": 12.32,
+      "text": "इतना नमक",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "other",
+      "start": 13.52,
+      "end": 14.16,
+      "text": "ठीक है?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "main",
+      "start": 14.4,
+      "end": 22.08,
+      "text": "हाँ, हाँ, ठीक है। अब 2 tablespoon प्याज, एक हरी मिर्च काट के और",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "main",
+      "start": 23.2,
+      "end": 26.88,
+      "text": "1 tablespoon हरा धनिया। अच्छा, मैं क्या कह रही",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "main",
+      "start": 28.48,
+      "end": 33.12,
+      "text": "थी? हाँ, अब ये batter ready है। इसको 1 minute whisk कर लो। दादी,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "other",
+      "start": 33.92,
+      "end": 35.2,
+      "text": "अजवाइन नहीं",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 35.76,
+      "end": 42.24,
+      "text": "डाली? अरे, डाली थी। बेसन में सबसे पहले मिला दी थी, quarter teaspoon तुम्हारे आने से पहले ही। अच्छा,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "other",
+      "start": 42.24,
+      "end": 42.24,
+      "text": "अब",
+      "low_confidence_words": []
+    },
+    {
+      "id": 10,
+      "speaker": "other",
+      "start": 43.44,
+      "end": 43.44,
+      "text": "तवा?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 11,
+      "speaker": "main",
+      "start": 43.44,
+      "end": 63.04,
+      "text": "हाँ, but पहले batter को 5 minute cover करके रखना है। फिर तवा medium flame पे गरम करो, थोड़ा सा oil डालो और batter का एक quarter round spread कर दो। 2 minute एक side, फिर flip करके 1 minute दूसरी side। ऐसे 4 चिले बन जाएंगे। गरम-गरम खाना तुरंत।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C12",
+    "title": "चिला",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "gram flour",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "salt",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "turmeric",
+        "amount": "quarter teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "onion",
+        "amount": "2 tablespoon",
+        "note": null,
+        "from_segments": [
+          4
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "green chili",
+        "amount": "1",
+        "note": null,
+        "from_segments": [
+          4
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "coriander",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "carom seeds",
+        "amount": "quarter teaspoon",
+        "note": null,
+        "from_segments": [
+          8
+        ]
+      },
+      {
+        "id": "i8",
+        "name": "oil",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          11
+        ]
+      },
+      {
+        "id": "i9",
+        "name": "water",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          6
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Put the gram flour in a bowl.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.16
+      },
+      {
+        "id": "s2",
+        "text": "Mix the carom seeds into the gram flour first.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          8
+        ],
+        "start_seconds": 35.76
+      },
+      {
+        "id": "s3",
+        "text": "Add salt and turmeric.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.16
+      },
+      {
+        "id": "s4",
+        "text": "Add the onion, chopped green chili, and coriander.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          4,
+          5
+        ],
+        "start_seconds": 14.4
+      },
+      {
+        "id": "s5",
+        "text": "Whisk the batter for 1 minute.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          6
+        ],
+        "start_seconds": 28.48
+      },
+      {
+        "id": "s6",
+        "text": "Cover the batter and keep it for 5 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      },
+      {
+        "id": "s7",
+        "text": "Heat the tawa on medium flame.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      },
+      {
+        "id": "s8",
+        "text": "Add a little oil.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      },
+      {
+        "id": "s9",
+        "text": "Spread a quarter round of batter.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      },
+      {
+        "id": "s10",
+        "text": "Cook for 2 minutes on one side.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      },
+      {
+        "id": "s11",
+        "text": "Flip and cook for 1 minute on the other side.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
+      }
+    ],
+    "notes": "Makes 4 chilas. Eat hot immediately.",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much salt should be added?",
+        "about": "i2",
+        "answer": null
+      },
+      {
+        "id": "q2",
+        "text": "How much oil should be added?",
+        "about": "i8",
+        "answer": null
+      },
+      {
+        "id": "q3",
+        "text": "How much water is needed for the batter?",
+        "about": "i9",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 111.4
+}

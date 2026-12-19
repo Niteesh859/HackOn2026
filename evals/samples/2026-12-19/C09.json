@@ -1,0 +1,159 @@
+{
+  "clip": "C09",
+  "split": "holdout",
+  "dish": "sooji halwa",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 28.48,
+      "text": "सूजी का हलवा 15 minute में ready. ध्यान से देखो। पहले दूसरे burner पे डेढ़ cup पानी गरम होने रख दो। अब कढ़ाई में quarter cup घी गरम करो low flame पे और उसमें half cup सूजी डाल दो। अब चलाती रहो, रुकना नहीं, बिल्कुल नहीं, जब तक color golden ना हो जाए और roasted खुशबू ना आने लगे। Clock मत देखो, color देखो। हाँ, अब color आ गया, खुशबू भी आ रही है। तो अब वो गरम पानी धीरे-धीरे डालो और चलाती रहो 2 minute तक non-stop. अ,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "main",
+      "start": 29.68,
+      "end": 32.64,
+      "text": "चीनी की बारी। 1 cup चीनी डाल दो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 34.16,
+      "end": 52.08,
+      "text": "उम, नहीं, नहीं, 1 cup नहीं, half cup। सूजी के बराबर चीनी, half cup। अब पकाओ जब तक हलवा कढ़ाई के sides ना छोड़ने लगे और घी उभर ना दिखने लगे। फिर quarter teaspoon इलायची powder और 8 काजू काट के डाल दो। गैस off करो। हो गया? गरम-गरम खाओ, ठंडा मत होने देना।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C09",
+    "title": "सूजी का हलवा",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "water",
+        "amount": "1.5 cups",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "ghee",
+        "amount": "quarter cup",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "semolina",
+        "amount": "half cup",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "sugar",
+        "amount": "half cup",
+        "note": null,
+        "from_segments": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "cardamom powder",
+        "amount": "quarter teaspoon",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "cashews",
+        "amount": "8",
+        "note": "cut",
+        "from_segments": [
+          3
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Put 1.5 cups water to heat on another burner.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Heat quarter cup ghee in a pan on low flame. Add half cup semolina and keep stirring without stopping until the color turns golden and a roasted smell comes.",
+        "cue": "color golden ना हो जाए और roasted खुशबू ना आने लगे",
+        "note": "Don't look at the clock, look at the color.",
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s3",
+        "text": "Add the hot water slowly and keep stirring non-stop for 2 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s4",
+        "text": "Add half cup sugar.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          2,
+          3
+        ],
+        "start_seconds": 29.68
+      },
+      {
+        "id": "s5",
+        "text": "Cook until the halwa starts leaving the sides of the pan and ghee starts showing.",
+        "cue": "हलवा कढ़ाई के sides ना छोड़ने लगे और घी उभर ना दिखने लगे",
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 34.16
+      },
+      {
+        "id": "s6",
+        "text": "Add quarter teaspoon cardamom powder and 8 cut cashews, then turn off the gas.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 34.16
+      }
+    ],
+    "notes": "Eat hot, don't let it cool.",
+    "questions": []
+  },
+  "seconds": 72.3
+}

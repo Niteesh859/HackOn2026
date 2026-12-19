@@ -1,0 +1,196 @@
+{
+  "clip": "C05",
+  "split": "dev",
+  "dish": "masala omelette",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 48.32,
+      "text": "Omelette बनाना है, 5 minute का काम है। ध्यान से देखो। Bowl में 2 अंडे तोड़ो, उसमें 2 tablespoon finely chopped प्याज, 1 tablespoon टमाटर और 1 हरी मिर्च काट के डालो। नमक इतना सा, बस quarter teaspoon काली मिर्च और 1 tablespoon हरा धनिया। अब fork से 30 second beat करो। जल्दी-जल्दी हाथ चलाओ, रुको मत। अब pan गरम करो और 1 tablespoon oil डालो। नहीं, wait, oil नहीं, butter डालो 1 teaspoon, oil रहने दो। Butter melt हो गया, अब अंडा डाल दो और pan घुमा के पूरा spread करो। Flame medium रखो, high नहीं, spoon से मत हिलाना, बस छोड़ दो। अब ध्यान से देखो, flip कब करना है। जब edges golden हो जाएं और ऊपर से गीला ना दिखे, तब पलट दो। दूसरी side 30 second, बस। फिर plate में निकालो और गरम-गरम खाओ। चलो, अब next वाला तुम बनाओ, मैं यहीं खड़ी हूँ, देखती हूँ।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C05",
+    "title": "Omelette",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "eggs",
+        "amount": "2 eggs",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "onion",
+        "amount": "2 tablespoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "tomato",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "green chili",
+        "amount": "1 green chili",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "salt",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "black pepper",
+        "amount": "quarter teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "coriander",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i8",
+        "name": "butter",
+        "amount": "1 teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Break 2 eggs into a bowl.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Add onion, tomato, green chili, salt, black pepper and coriander to the bowl.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s3",
+        "text": "Beat with a fork for 30 seconds.",
+        "cue": null,
+        "note": "Beat quickly without stopping.",
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s4",
+        "text": "Heat the pan and add 1 teaspoon butter.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s5",
+        "text": "Pour the egg mixture into the pan and spread it by rotating the pan.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s6",
+        "text": "Keep the flame medium, not high. Do not stir with a spoon; just leave it.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s7",
+        "text": "Flip when the edges turn golden and the top no longer looks wet.",
+        "cue": "जब edges golden हो जाएं और ऊपर से गीला ना दिखे",
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s8",
+        "text": "Cook the other side for 30 seconds.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s9",
+        "text": "Remove onto a plate and eat hot.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      }
+    ],
+    "notes": "It takes about 5 minutes. Watch carefully.",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much salt should be added?",
+        "about": "i5",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 71.9
+}
