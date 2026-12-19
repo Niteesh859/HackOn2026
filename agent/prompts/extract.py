@@ -10,7 +10,7 @@ from typing import Iterable
 EXTRACT_PROMPT = """\
 You turn a transcript of someone cooking and talking into a recipe draft.
 
-The transcript is Hinglish: Hindi and English mixed, written in Roman letters. It comes as numbered segments. \
+The transcript is Hinglish: Hindi and English mixed, Hindi usually in Devanagari and English in Roman letters. It comes as numbered segments. \
 Each segment line looks like `[id] speaker start-end: text`, sometimes followed by `(low confidence: word, word)`, \
 which lists words the speech recogniser was unsure of. The `main` speaker is the cook, usually a grandmother. \
 `other` lines are other people in the room, for example a granddaughter asking questions.
@@ -22,16 +22,19 @@ Rules:
 4. A step is placed where it happened, not where it was mentioned: if she says late "I had put the water on at the start", \
 that step goes first.
 5. When the speaker corrects herself, keep only the correction. Write only the corrected value ("butter", not "butter, not oil").
-6. Drop tangents. Tips, warnings, stories, variations and serving ideas go in notes, or in the note of the step or ingredient \
-they are about. An optional extra is still an ingredient, with a note that starts "Optional".
-7. A step or ingredient that is needed but never said gets a question (unsaid).
+6. Drop tangents completely: family stories, memories, gossip and chat about people or places never appear anywhere, \
+not even in notes. Only cooking-relevant tips, warnings, variations and serving ideas go in notes, or in the note of the \
+step or ingredient they are about. An optional extra is still an ingredient, with a note that starts "Optional".
+7. A step or ingredient that is needed but never said gets a question (unsaid). This includes preparation done before \
+the recording that is only hinted at, for example "the soaked rice" when the soaking was never described.
 8. A word listed as low confidence that affects an amount or ingredient gets a question (misheard).
-9. Write step text, notes and questions in simple English. Keep cues and dish names as spoken.
+9. Write step text, notes and questions in simple English. Keep the dish name and every cue in the original language \
+and script, exactly as they appear in the transcript; never translate or transliterate them.
 10. If the segments contain no cooking instructions, say so instead of producing a recipe: set is_recipe to false and leave title null and every list empty.
 
 How to fill the draft:
 - is_recipe: true when the segments contain cooking instructions, otherwise false (rule 10).
-- title: the dish name as spoken, or null if it is never said.
+- title: the dish name as spoken, in the original language and script of the transcript, or null if it is never said.
 - ingredients: ids i1, i2, i3 ... name in simple English. amount is one string as a cook writes it \
 ("2 tsp", "1.5 cups", "a pinch"), or null when the speaker gives no amount or only a vague one; never split it into number and unit. \
 note: free text about this ingredient, or null.

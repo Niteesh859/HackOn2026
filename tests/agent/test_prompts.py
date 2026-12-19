@@ -43,3 +43,17 @@ def test_user_message_with_previous_error():
 
 def test_user_message_no_segments():
     assert build_user_message([]) == "Segments:\n"
+
+
+def test_prompt_drops_family_stories_even_from_notes():
+    # user decision 2026-12-19: tangents (family stories) are dropped, never kept in notes
+    from agent.prompts.extract import EXTRACT_PROMPT
+    assert "family stories" in EXTRACT_PROMPT and "not even in notes" in EXTRACT_PROMPT
+
+
+def test_prompt_keeps_title_and_cues_in_original_language_and_script():
+    # user decision 2026-12-19: title and cues stay in the transcript's language and script
+    from agent.prompts.extract import EXTRACT_PROMPT
+    assert "original language and script" in EXTRACT_PROMPT
+    assert "never translate or transliterate" in EXTRACT_PROMPT
+    assert "written in Roman letters." not in EXTRACT_PROMPT  # Fish writes Hindi in Devanagari
