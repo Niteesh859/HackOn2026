@@ -2,6 +2,9 @@
 
 Settled choices. Newest first. Each says who decided, when and why.
 
+## 2026-12-19 · One branch for the agent v0 work
+- Decided by: the user. The five stacked branches (evals-dataset, agent-extraction-pipeline, agent-transcribe, agent-free-providers, agent-recipe-format-v2) became one branch, `feature/agent-pipeline-v0` (49 commits, nothing lost), with one PR to `dev`. A one-off exception to "one feature per branch"; new work goes back to one branch per feature.
+
 ## 2026-12-19 · Recipe content rules
 - Decided by: the user
 - Tangents (family stories, memories, gossip) are **dropped**, never kept in `notes`. Notes hold only cooking-relevant tips, warnings, variations and serving ideas.

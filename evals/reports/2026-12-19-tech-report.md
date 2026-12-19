@@ -1,6 +1,6 @@
 # Andaaz Se: tech report (bird's-eye view)
 
-**Date:** 2026-12-19 (updated after the content decisions) · **Branch:** `feature/agent-recipe-format-v2` · **Dataset:** v1 (12 clips) · **Tests:** 819 passing
+**Date:** 2026-12-19 (updated after the content decisions) · **Branch:** `feature/agent-pipeline-v0` · **Dataset:** v1 (12 clips) · **Tests:** 819 passing
 
 **See it:** open `evals/samples/2026-12-19/index.html` in a browser: each clip's audio and transcript next to the recipe it produced, with the answer key.
 
