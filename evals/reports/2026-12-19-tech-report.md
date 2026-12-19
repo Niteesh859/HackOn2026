@@ -127,7 +127,7 @@ A regression test was added.
 the 7 "noise" misses). The skipped-step hint fixed C03 (soaked rice).
 
 **The 2 misses and 1 extra question left (final run `evals/runs/20261219T103530Z.json`):**
-- C04: a "keep the cue" miss; the cue ended up inside the step text, not in `cue`. This varies run to run.
+- C04 (C04-L3): a tip was kept inside step s4 instead of being moved to `notes`.
 - C12 (holdout): never asked about the water that was never mentioned.
 - C06 (holdout): one extra question, "Are the lentils cooked before the tadka?" Reasonable, but not needed.
 
