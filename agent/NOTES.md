@@ -46,9 +46,9 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 |---|---|---|---|---|
 | Language | Python | 3.14 (tested) | decided | same version as backend; venv `agent/.venv` (gitignored) |
 | Agent framework | Strands Agents (`strands-agents`) | 1.70.0 | decided | `agent(..., structured_output_model=DraftRecipe, limits={"structured_output_attempts": 1})` in `model.py` |
-| Model host | Amazon Bedrock | | decided | |
-| Model | _TBD_ | | TBD | env `BEDROCK_MODEL_ID` (+ `AWS_REGION`), read in `config.py` only |
-| Transcription (B1) | Amazon Transcribe | | decided | no custom vocabulary; `hi-IN` + `en-IN` language id (spec §2) |
+| Model host | OpenRouter (default) / Amazon Bedrock | | decided | `MODEL_PROVIDER`; OpenRouter through Strands `OpenAIModel` (needs `openai>=1.68,<4`, tested 3.74.1) |
+| Model | free OpenRouter model, _id TBD_ | | likely | `OPENROUTER_MODEL` (e.g. `nvidia/nemotron-3.5-super-vl:free`, fallback `z-ai/glm-5.3:free`; must support tools + `tool_choice`); Bedrock: `BEDROCK_MODEL_ID` |
+| Transcription (B1) | Fish Audio ASR (default) / Amazon Transcribe | `transcribe-2-pro` | decided | `HEAR_PROVIDER`; Fish: `POST https://api.fish.audio/v1/asr`, multipart, word timestamps + diarization, no confidence; paid per audio hour |
 | Validation | pydantic | 2.14 | decided | `schema.py` |
 | AWS SDK | boto3 + `botocore[crt]` | 1.45 | decided | crt needed for `aws login` credentials; in `requirements.txt` |
 | Tests | pytest | 9.2 | decided | see `tests/NOTES.md` |
@@ -120,6 +120,12 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-19 · Free providers: Fish Audio ASR + OpenRouter
+- Why: the AWS project account is on the Free plan; Transcribe is denied by its SCP and Bedrock models are NOT_AUTHORIZED. User's decision: Fish Audio for speech to text, an OpenRouter free model for extraction
+- Did: `hear_fish.py` (Fish → Transcribe-shaped result: exact word times, speaker turns → `spk_N`, punctuation from turns, no confidence); `config.py` (`MODEL_PROVIDER`, `OPENROUTER_*`, `HEAR_PROVIDER`, `FISH_*`, keys masked in repr); `model.py` (OpenRouter via Strands `OpenAIModel`, Bedrock kept); `contracts` (hear provider dispatch, Fish reads audio bytes from S3; `transcribe_file_for_eval` for local files)
+- Costs: OpenRouter free models are $0 but capped at 50 requests/day (1,000/day after buying 10 credits), 20/min; may need the privacy "model training" toggle. Fish ASR is NOT free: $0.06/audio hour until 2026-12-31, $0.16 after; never-topped-up accounts get 402
+- Needs: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FISH_AUDIO_API_KEY` in `.env`; a real Fish call to confirm Hinglish quality and the response shape
 
 ### 2026-12-18 · Transcribe: hear, prepare, build_recipe (build steps 6–7)
 - Did: `hear.py` (Transcribe job, poll, read result from S3), `prepare.py` (words → segments), `contracts.build_recipe` (S3 recipe write)

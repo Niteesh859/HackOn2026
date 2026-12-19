@@ -16,9 +16,10 @@ This is version 0. It is deliberately small. We will improve it in steps, judged
 ## 2. Fixed decisions (do not change without being asked)
 
 - Audio only. No video.
-- Speech to text is Amazon Transcribe. No custom vocabulary.
-- The language is Hinglish (Hindi and English mixed). Transcribe runs with language identification for `hi-IN` and `en-IN`.
-- The model is called through Amazon Bedrock, using the Strands Agents SDK.
+- Speech to text is Fish Audio's ASR API (`agent/hear_fish.py`, default `HEAR_PROVIDER=fish_audio`). Amazon Transcribe stays as the second provider (`HEAR_PROVIDER=transcribe`). No custom vocabulary. Changed 2026-12-19 by the user: Transcribe is blocked on the project's AWS Free plan.
+- The language is Hinglish (Hindi and English mixed). Fish auto-detects the language (optional hint `FISH_ASR_LANGUAGE`); Transcribe runs with language identification for `hi-IN` and `en-IN`.
+- Both providers' output is turned into the same Transcribe-shaped result, so `prepare` does not change. Fish gives word timestamps and speaker turns, but no confidence, so no word is marked low-confidence.
+- The model is called through the Strands Agents SDK, via OpenRouter with a free model (default `MODEL_PROVIDER=openrouter`, id in `OPENROUTER_MODEL`) or Amazon Bedrock (`MODEL_PROVIDER=bedrock`). Changed 2026-12-19 by the user: Bedrock is not authorised on the project's AWS account.
 - Version 0 uses exactly one model call per recording.
 - The pipeline never guesses a missing amount. It leaves it empty and asks a question.
 
@@ -52,7 +53,7 @@ agent/
 ├─ prepare.py          # raw transcript -> segments (pure, no I/O)
 ├─ extract.py          # segments -> draft recipe (one model call)
 ├─ check.py            # validate, apply code-checkable rules (pure, no I/O)
-├─ model.py            # builds the Bedrock model / Strands agent, in one place
+├─ model.py            # builds the OpenRouter or Bedrock model / Strands agent, in one place
 ├─ prompts/
 │  └─ extract.py       # the extraction prompt as a constant string
 ├─ config.py           # reads settings from environment, nowhere else
@@ -253,7 +254,7 @@ A prompt change is a behaviour change. After any edit to the prompt, run `evals/
 
 ## 12. Working rules for coding agents
 
-- Look up the current Strands Agents, Bedrock and Transcribe documentation before writing calls to them. Do not write API calls from memory.
+- Look up the current Strands Agents, OpenRouter, Fish Audio, Bedrock and Transcribe documentation before writing calls to them. Do not write API calls from memory.
 - Do not hardcode a model id. Read it from `config.py`.
 - Keep `prepare.py` and `check.py` free of I/O so they stay easy to test.
 - One step per module. Do not merge steps or add new ones unless asked.

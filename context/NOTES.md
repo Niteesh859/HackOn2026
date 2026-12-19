@@ -54,7 +54,7 @@ The user signs in (A1) → `POST /recipes` returns an upload link (A2, A3) → t
 | `api-contract.md` | Endpoints, with request and response shapes | frontend, backend, tests | not written |
 | `recipe-schema.md` | Recipe JSON and status values | frontend, backend, agent, evals, tests | not written |
 | `labels.md` | The nine segment labels and their values | agent, evals | not written |
-| `decisions.md` | Settled choices (audio only, no custom vocabulary, …) | all | not written |
+| `decisions.md` | Settled choices (audio only, no custom vocabulary, providers, …) | all | written |
 
 ## Tech stack
 
@@ -64,7 +64,7 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 |---|---|---|
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
 | backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
-| agent/ | Python 3.14, Strands Agents 1.70, Amazon Bedrock, Amazon Transcribe, pydantic; design `context/extraction-pipeline.md`; model TBD | decided |
+| agent/ | Python 3.14, Strands Agents 1.70, OpenRouter (free model) or Amazon Bedrock, Fish Audio ASR or Amazon Transcribe, pydantic; design `context/extraction-pipeline.md`; model TBD | decided |
 | evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); rule-based scoring (`evals/run.py`); hearing eval with `indic-transliteration` (`evals/hearing/`) | decided |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
