@@ -13,19 +13,71 @@ Implement `generate(*, recipeId: str, audioKey: str) -> dict` in `agent/pipeline
 | Questions | One per step at most. Use a unique questionId, matching stepId, prompt and a full step template containing exactly one `{answer}`. |
 | Storage | A4 writes `recipes/{recipeId}.json` and updates DynamoDB by `recipeId`. Do not write either from B. |
 
-Private worker settings, shown with placeholders. Leave the deployed fixture in place until the real package is ready. Lambda supplies the region.
+### Quick setup · Windows PowerShell
 
-```dotenv
-AWS_DEFAULT_REGION=ap-south-1
-AUDIO_BUCKET=<shared-private-bucket>
-RECIPES_TABLE=<shared-recipe-table>
-AGENT_HANDLER=agent.pipeline:generate
+Run from the repository root with Python 3.12 and AWS CLI v2. Use your own shared-project login. Run these commands in one terminal. The values stay in this session. No .env file is required.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r backend/requirements-dev.txt
+$env:AWS_PROFILE = 'andaaz-dev'
+$env:AWS_DEFAULT_REGION = 'ap-south-1'
+aws login --profile andaaz-dev --region ap-south-1
+aws sts get-caller-identity --query Account --output text
 ```
+
+Select the shared Mumbai project and compare the account with the project owner. Stop if it differs. Cognito app tokens are for the recipe API, not AWS CLI access.
+
+**Load the exact existing bucket and table.** This reads only the three named worker settings. No manual bucket lookup or new infrastructure is needed.
+
+```powershell
+$worker = 'AndaazSeAudioWorkerDev'
+$settings = aws lambda get-function-configuration --function-name $worker --query 'Environment.Variables.{bucket:AUDIO_BUCKET,table:RECIPES_TABLE,agent:AGENT_HANDLER}' --output json --no-cli-pager | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$settings.bucket -or $settings.table -ne 'AndaazSeRecipesDev') { throw 'Check project, region and Lambda read access' }
+$env:AUDIO_BUCKET = $settings.bucket
+$env:RECIPES_TABLE = $settings.table
+$env:AGENT_HANDLER = $settings.agent
+$settings
+```
+
+At handoff the deployed setting is `test_agent:generate`. That module is generated in the fixture ZIP. For local work set `$env:AGENT_HANDLER = 'agent.pipeline:generate'` once your package exists. This does not change Lambda.
+
+<details>
+<summary>Check AWS access and prepare the switch to Agent B</summary>
+
+These checks read configuration only. They do not invoke Lambda, start transcription or call a model.
+
+```powershell
+aws s3api get-bucket-location --bucket $env:AUDIO_BUCKET --query LocationConstraint
+aws dynamodb describe-table --table-name $env:RECIPES_TABLE --query 'Table.[TableStatus,GlobalSecondaryIndexes[].IndexName]'
+aws lambda get-function-configuration --function-name $worker --query '[State,Runtime,Handler,Timeout,MemorySize]'
+aws iam list-attached-role-policies --role-name AndaazSeWorkerRole --query 'AttachedPolicies[].PolicyName'
+aws iam get-role-policy --role-name AndaazSeWorkerRole --policy-name AndaazSeWorkerDataAccess --query 'PolicyDocument.Statement[].Action'
+```
+
+Expect Mumbai, an ACTIVE table with ownerId and publicFeed, and an Active Python 3.12 worker. If a read is denied, ask the project owner for the specific read permission or the values privately. Do not share access keys, CLI login links or command output containing account identifiers.
+
+| Identity | Access |
+|---|---|
+| Developer | Uses their own temporary CLI session. Personal permissions do not transfer to Lambda. |
+| Worker now | AWSLambdaBasicExecutionRole for logs. Inline AndaazSeWorkerDataAccess grants DynamoDB GetItem and PutItem, audio GetObject and recipe PutObject, plus DeleteObject and DeleteObjectVersion on both prefixes. |
+| Proposed Bedrock | Review bedrock:InvokeModel for the selected model or inference profile and its required destinations. Include bedrock:InvokeModelWithResponseStream only if streaming. Confirm actual model access separately. |
+| Proposed batch Transcribe | Review transcribe:StartTranscriptionJob and transcribe:GetTranscriptionJob, audio input access and any output or service-role permissions. Streaming uses different actions. Keep transcript output outside audio/ and recipes/. |
+
+**Release sequence for the shared team**
+
+1. Send Backend A the module path, pinned dependencies, model and region, minimum permissions, expected duration and cost per recording. Get agreement before a paid test.
+2. Run the validator below and `.\.venv\Scripts\python -m pytest -q tests/backend`. Mock external inference in unit tests.
+3. Build a Linux x86_64 Python 3.12 ZIP containing the existing backend worker, the agent package and dependencies at the ZIP root. Keep the existing Lambda entry point. First test imports and runtime in isolation. A 30-second worker must finish the entire job including persistence. Resolve long-running jobs with A before switching.
+4. Coordinate a deployment window. Preserve the prior ZIP and environment. Keep the fixture callable available during transition. Change only AGENT_HANDLER to the agreed callable after deploying the compatible code. Preserve AUDIO_BUCKET and RECIPES_TABLE. Never point CLI credentials at a runtime environment variable.
+5. Use one authorised test recording through POST /recipes and the returned PUT URL. Check GET /recipes/{id} for NEEDS_INPUT or READY and confirm the content reflects the recording. Resolve a question, verify the step changed, and check that B did not run again. If the worker fails, restore the known-good package and settings together.
+
+</details>
 
 Validate a synthetic response from the repository root. Replace the fixture path with your candidate JSON to test your output.
 
 ```powershell
-python -c "import json; from backend.shared.jobs import package; print(package(json.load(open('tests/fixtures/sample-recipe.json',encoding='utf-8-sig')))['status'])"
+.\.venv\Scripts\python -c "import json; from backend.shared.jobs import package; print(package(json.load(open('tests/fixtures/sample-recipe.json',encoding='utf-8-sig')))['status'])"
 ```
 
 Expect `NEEDS_INPUT`. The current Lambda timeout is 30 seconds. Coordinate with A before changing the worker or moving to asynchronous transcription. Never commit recordings, credentials or model transcripts.
