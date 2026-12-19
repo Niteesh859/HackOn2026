@@ -145,6 +145,7 @@ class DraftRecipe(_Strict):
     - only is_recipe given -> title None, notes None, all lists empty
     - any list item invalid -> rejected
     - notes blank -> rejected (null when there is nothing)
+    - ingredients / steps / questions null -> [] (the model writes null for "none")
     - extra top-level key -> rejected
     """
 
@@ -159,6 +160,13 @@ class DraftRecipe(_Strict):
     @classmethod
     def _notes_not_blank(cls, value: str | None) -> str | None:
         return _null_or_text(value, "notes")
+
+    @field_validator("ingredients", "steps", "questions", mode="before")
+    @classmethod
+    def _null_list_is_empty(cls, value: object) -> object:
+        # Regression (2026-12-19 eval run): the model wrote "questions": null when it had none,
+        # and the whole draft was rejected (5 of 12 clips). null for a list means "none".
+        return [] if value is None else value
 
 
 # ---------- pipeline output ----------

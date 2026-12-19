@@ -390,3 +390,19 @@ def test_pipeline_failure_keeps_reason_and_detail():
 def test_pipeline_failure_rejects_unknown_reason():
     with pytest.raises(ValueError):
         PipelineFailure("timeout", "x")
+
+
+@pytest.mark.parametrize("field", ["ingredients", "steps", "questions"])
+def test_draft_null_list_means_empty(field):
+    # regression: the model sent "questions": null on 5 of 12 eval clips and every draft was rejected
+    draft = DraftRecipe.model_validate({"is_recipe": True, field: None})
+    assert getattr(draft, field) == []
+
+
+def test_recipe_file_still_rejects_null_lists():
+    import json
+    from pathlib import Path
+    data = json.loads((Path(__file__).parents[1] / "fixtures" / "recipe_file.json").read_text())
+    data["questions"] = None
+    with pytest.raises(ValidationError):
+        RecipeFile.model_validate(data)
