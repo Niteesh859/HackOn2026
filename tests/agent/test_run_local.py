@@ -39,7 +39,7 @@ def test_out_writes_file_and_keeps_stdout_empty(monkeypatch, capsys, tmp_path):
     assert run_local.main([str(SEGMENTS), "--out", str(out_file)]) == 0
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert "1 questions" in captured.err
+    assert "2 questions" in captured.err  # the fixture has 2 open questions
     assert json.loads(out_file.read_text()) == json.loads((FIX / "recipe_file.json").read_text())
 
 

@@ -22,7 +22,7 @@ def fixture_draft():
     for s in d["steps"]:
         s.pop("start_seconds")
     for q in d["questions"]:
-        q.pop("answer"); q.pop("state")
+        q.pop("answer")
     return {"is_recipe": True, **d}
 
 

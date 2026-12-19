@@ -42,25 +42,26 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     """Return short human-readable rule errors for a recipe draft; empty list = passes.
 
     Only meaningful when draft.is_recipe is True (check() handles not_a_recipe first).
+    Schema v2: steps have no `order` (list position is the order), questions have no
+    `fills`/`reason`/`state`, and recipe `notes` is free text with no from_segments.
 
     Cases:
     - valid draft -> []
     - title missing or blank -> error
     - no steps -> error
-    - duplicate id within ingredients / steps / notes / questions -> one error per id
-    - step orders not exactly 1..N (gap, duplicate, or not starting at 1) -> error
-    - from_segments id not in segments (ingredient, step or note) -> error
+    - duplicate id within ingredients / steps / questions -> one error per id
+    - from_segments id not in segments (ingredient or step) -> error
     - from_segments id belongs to an `other` speaker segment -> error
     - the same segment id twice in one from_segments -> fine (harmless; kept as given)
-    - question `about` id is not an ingredient or step id (unknown, or a note id) -> error
-    - question fills="amount" with about null or about a step -> error
-    - ingredient with amount null and zero open fills="amount" questions about it -> error
-    - ingredient with amount null and two or more such questions -> error
-    - zero ingredients / notes / questions -> fine (only steps are required)
-    - title only whitespace -> error
+    - question `about` id is not an ingredient or step id (unknown, or "n1") -> error
+    - question about a step or about null -> fine (a general or step question)
+    - ingredient with amount null and zero questions about it -> error
+    - ingredient with amount null and two or more questions about it -> error
+    - ingredient with an amount and any number of questions about it -> fine
+    - zero ingredients / questions, notes null -> fine (only steps are required)
 
-    Not checked here (not reliably code-checkable): `certain` must be false when the amount
-    or ingredient came from a low-confidence word. The model translates names and amounts
+    Not checked here (not reliably code-checkable): a low-confidence word that affects an
+    amount or ingredient should get a question. The model translates names and amounts
     ("adrak" -> "ginger", "dedh" -> "1.5"), so a cited segment having low-confidence words
     does not tell us the word mattered. Left to the prompt (rule 8) and evals.
     """
@@ -75,23 +76,16 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     for label, ids in (
         ("ingredient", [i.id for i in draft.ingredients]),
         ("step", [s.id for s in draft.steps]),
-        ("note", [n.id for n in draft.notes]),
         ("question", [q.id for q in draft.questions]),
     ):
         for dup in _duplicate_ids(ids):
             errors.append(f"duplicate {label} id {dup}")
-
-    # step order is exactly 1..N
-    orders = sorted(s.order for s in draft.steps)
-    if draft.steps and orders != list(range(1, len(draft.steps) + 1)):
-        errors.append(f"step orders must be 1..{len(draft.steps)}, got {orders}")
 
     # from_segments exist and are main-speaker
     speaker_by_id = {seg.id: seg.speaker for seg in segments}
     sourced = (
         [(i.id, i.from_segments) for i in draft.ingredients]
         + [(s.id, s.from_segments) for s in draft.steps]
-        + [(n.id, n.from_segments) for n in draft.notes]
     )
     for item_id, seg_ids in sourced:
         for seg_id in seg_ids:
@@ -107,16 +101,15 @@ def rule_errors(draft: DraftRecipe, segments: list[Segment]) -> list[str]:
     for q in draft.questions:
         if q.about is not None and q.about not in ingredient_ids and q.about not in step_ids:
             errors.append(f"{q.id} is about unknown id {q.about}")
-        elif q.fills == "amount" and q.about not in ingredient_ids:
-            errors.append(f"{q.id} fills amount but is not about an ingredient")
 
-    # every null amount has exactly one amount question (all draft questions are open)
+    # every null amount has exactly one question about that ingredient; its answer is the
+    # amount (all draft questions are open)
     for ing in draft.ingredients:
         if ing.amount is not None:
             continue
-        count = sum(1 for q in draft.questions if q.about == ing.id and q.fills == "amount")
+        count = sum(1 for q in draft.questions if q.about == ing.id)
         if count != 1:
-            errors.append(f"{ing.id} has no amount and {count} amount questions (need 1)")
+            errors.append(f"{ing.id} has no amount and {count} questions about it (need 1)")
 
     return errors
 
@@ -133,10 +126,10 @@ def check(draft: DraftRecipe, segments: list[Segment], recipe_id: str) -> Recipe
     - draft.is_recipe False -> Failure("not_a_recipe")
     - any rule_errors -> Failure("model_output_invalid", detail = errors joined by "; ",
       truncated to 300 chars)
-    - valid draft -> RecipeFile with schema_version 1, the given recipe_id,
-      steps sorted by order, each step's start_seconds = min start of its from_segments,
-      questions with answer=None and state="open"
-    - ingredient with amount null but certain True -> certain forced False (not an error)
+    - valid draft -> RecipeFile with schema_version 2, the given recipe_id, ingredients,
+      steps and questions in the draft's list order (list order is cooking order), each
+      step's start_seconds = min start of its from_segments, questions with answer=None,
+      notes and every `note` copied unchanged
     - is_recipe False with rule-breaking lists -> still not_a_recipe (checked first)
     - empty recipe_id -> pydantic ValidationError (caller bug, not an expected failure)
     """
@@ -149,15 +142,12 @@ def check(draft: DraftRecipe, segments: list[Segment], recipe_id: str) -> Recipe
 
     start_by_id = {seg.id: seg.start for seg in segments}
 
-    ingredients = [
-        Ingredient(**{**ing.model_dump(), "certain": ing.certain and ing.amount is not None})
-        for ing in draft.ingredients
-    ]
+    ingredients = [Ingredient(**ing.model_dump()) for ing in draft.ingredients]
     steps = [
         Step(**s.model_dump(), start_seconds=min(start_by_id[i] for i in s.from_segments))
-        for s in sorted(draft.steps, key=lambda s: s.order)
+        for s in draft.steps
     ]
-    questions = [Question(**q.model_dump(), answer=None, state="open") for q in draft.questions]
+    questions = [Question(**q.model_dump(), answer=None) for q in draft.questions]
 
     return RecipeFile(
         schema_version=SCHEMA_VERSION,
@@ -165,6 +155,6 @@ def check(draft: DraftRecipe, segments: list[Segment], recipe_id: str) -> Recipe
         title=draft.title,
         ingredients=ingredients,
         steps=steps,
-        notes=[n.model_copy() for n in draft.notes],
+        notes=draft.notes,
         questions=questions,
     )

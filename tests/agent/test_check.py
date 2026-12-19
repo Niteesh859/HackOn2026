@@ -21,7 +21,6 @@ def load_draft_dict():
         del step["start_seconds"]
     for question in data["questions"]:
         del question["answer"]
-        del question["state"]
     del data["schema_version"]
     del data["recipe_id"]
     data["is_recipe"] = True
@@ -44,11 +43,13 @@ def test_start_seconds_is_earliest_segment_start():
     assert [s.start_seconds for s in result.steps] == [0.0, 21.3]
 
 
-def test_steps_are_sorted_by_order():
+def test_steps_keep_list_order():
+    # v2: list position is the cooking order; check never re-sorts (not even by id)
     draft = load_draft_dict()
     draft["steps"].reverse()
     result = run(draft)
-    assert [s.id for s in result.steps] == ["s1", "s2"]
+    assert [s.id for s in result.steps] == ["s2", "s1"]
+    assert [s.start_seconds for s in result.steps] == [21.3, 0.0]
 
 
 def test_not_a_recipe():
@@ -72,32 +73,24 @@ def test_missing_title_and_no_steps_are_invalid():
 def test_about_unknown_id_fails():
     draft = load_draft_dict()
     draft["questions"].append(
-        {"id": "q2", "text": "Which pot?", "about": "s9", "fills": "note", "reason": "unsaid"}
+        {"id": "q2", "text": "Which pot?", "about": "s9"}
     )
     result = run(draft)
     assert result.reason == "model_output_invalid"
     assert "q2 is about unknown id s9" in result.detail
 
 
-def test_about_step_with_note_and_general_question_pass():
+def test_about_step_and_general_question_pass():
     draft = load_draft_dict()
-    draft["questions"].append(
-        {"id": "q2", "text": "How long to boil?", "about": "s2", "fills": "note", "reason": "unsaid"}
-    )
-    draft["questions"].append(
-        {"id": "q3", "text": "How many cups?", "about": None, "fills": "note", "reason": "unsaid"}
-    )
+    draft["questions"].append({"id": "q3", "text": "How long to boil?", "about": "s2"})
+    draft["questions"].append({"id": "q4", "text": "How many cups?", "about": None})
     assert isinstance(run(draft), schema.RecipeFile)
 
 
-def test_amount_question_about_a_step_fails():
+def test_question_about_an_ingredient_with_an_amount_passes():
     draft = load_draft_dict()
-    draft["questions"].append(
-        {"id": "q2", "text": "How much?", "about": "s1", "fills": "amount", "reason": "unsaid"}
-    )
-    result = run(draft)
-    assert result.reason == "model_output_invalid"
-    assert "q2 fills amount but is not about an ingredient" in result.detail
+    draft["questions"].append({"id": "q3", "text": "Hot or cold water?", "about": "i1"})
+    assert isinstance(run(draft), schema.RecipeFile)
 
 
 def test_null_amount_without_question_fails():
@@ -105,25 +98,44 @@ def test_null_amount_without_question_fails():
     draft["questions"] = []
     result = run(draft)
     assert result.reason == "model_output_invalid"
-    assert "i2 has no amount and 0 amount questions" in result.detail
+    assert "i2 has no amount and 0 questions about it" in result.detail
+    assert "i3 has no amount and 0 questions about it" in result.detail
+
+
+def test_optional_ingredient_with_null_amount_still_needs_a_question():
+    # v2: "optional" lives in the note; it does not excuse a null amount
+    draft = load_draft_dict()
+    draft["questions"] = [q for q in draft["questions"] if q["about"] != "i3"]
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert result.detail == "i3 has no amount and 0 questions about it (need 1)"
 
 
 def test_null_amount_with_two_questions_fails():
     draft = load_draft_dict()
     draft["questions"].append(
-        {"id": "q2", "text": "Ginger, how much?", "about": "i2", "fills": "amount", "reason": "misheard"}
+        {"id": "q3", "text": "Ginger, how much?", "about": "i2"}
     )
     result = run(draft)
     assert result.reason == "model_output_invalid"
-    assert "i2 has no amount and 2 amount questions" in result.detail
+    assert "i2 has no amount and 2 questions about it" in result.detail
 
 
-def test_from_segments_unknown_id_fails():
+@pytest.mark.parametrize("kind, item_id", [("ingredients", "i3"), ("steps", "s2")])
+def test_from_segments_unknown_id_fails(kind, item_id):
     draft = load_draft_dict()
-    draft["notes"][0]["from_segments"] = [99]
+    next(x for x in draft[kind] if x["id"] == item_id)["from_segments"] = [99]
     result = run(draft)
     assert result.reason == "model_output_invalid"
-    assert "n1 cites unknown segment 99" in result.detail
+    assert f"{item_id} cites unknown segment 99" in result.detail
+
+
+def test_step_citing_other_speaker_fails():
+    draft = load_draft_dict()
+    draft["steps"][1]["from_segments"] = [4, 6]
+    result = run(draft)
+    assert result.reason == "model_output_invalid"
+    assert "s2 cites segment 6 from a non-main speaker" in result.detail
 
 
 def test_from_segments_other_speaker_fails():
@@ -134,14 +146,6 @@ def test_from_segments_other_speaker_fails():
     assert "i2 cites segment 2 from a non-main speaker" in result.detail
 
 
-def test_step_order_gap_fails():
-    draft = load_draft_dict()
-    draft["steps"][1]["order"] = 3
-    result = run(draft)
-    assert result.reason == "model_output_invalid"
-    assert "step orders must be 1..2" in result.detail
-
-
 def test_duplicate_ids_fail():
     draft = load_draft_dict()
     draft["steps"][1]["id"] = "s1"
@@ -150,17 +154,39 @@ def test_duplicate_ids_fail():
     assert "duplicate step id s1" in result.detail
 
 
-def test_certain_forced_false_when_amount_is_null():
+@pytest.mark.parametrize("kind", ["ingredients", "steps", "questions"])
+def test_duplicate_ids_fail_in_every_list(kind):
     draft = load_draft_dict()
-    draft["ingredients"][1]["certain"] = True
+    draft[kind][1]["id"] = draft[kind][0]["id"]
+    errors = check.rule_errors(schema.DraftRecipe(**draft), load_segments())
+    assert f"duplicate {kind[:-1]} id {draft[kind][0]['id']}" in errors
+
+
+def test_notes_and_item_notes_are_copied_unchanged():
+    result = run(load_draft_dict())
+    assert result.notes == "Dadi makes this every morning; stronger in winter."
+    assert [i.note for i in result.ingredients] == [None, "Crushed.", "Optional, a nice addition in winter."]
+    assert [s.note for s in result.steps] == [None, "Don't let it boil over."]
+
+
+def test_null_notes_pass():
+    draft = load_draft_dict()
+    draft["notes"] = None
     result = run(draft)
-    assert result.ingredients[1].certain is False
-    assert result.ingredients[0].certain is True
+    assert isinstance(result, schema.RecipeFile) and result.notes is None
+
+
+def test_low_confidence_words_alone_do_not_fail():
+    # segment 3 has a low-confidence word (kootke); not code-checkable, left to the prompt
+    draft = load_draft_dict()
+    draft["ingredients"][1]["amount"] = "1 inch"
+    draft["questions"] = [q for q in draft["questions"] if q["about"] != "i2"]
+    assert isinstance(run(draft), schema.RecipeFile)
 
 
 def test_long_detail_is_truncated():
     draft = load_draft_dict()
-    draft["notes"][0]["from_segments"] = list(range(100, 140))
+    draft["steps"][0]["from_segments"] = list(range(100, 140))
     result = run(draft)
     assert len(result.detail) <= 300
 
@@ -168,38 +194,20 @@ def test_long_detail_is_truncated():
 def test_about_a_note_id_fails():
     draft = load_draft_dict()
     draft["questions"].append(
-        {"id": "q2", "text": "When in winter?", "about": "n1", "fills": "note", "reason": "unsaid"}
+        {"id": "q3", "text": "When in winter?", "about": "n1"}
     )
     result = run(draft)
     assert result.reason == "model_output_invalid"
-    assert "q2 is about unknown id n1" in result.detail
+    assert "q3 is about unknown id n1" in result.detail
 
 
-def test_amount_question_about_nothing_fails():
+def test_question_about_null_does_not_count_for_a_null_amount():
     draft = load_draft_dict()
-    draft["questions"].append(
-        {"id": "q2", "text": "How much?", "about": None, "fills": "amount", "reason": "underspecified"}
-    )
+    draft["questions"] = [{"id": "q1", "text": "How much ginger?", "about": None},
+                          {"id": "q2", "text": "How many tulsi leaves?", "about": "i3"}]
     result = run(draft)
     assert result.reason == "model_output_invalid"
-    assert "q2 fills amount but is not about an ingredient" in result.detail
-
-
-def test_step_order_duplicate_fails():
-    draft = load_draft_dict()
-    draft["steps"][1]["order"] = 1
-    result = run(draft)
-    assert result.reason == "model_output_invalid"
-    assert "step orders must be 1..2, got [1, 1]" in result.detail
-
-
-def test_step_order_not_starting_at_one_fails():
-    draft = load_draft_dict()
-    draft["steps"][0]["order"] = 2
-    draft["steps"][1]["order"] = 3
-    result = run(draft)
-    assert result.reason == "model_output_invalid"
-    assert "step orders must be 1..2, got [2, 3]" in result.detail
+    assert result.detail == "i2 has no amount and 0 questions about it (need 1)"
 
 
 def test_blank_title_is_invalid():
@@ -220,7 +228,7 @@ def test_same_segment_twice_in_from_segments_is_accepted():
 def test_zero_ingredients_notes_and_questions_pass():
     draft = load_draft_dict()
     draft["ingredients"] = []
-    draft["notes"] = []
+    draft["notes"] = None
     draft["questions"] = []
     result = run(draft)
     assert isinstance(result, schema.RecipeFile)
@@ -236,7 +244,8 @@ def test_not_a_recipe_wins_over_rule_errors():
 
 def test_questions_come_out_open_with_no_answer():
     result = run(load_draft_dict())
-    assert [(q.state, q.answer) for q in result.questions] == [("open", None)]
+    assert [q.answer for q in result.questions] == [None, None]
+    assert "state" not in result.model_dump()["questions"][0]
 
 
 def test_duplicate_ids_helper():

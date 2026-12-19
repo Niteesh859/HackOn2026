@@ -35,10 +35,10 @@ def test_user_message_without_previous_error():
 
 
 def test_user_message_with_previous_error():
-    text = build_user_message([ONE], previous_error="i2 has no amount and 0 amount questions (need 1)")
+    text = build_user_message([ONE], previous_error="i2 has no amount and 0 questions about it (need 1)")
     assert text.startswith("Segments:\n[1] main")
     assert "rejected" in text
-    assert text.endswith("i2 has no amount and 0 amount questions (need 1)")
+    assert text.endswith("i2 has no amount and 0 questions about it (need 1)")
 
 
 def test_user_message_no_segments():

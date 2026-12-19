@@ -24,7 +24,6 @@ def fixture_draft() -> dict:
         step.pop("start_seconds")
     for q in data["questions"]:
         q.pop("answer")
-        q.pop("state")
     data["is_recipe"] = True
     return data
 
@@ -102,13 +101,34 @@ def test_prompt_states_all_ten_rules():
         "where it happened, not where it was mentioned",  # 4
         "corrects herself, keep only the correction",     # 5
         "drop tangents",                             # 6
-        "reason unsaid",                             # 7
-        "reason misheard",                           # 8
+        "needed but never said gets a question",     # 7
+        "low confidence that affects an amount or ingredient gets a question",  # 8
         "simple english",                            # 9
         "no cooking instructions",                   # 10
     ]
     missing = [k for k in key_phrases if k not in p]
     assert not missing, missing
+
+
+def test_prompt_describes_schema_v2():
+    p = EXTRACT_PROMPT.lower()
+    for phrase in [
+        'with a note that starts "optional"',          # optional extras are ingredients with a note
+        "one free text for the whole recipe",          # notes is free text
+        "listed in cooking order (the list order is the order)",
+        "i had put the water on at the start",         # reorder a late mention
+        '("butter", not "butter, not oil")',           # correction keeps only the new value
+        "exactly one question about it",               # every null amount is asked about
+        "never invent a number",
+    ]:
+        assert phrase in p, phrase
+
+
+def test_prompt_never_mentions_v1_fields():
+    # regression guard: v1 field names in the prompt make the model emit keys the schema rejects
+    p = EXTRACT_PROMPT
+    for word in ["optional: true", "certain", "fills is", "fills \"", "reason is", "order is 1", "state", "n1"]:
+        assert word not in p, word
 
 
 def test_first_message_has_no_retry_text():
