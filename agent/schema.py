@@ -4,17 +4,20 @@ Pure pydantic models, no I/O. `tests/fixtures/recipe_file.json` is the single so
 truth for the RecipeFile shape: change it, this file and the spec section together.
 
 Two layers:
-- Draft*  : what the model returns (step 3). No computed fields (start_seconds, answer, state).
+- Draft*  : what the model returns (step 3). No computed fields (start_seconds, answer).
 - RecipeFile and friends: what the pipeline writes (after step 4 fills the computed fields).
 
 Cases:
 - extra keys anywhere -> rejected (extra="forbid"), so a model inventing fields is invalid
 - empty from_segments -> rejected (min_length=1)
-- ids must match i<n> / s<n> / n<n> / q<n>
-- reason / fills / state / speaker outside their enums -> rejected
+- ids must match i<n> / s<n> / q<n>
+- speaker outside its enum -> rejected
+- free text (`note` on ingredients and steps, recipe `notes`): null or non-blank; blank -> rejected
+- schema v2 (2026-12-19) dropped optional, certain, step order, question fills/reason/state and the
+  Note objects: "optional" goes in the ingredient's note, order is list order, open = answer null
 - amount is one free string or null; never split into number + unit; blank string rejected
 - DraftRecipe.is_recipe=False -> the model found no cooking instructions (not_a_recipe)
-- cross-list rules (about ids exist, order 1..N, one question per null amount) live in check.py
+- cross-list rules (about ids exist, one question per null amount) live in check.py
 """
 
 from __future__ import annotations
@@ -23,12 +26,9 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 Speaker = Literal["main", "other"]
-QuestionReason = Literal["underspecified", "unsaid", "misheard"]
-QuestionFills = Literal["amount", "note"]
-QuestionState = Literal["open", "answered", "skipped"]
 FailureReason = Literal["transcription_failed", "no_speech", "not_a_recipe", "model_output_invalid"]
 
 # Derived from the Literal so the two can never drift apart.
@@ -69,54 +69,59 @@ class Segment(_Strict):
 
 # ---------- recipe parts (shared by draft and file) ----------
 
+def _null_or_text(value: str | None, what: str) -> str | None:
+    if value is not None and not value.strip():
+        raise ValueError(f"{what} must be null when empty, not a blank string")
+    return value
+
+
 class Ingredient(_Strict):
     """Cases:
     - id not i<n> (i0, x1, i01) -> rejected
     - empty name -> rejected
-    - amount missing -> rejected (must be given, null allowed)
-    - amount null -> accepted; amount "" or blank -> rejected (use null for unknown)
-    - amount null with certain=True -> accepted here (check.py forces certain False;
-      RecipeFile rejects it)
+    - amount / note missing -> rejected (must be given, null allowed)
+    - amount null -> accepted (unknown: check.py requires a question about it); "" or blank -> rejected
+    - note null -> accepted; "" or blank -> rejected; "Optional, ..." marks an optional ingredient
     - empty from_segments -> rejected
     """
 
     id: str = Field(pattern=r"^i[1-9][0-9]*$")
     name: str = Field(min_length=1)
     amount: str | None = Field(description="As a cook writes it ('2 tsp', '1.5 cups'), or null when unknown. Never guessed.")
-    optional: bool
-    certain: bool = Field(description="False whenever amount is null or came from a low-confidence word.")
+    note: str | None = Field(description="Free text about this ingredient, e.g. 'Optional.' or a variation; null if none.")
     from_segments: list[int] = Field(min_length=1)
 
     @field_validator("amount")
     @classmethod
     def _amount_not_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("amount must be null when unknown, not a blank string")
-        return value
+        return _null_or_text(value, "amount")
 
-
-class Note(_Strict):
-    """Cases: id not n<n> -> rejected; empty text -> rejected; empty from_segments -> rejected."""
-
-    id: str = Field(pattern=r"^n[1-9][0-9]*$")
-    text: str = Field(min_length=1)
-    from_segments: list[int] = Field(min_length=1)
+    @field_validator("note")
+    @classmethod
+    def _note_not_blank(cls, value: str | None) -> str | None:
+        return _null_or_text(value, "note")
 
 
 class DraftStep(_Strict):
-    """Cases:
+    """Steps are in cooking order: their position in the list is the order.
+
+    Cases:
     - id not s<n> -> rejected
-    - order < 1 -> rejected (gaps / duplicates are check.py's job)
     - empty text -> rejected
-    - cue missing -> rejected (must be given, null allowed)
+    - cue / note missing -> rejected (must be given, null allowed); blank note -> rejected
     - empty from_segments -> rejected
     """
 
     id: str = Field(pattern=r"^s[1-9][0-9]*$")
-    order: int = Field(ge=1)
     text: str = Field(min_length=1, description="Simple English.")
     cue: str | None = Field(description="Doneness cue in the speaker's own words, unchanged; null for a plain time or no cue.")
+    note: str | None = Field(description="Free text about this step (a tip, a warning); null if none.")
     from_segments: list[int] = Field(min_length=1)
+
+    @field_validator("note")
+    @classmethod
+    def _note_not_blank(cls, value: str | None) -> str | None:
+        return _null_or_text(value, "note")
 
 
 class DraftQuestion(_Strict):
@@ -124,15 +129,11 @@ class DraftQuestion(_Strict):
     - id not q<n> -> rejected
     - empty text -> rejected
     - about missing -> rejected; about null -> general question (existence checked in check.py)
-    - fills not amount/note -> rejected
-    - reason not underspecified/unsaid/misheard -> rejected
     """
 
     id: str = Field(pattern=r"^q[1-9][0-9]*$")
     text: str = Field(min_length=1, description="Simple English.")
     about: str | None = Field(description="Id of an ingredient or step, or null for a general question.")
-    fills: QuestionFills
-    reason: QuestionReason
 
 
 class DraftRecipe(_Strict):
@@ -141,17 +142,23 @@ class DraftRecipe(_Strict):
 
     Cases:
     - is_recipe missing -> rejected
-    - only is_recipe given -> title None, all lists empty
+    - only is_recipe given -> title None, notes None, all lists empty
     - any list item invalid -> rejected
+    - notes blank -> rejected (null when there is nothing)
     - extra top-level key -> rejected
     """
 
     is_recipe: bool
     title: str | None = Field(default=None, description="Dish name as spoken.")
     ingredients: list[Ingredient] = Field(default_factory=list)
-    steps: list[DraftStep] = Field(default_factory=list)
-    notes: list[Note] = Field(default_factory=list)
+    steps: list[DraftStep] = Field(default_factory=list, description="In cooking order.")
+    notes: str | None = Field(default=None, description="Free text for the whole recipe: tips, stories, variations, serving ideas; null if none.")
     questions: list[DraftQuestion] = Field(default_factory=list)
+
+    @field_validator("notes")
+    @classmethod
+    def _notes_not_blank(cls, value: str | None) -> str | None:
+        return _null_or_text(value, "notes")
 
 
 # ---------- pipeline output ----------
@@ -163,11 +170,9 @@ class Step(DraftStep):
 
 
 class Question(DraftQuestion):
-    """DraftQuestion plus answer/state. Cases: defaults answer=None, state="open";
-    state outside open/answered/skipped -> rejected."""
+    """DraftQuestion plus answer. Cases: default answer=None (the question is open); set by the app."""
 
     answer: str | None = None
-    state: QuestionState = "open"
 
 
 class RecipeFile(_Strict):
@@ -175,28 +180,26 @@ class RecipeFile(_Strict):
 
     Cases:
     - the fixture -> accepted, and model_dump() round-trips to it exactly
-    - schema_version other than 1 -> rejected; missing -> 1
+    - schema_version other than 2 -> rejected; missing -> 2
     - empty recipe_id or title -> rejected
-    - any of the four lists missing -> rejected; empty lists -> accepted
+    - any of the three lists missing -> rejected; empty lists -> accepted
+    - notes missing -> rejected; null -> accepted; blank -> rejected
     - a Step without start_seconds -> rejected
-    - an ingredient with amount null and certain=True -> rejected (§7 field rule)
-    - extra key -> rejected
+    - extra key (incl. v1 fields optional, certain, order, fills, reason, state) -> rejected
     """
 
-    schema_version: Literal[1] = SCHEMA_VERSION
+    schema_version: Literal[2] = SCHEMA_VERSION
     recipe_id: str = Field(min_length=1)
     title: str = Field(min_length=1)
     ingredients: list[Ingredient]
     steps: list[Step]
-    notes: list[Note]
+    notes: str | None
     questions: list[Question]
 
-    @model_validator(mode="after")
-    def _null_amount_is_uncertain(self) -> RecipeFile:
-        for ing in self.ingredients:
-            if ing.amount is None and ing.certain:
-                raise ValueError(f"ingredient {ing.id} has amount null, so certain must be false")
-        return self
+    @field_validator("notes")
+    @classmethod
+    def _notes_not_blank(cls, value: str | None) -> str | None:
+        return _null_or_text(value, "notes")
 
 
 # ---------- contract types (§5) ----------

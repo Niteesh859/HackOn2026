@@ -13,7 +13,6 @@ from agent.schema import (
     DraftStep,
     Failure,
     Ingredient,
-    Note,
     PipelineFailure,
     PipelineResult,
     Question,
@@ -30,7 +29,7 @@ def fixture_recipe():
 
 
 def ingredient(**changes):
-    data = {"id": "i1", "name": "water", "amount": "1 cup", "optional": False, "certain": True, "from_segments": [1]}
+    data = {"id": "i1", "name": "water", "amount": "1 cup", "note": None, "from_segments": [1]}
     data.update(changes)
     return data
 
@@ -56,15 +55,15 @@ def test_recipe_file_rejects_extra_key():
 
 def test_recipe_file_rejects_other_schema_version():
     data = fixture_recipe()
-    data["schema_version"] = 2
+    data["schema_version"] = 1
     with pytest.raises(ValidationError):
         RecipeFile.model_validate(data)
 
 
-def test_recipe_file_schema_version_defaults_to_1():
+def test_recipe_file_schema_version_defaults_to_2():
     data = fixture_recipe()
     data.pop("schema_version")
-    assert RecipeFile.model_validate(data).schema_version == 1
+    assert RecipeFile.model_validate(data).schema_version == 2
 
 
 @pytest.mark.parametrize("field", ["recipe_id", "title"])
@@ -76,7 +75,7 @@ def test_recipe_file_rejects_empty_id_or_title(field):
 
 
 @pytest.mark.parametrize("field", ["ingredients", "steps", "notes", "questions"])
-def test_recipe_file_rejects_missing_list(field):
+def test_recipe_file_rejects_missing_list_or_notes(field):
     data = fixture_recipe()
     data.pop(field)
     with pytest.raises(ValidationError):
@@ -85,9 +84,46 @@ def test_recipe_file_rejects_missing_list(field):
 
 def test_recipe_file_accepts_empty_lists():
     data = fixture_recipe()
-    for field in ("ingredients", "steps", "notes", "questions"):
+    for field in ("ingredients", "steps", "questions"):
         data[field] = []
     RecipeFile.model_validate(data)
+
+
+def test_recipe_file_notes_is_free_text_or_null():
+    data = fixture_recipe()
+    data["notes"] = "Line one.\nLine two, any length."
+    assert RecipeFile.model_validate(data).notes == "Line one.\nLine two, any length."
+    data["notes"] = None
+    assert RecipeFile.model_validate(data).notes is None
+
+
+@pytest.mark.parametrize("bad", ["", "  ", [], [{"id": "n1", "text": "x", "from_segments": [1]}]])
+def test_recipe_file_rejects_blank_or_v1_notes(bad):
+    data = fixture_recipe()
+    data["notes"] = bad
+    with pytest.raises(ValidationError):
+        RecipeFile.model_validate(data)
+
+
+@pytest.mark.parametrize("where, key, value", [
+    ("ingredients", "optional", False),
+    ("ingredients", "certain", True),
+    ("steps", "order", 1),
+    ("questions", "fills", "amount"),
+    ("questions", "reason", "underspecified"),
+    ("questions", "state", "open"),
+])
+def test_recipe_file_rejects_v1_fields(where, key, value):
+    data = fixture_recipe()
+    data[where][0][key] = value
+    with pytest.raises(ValidationError):
+        RecipeFile.model_validate(data)
+
+
+def test_recipe_file_keeps_list_order():
+    data = fixture_recipe()
+    data["steps"].reverse()
+    assert [s.id for s in RecipeFile.model_validate(data).steps] == ["s2", "s1"]
 
 
 def test_recipe_file_rejects_step_without_start_seconds():
@@ -97,17 +133,9 @@ def test_recipe_file_rejects_step_without_start_seconds():
         RecipeFile.model_validate(data)
 
 
-def test_recipe_file_rejects_null_amount_marked_certain():
-    # regression: §7 says certain is false whenever amount is null; the file accepted it
+def test_recipe_file_rejects_blank_item_note():
     data = fixture_recipe()
-    data["ingredients"][1]["certain"] = True
-    with pytest.raises(ValidationError):
-        RecipeFile.model_validate(data)
-
-
-def test_recipe_file_rejects_bad_question_state():
-    data = fixture_recipe()
-    data["questions"][0]["state"] = "closed"
+    data["steps"][0]["note"] = " "
     with pytest.raises(ValidationError):
         RecipeFile.model_validate(data)
 
@@ -171,7 +199,7 @@ def test_ingredient_requires_amount_key():
 
 
 def test_ingredient_accepts_null_amount():
-    assert Ingredient.model_validate(ingredient(amount=None, certain=False)).amount is None
+    assert Ingredient.model_validate(ingredient(amount=None)).amount is None
 
 
 @pytest.mark.parametrize("blank", ["", "   "])
@@ -186,61 +214,110 @@ def test_ingredient_rejects_split_amount():
         Ingredient.model_validate(ingredient(amount={"value": 2, "unit": "tsp"}))
 
 
-def test_ingredient_accepts_null_amount_marked_certain_for_check_to_fix():
-    # check.py forces certain False on drafts; the draft layer must not reject it
-    Ingredient.model_validate(ingredient(amount=None, certain=True))
-
-
-# ---------- Note, DraftStep, DraftQuestion, Step, Question ----------
-
-def test_note_rejects_bad_id_and_empty_text():
+def test_ingredient_requires_note_key():
+    data = ingredient()
+    data.pop("note")
     with pytest.raises(ValidationError):
-        Note(id="i1", text="x", from_segments=[1])
+        Ingredient.model_validate(data)
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_ingredient_rejects_blank_note(blank):
     with pytest.raises(ValidationError):
-        Note(id="n1", text="", from_segments=[1])
+        Ingredient.model_validate(ingredient(note=blank))
 
 
-def test_draft_step_rejects_order_zero():
+def test_ingredient_optional_lives_in_note():
+    ing = Ingredient.model_validate(ingredient(amount=None, note="Optional, for winter."))
+    assert ing.note == "Optional, for winter."
+
+
+@pytest.mark.parametrize("key, value", [("optional", True), ("certain", False)])
+def test_ingredient_rejects_v1_fields(key, value):
     with pytest.raises(ValidationError):
-        DraftStep(id="s1", order=0, text="Boil.", cue=None, from_segments=[1])
+        Ingredient.model_validate(ingredient(**{key: value}))
 
 
-def test_draft_step_requires_cue_key():
+# ---------- DraftStep, DraftQuestion, Step, Question ----------
+
+def step(**changes):
+    data = {"id": "s1", "text": "Boil.", "cue": None, "note": None, "from_segments": [1]}
+    data.update(changes)
+    return data
+
+
+def test_draft_step_rejects_v1_order():
     with pytest.raises(ValidationError):
-        DraftStep.model_validate({"id": "s1", "order": 1, "text": "Boil.", "from_segments": [1]})
+        DraftStep.model_validate(step(order=1))
+
+
+@pytest.mark.parametrize("key", ["cue", "note"])
+def test_draft_step_requires_cue_and_note_keys(key):
+    data = step()
+    data.pop(key)
+    with pytest.raises(ValidationError):
+        DraftStep.model_validate(data)
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_draft_step_rejects_blank_note(blank):
+    with pytest.raises(ValidationError):
+        DraftStep.model_validate(step(note=blank))
+
+
+def test_draft_step_accepts_note():
+    assert DraftStep.model_validate(step(note="Stir so it does not stick.")).note == "Stir so it does not stick."
+
+
+@pytest.mark.parametrize("changes", [{"id": "x1"}, {"text": ""}, {"from_segments": []}])
+def test_draft_step_rejects_bad_fields(changes):
+    with pytest.raises(ValidationError):
+        DraftStep.model_validate(step(**changes))
 
 
 def test_step_rejects_negative_start_seconds():
     with pytest.raises(ValidationError):
-        Step(id="s1", order=1, text="Boil.", cue=None, from_segments=[1], start_seconds=-1)
+        Step(**step(), start_seconds=-1)
+
+
+def test_step_requires_start_seconds():
+    with pytest.raises(ValidationError):
+        Step(**step())
 
 
 @pytest.mark.parametrize("changes", [
-    {"fills": "name"},
-    {"reason": "guessed"},
+    {"fills": "amount"},
+    {"reason": "unsaid"},
+    {"state": "open"},
     {"id": "n1"},
     {"text": ""},
 ])
-def test_draft_question_rejects_bad_fields(changes):
-    data = {"id": "q1", "text": "How much?", "about": "i1", "fills": "amount", "reason": "unsaid", **changes}
+def test_draft_question_rejects_bad_or_v1_fields(changes):
+    data = {"id": "q1", "text": "How much?", "about": "i1", **changes}
     with pytest.raises(ValidationError):
         DraftQuestion.model_validate(data)
 
 
+def test_draft_question_requires_about_key():
+    with pytest.raises(ValidationError):
+        DraftQuestion.model_validate({"id": "q1", "text": "Which pan?"})
+
+
 def test_draft_question_accepts_general_question():
-    DraftQuestion(id="q1", text="Which pan?", about=None, fills="note", reason="unsaid")
+    DraftQuestion(id="q1", text="Which pan?", about=None)
 
 
 def test_question_defaults_open_with_no_answer():
-    q = Question(id="q1", text="How much?", about="i1", fills="amount", reason="unsaid")
-    assert q.answer is None and q.state == "open"
+    q = Question(id="q1", text="How much?", about="i1")
+    assert q.answer is None
+    assert q.model_dump() == {"id": "q1", "text": "How much?", "about": "i1", "answer": None}
 
 
 # ---------- DraftRecipe ----------
 
 def test_draft_recipe_not_a_recipe_needs_only_is_recipe():
     d = DraftRecipe(is_recipe=False)
-    assert d.title is None and d.ingredients == [] and d.steps == [] and d.notes == [] and d.questions == []
+    assert d.title is None and d.ingredients == [] and d.steps == [] and d.notes is None and d.questions == []
 
 
 def test_draft_recipe_requires_is_recipe():
@@ -249,9 +326,20 @@ def test_draft_recipe_requires_is_recipe():
 
 
 def test_draft_recipe_rejects_computed_fields_from_model():
-    step = {"id": "s1", "order": 1, "text": "Boil.", "cue": None, "from_segments": [1], "start_seconds": 0}
     with pytest.raises(ValidationError):
-        DraftRecipe.model_validate({"is_recipe": True, "steps": [step]})
+        DraftRecipe.model_validate({"is_recipe": True, "steps": [step(start_seconds=0)]})
+    with pytest.raises(ValidationError):
+        DraftRecipe.model_validate({"is_recipe": True, "questions": [{"id": "q1", "text": "x", "about": None, "answer": None}]})
+
+
+@pytest.mark.parametrize("bad", ["", "  ", [{"id": "n1", "text": "x", "from_segments": [1]}]])
+def test_draft_recipe_rejects_blank_or_v1_notes(bad):
+    with pytest.raises(ValidationError):
+        DraftRecipe.model_validate({"is_recipe": True, "notes": bad})
+
+
+def test_draft_recipe_accepts_free_text_notes():
+    assert DraftRecipe.model_validate({"is_recipe": True, "notes": "Serve hot."}).notes == "Serve hot."
 
 
 # ---------- contract types ----------
