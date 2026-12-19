@@ -101,7 +101,7 @@ What an agent with no prior context needs to start work here.
 - **Tests:** `agent/.venv/bin/python -m pytest tests/agent -q` (from repo root)
 - **Logging:** `contracts` writes one INFO line per step: `recipe=<id> step=extract|check outcome=<ok|reason> duration=`; per-attempt lines in `extract` are DEBUG
 - **Retry budget:** `extract.extract` makes at most 2 model calls; an attempt is invalid on schema errors or any `check.rule_errors` (passed in as `accept`)
-- **Optional items:** check requires a question for every null amount, incl. optional ones (e.g. tulsi); evals excuse those questions
+- **Optional items:** check requires a question for every null amount, incl. optional ones (v2: note "Optional...", e.g. tulsi); evals excuse those questions
 - **Transcribe settings:** `TRANSCRIBE_LANGUAGE_MODE` = `multi` (default; `IdentifyMultipleLanguages` over hi-IN, en-IN) | `identify` | `hi-IN` | `en-IN`; speaker labels on, `TRANSCRIBE_MAX_SPEAKERS`=2; poll `TRANSCRIBE_POLL_SECONDS`=5, timeout `TRANSCRIBE_TIMEOUT_SECONDS`=840
 - **Transcribe output:** written by Transcribe to `transcripts/{user_id}/{recipe_id}/transcribe.json` in the audio bucket; contracts adds `segments.json` (best effort). Job name `andaaz-se-<recipe_id>`; a repeated S3 event rejoins the existing job
 - **Script:** hi-IN output is Devanagari (AWS docs); prompt and eval segments are romanised. Not handled in the pipeline yet; check on the first real job
@@ -120,6 +120,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-19 · Recipe file v2
+- Did: `schema.py` v2 (`schema_version` 2): dropped `optional`, `certain`, step `order`, `Note` objects, question `fills`/`reason`/`state`; added `note` on ingredients and steps, recipe `notes` is one free text; fixture updated
+- Did: `check.py` drops the order 1..N, certain-forcing, fills and note-from_segments rules; keeps ids unique, `about` exists, exactly one question about each null-amount ingredient, from_segments exist and are `main`; lists kept in draft order (no sort)
+- Did: `EXTRACT_PROMPT` rewritten for v2 (optional = ingredient with note "Optional...", tips in `notes`/`note`, list order = cooking order, corrections keep only the new value); evals not re-run yet
+- Exposes: `RecipeFile` v2 (`context/extraction-pipeline.md` §7); rule error text now `iN has no amount and K questions about it (need 1)`
+- Affects: backend (answer to a question about a null-amount ingredient becomes its amount, else added to `notes`), frontend, evals (`evals/fake.py`, `score.py` still v1: 70 tests in `tests/evals` fail)
 
 ### 2026-12-19 · Free providers: Fish Audio ASR + OpenRouter
 - Why: the AWS project account is on the Free plan; Transcribe is denied by its SCP and Bedrock models are NOT_AUTHORIZED. User's decision: Fish Audio for speech to text, an OpenRouter free model for extraction

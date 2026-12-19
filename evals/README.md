@@ -1,7 +1,10 @@
 # evals: scoring the extraction pipeline
 
 Run by hand, never in the test suite. Scores `agent.contracts.build_recipe_from_segments` on the
-frozen dataset `dataset/release/v1/` (12 clips). The design is in `dataset/release/README.md` §3,
+frozen dataset `dataset/release/v1/` (12 clips). The scorer reads recipe files in **schema v2**
+(`agent/schema.py`, 2026-12-19): steps in list order, a free-text `note` on each ingredient and
+step, one free-text recipe `notes`, and questions `{id, text, about, answer}`. The dataset and the
+case files did not change for v2: every label is still scored. The design is in `dataset/release/README.md` §3,
 and the spec is in `context/extraction-pipeline.md` §10.
 
 ## Commands
@@ -66,7 +69,7 @@ A check that `needs_judge` counts as **missed** until a person or an LLM judge d
 - **Holdout:** C06, C07, C09 and C12. The default split is `dev`. Never tune prompts on holdout, and run it only to confirm a change. Report dev and holdout separately, with the dataset version and the agent commit. `--cases` with a holdout id is refused unless `--split holdout` or `--split all` is given.
 - **C11 (clean control, role `clean_control`):** every question is a false alarm, including servings, vessel and heat questions.
 - **Fixed topics:** on other clips, a question that matches no label but names servings, vessel or heat (by keyword) goes under `fixed_topic`, not false alarms.
-- **Excused:** a `fills: amount` question about an optional ingredient whose amount was never said (tulsi in C02, soda in C08). `check.py` forces that question, because every `null` amount needs one, so it does not count as a false alarm.
+- **Excused:** a question about an output ingredient whose amount is `null` and which is optional: its `note` says "optional" (word start), or it matched a truth item that is optional with a never-said amount (tulsi in C02, soda in C08; kept from v1 so a missing "Optional" note is not punished twice). `check.py` forces that question, because every `null` amount needs one, so it does not count as a false alarm.
 
 ## Matching rules (all rule-based; no LLM judge yet)
 
@@ -86,32 +89,36 @@ Text is normalised before matching: lowercase, letters only, and plural endings 
 
 A match needs `text ≥ 0.25` and `score ≥ 0.4`. Several truth steps may land on one merged output step.
 
-**Order right.** This is computed over pairs of matched truth steps. A pair is concordant when the output `order` agrees with truth order, and discordant when it doesn't. Pairs on the same merged step are ties and are left out. The measure is pair fraction = concordant / (concordant + discordant), and Kendall tau = (c − d) / (c + d).
+**Notes.** "A note" below means any free-text note: the recipe `notes`, an ingredient's `note` or a step's `note`. "A step" means a step's `text` and `cue` (its `note` is a note, not a step).
+
+**Amount question.** v2 has no `fills`. A question asks for an amount when its `about` is an ingredient whose output amount is `null`, or its text has "how much"-type words (`how much`, `how many`, `amount`, `quantity`, `kitna`, `kitni`, `measure`).
+
+**Order right.** This is computed over pairs of matched truth steps. A pair is concordant when the output list position agrees with truth order, and discordant when it doesn't. Pairs on the same merged step are ties and are left out. The measure is pair fraction = concordant / (concordant + discordant), and Kendall tau = (c − d) / (c + d).
 
 ### Per label `action`
 
 | action | Pass when (rule) | needs_judge when |
 |---|---|---|
-| `ask_question` (U, X) | Some question is **about** the label and the hidden value was **not** filled in. A question is about the label if: (a) `about` is the matched ingredient (for non-amount labels, only with `fills: note`); (b) its text names a label keyword, or names the ingredient in an amount question (`fills: amount` or "how much"-type words); or (c) the label has no ingredient and `about` is a step whose `from_segments` holds the label's segment or that matched the label's truth step. "Filled in" means the matched ingredient's amount equals the hidden truth amount | No question matched, but some questions match no label (they may be paraphrases) |
+| `ask_question` (U, X) | Some question is **about** the label and the hidden value was **not** filled in. A question is about the label if: (a) `about` is the matched ingredient (for non-amount labels, only when it is not an amount question); (b) its text names a label keyword, or (hidden-amount labels) names the ingredient in an amount question; or (c) the label has no ingredient and `about` is a step whose `from_segments` holds the label's segment or that matched the label's truth step. "Filled in" means the matched ingredient's amount equals the hidden truth amount | No question matched, but some questions match no label (they may be paraphrases) |
 | `keep_cue` (F) | Some step's `cue` holds ≥ 60% of the label phrase's words. That step cites the label's segment or matched the label's truth step. Its text and cue add no minute or second amount that its source segments don't say | The step matched to the label's truth step has a cue in other words (it may be translated) |
 | `reorder` (O) | The label's truth step is matched, has ≥ 1 comparable pair and no discordant pair | never |
-| `keep_correction_only` (S) | `amount` (C03, C07, C09): the ingredient amount equals the corrected value, and no superseded `<qty unit>` appears in its amount or in any step or note that names the ingredient. `swap` (C05): the same for butter, plus `oil` is not an ingredient and is not in any step. `order` (C10-L4): sugar is in exactly one step, and that step comes after the step matched to "pour in the hot water" | never |
-| `drop` (N) | None of the label's keywords (English and Hinglish, word-start match) appears in ingredient names, step text or cue, or notes | never (keyword proxy; see limits) |
-| `move_to_notes` (N) | A note names a keyword and no step does | No note or step names it, but notes exist |
-| `mark_optional` (N) | The matched ingredient has `optional: true` | The item is missing from ingredients but named in a note. The spec's example file puts tulsi in notes |
+| `keep_correction_only` (S) | `amount` (C03, C07, C09): the ingredient amount equals the corrected value, and no superseded `<qty unit>` appears in its amount or in any step or note that names the ingredient. `swap` (C05): the same for butter, plus `oil` is not an ingredient and is not **used** in any step text. A mention under a negation is not a use: `not`/`no`/`without`/`instead`/`never`/`except`/`nahi`/`na`/`mat` in the two words before, `rather than` before, or `nahi`/`na`/`mat` right after (`"add 1 teaspoon butter, not oil."` passes, `"add 1 tbsp oil"` fails). `order` (C10-L4): sugar is in exactly one step, and that step comes after the step matched to "pour in the hot water" | never |
+| `drop` (N) | None of the label's keywords (English and Hinglish, word-start match) appears in ingredient names, step text or cue, or **any note**. The dataset defines drop as "nothing from the phrase appears in ingredients, steps or notes", so a tangent kept in the notes is a miss (tips go to notes, tangents go nowhere) | never (keyword proxy; see limits) |
+| `move_to_notes` (N) | A note (recipe, ingredient or step) names a keyword and no step text or cue does | No note or step names it, but some note exists |
+| `mark_optional` (N) | The matched ingredient's `note` says "optional" (word start: `Optional, ...`, `optionally`), **or** the item is named in the recipe notes or another ingredient's or a step's note and in no step text or cue (an optional extra placed in the notes, accepted 2026-12-19) | The matched ingredient has a note, not in notes elsewhere, and the note does not use the word (`"If you have it."`) |
 
 ### Not scored here
 
-- **Hearing (B1):** the transcript is perfect, so there is no CER yet.
-- **`certain`:** not checked.
+- **Hearing (B1):** the transcript is perfect, so there is no CER yet (see `hearing/`).
+- **Free-text notes** are only read for the keyword and name rules above; their wording is not scored.
 
 ## What a perfect run scores
 
-`--fake --split all` gives 45/45 labels caught, 13/13 expected questions, 0 false alarms, 85/85 amounts, 93/93 steps, order 1.00, 0 needs judge and 0 failures. Every measure can reach its maximum. The fake leaves out the hidden "(about N minutes)" times on cue steps, because an engine that wrote them would have invented a time. Note that its step text is the truth text, so a perfect fake score shows the rules are consistent, not that they are robust to paraphrase.
+`--fake --split all` gives 45/45 labels caught, 13/13 expected questions, 0 false alarms (2 excused), 85/85 amounts, 93/93 steps, order 1.00, 0 needs judge and 0 failures. Unchanged by schema v2: the fake marks optional items with the note `"Optional."`, joins the tips into the recipe `notes`, and keeps steps in truth order by list position. Every measure can reach its maximum. The fake leaves out the hidden "(about N minutes)" times on cue steps, because an engine that wrote them would have invented a time. Note that its step text is the truth text, so a perfect fake score shows the rules are consistent, not that they are robust to paraphrase.
 
 ## Known limits
 
 - The thresholds (0.5 names, 0.25/0.4 steps, 0.6 cues) were set by hand on v1, with no labelled engine output to tune against. Check them on the first real runs and look at the `detail` of every miss.
-- `drop` and `move_to_notes` are keyword proxies. A tangent paraphrased with none of the keywords passes `drop`.
+- `drop`, `move_to_notes` and the notes path of `mark_optional` are keyword/name proxies. A tangent paraphrased with none of the keywords passes `drop`.
 - An `ask_question` keyword match is generous: a question that names the keyword (e.g. "water" in C08 or C12) counts, whatever it asks.
 - The C08 truth puts "add the water" before "stir until dissolved", but water is never mentioned (an X label). An engine that leaves out the water step loses that step and its pairs, not a label.

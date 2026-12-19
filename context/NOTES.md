@@ -170,4 +170,5 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 Newest first: `YYYY-MM-DD · <spec file> · <change> · Affects: <folders>`
 
+- 2026-12-19 · `context/extraction-pipeline.md` §7 · recipe file v2: removed `optional`, `certain`, step `order`, `Note` objects (`n1`), question `fills`/`reason`/`state`; added `note` (free text) on ingredients and steps, `notes` is one free text; `schema_version` 2 · Affects: backend, frontend, agent, evals, tests
 - 2026-12-18 · `context/extraction-pipeline.md` §7 · recipe file shape defined (`agent/schema.py`); shared fixture renamed `sample-recipe.json` → `tests/fixtures/recipe_file.json` · Affects: backend, frontend, agent, evals, tests

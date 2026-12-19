@@ -141,7 +141,7 @@ Things to know:
 - The handler waits for Transcribe inside the same invocation. Set the Lambda timeout to 15 minutes. This is fine for version 0; `hear.py` is isolated so the wait can be moved out later without touching other modules.
 - The handler must be safe to run twice for the same file (S3 can deliver an event more than once). If the recipe already has a recipe file, do nothing.
 - The frontend only polls the recipe's status. It never calls the pipeline.
-- When a user answers a question, the backend edits the recipe file itself, using the `about` and `fills` fields on the question (section 7). The pipeline is not involved.
+- When a user answers a question, the backend edits the recipe file itself, using the question's `about` field (section 7). The pipeline is not involved.
 
 ## 7. Data shapes
 
@@ -160,27 +160,28 @@ Things to know:
 
 ### Recipe file (output of the pipeline)
 
+Schema v2 (2026-12-19). Copy of `tests/fixtures/recipe_file.json`:
+
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "recipe_id": "abc123",
   "title": "Masala chai",
   "ingredients": [
-    {"id": "i1", "name": "water", "amount": "1.5 cups", "optional": false, "certain": true, "from_segments": [1]},
-    {"id": "i2", "name": "ginger", "amount": null, "optional": false, "certain": false, "from_segments": [3]}
+    {"id": "i1", "name": "water", "amount": "1.5 cups", "note": null, "from_segments": [1]},
+    {"id": "i2", "name": "ginger", "amount": null, "note": "Crushed.", "from_segments": [3]},
+    {"id": "i3", "name": "tulsi leaves", "amount": null, "note": "Optional, a nice addition in winter.", "from_segments": [5]}
   ],
   "steps": [
-    {"id": "s1", "order": 1, "text": "Put the water on high heat with the crushed ginger and cardamom.",
-     "cue": null, "from_segments": [1, 3], "start_seconds": 0.0},
-    {"id": "s2", "order": 2, "text": "Add the tea leaves and boil.",
-     "cue": "jab tak rang achha gehra na ho jaye", "from_segments": [4, 7], "start_seconds": 21.3}
+    {"id": "s1", "text": "Put the water on high heat with the crushed ginger and cardamom.",
+     "cue": null, "note": null, "from_segments": [1, 3], "start_seconds": 0.0},
+    {"id": "s2", "text": "Add the tea leaves and boil.",
+     "cue": "jab tak rang achha gehra na ho jaye", "note": "Don't let it boil over.", "from_segments": [4, 7], "start_seconds": 21.3}
   ],
-  "notes": [
-    {"id": "n1", "text": "Tulsi leaves are a nice addition in winter.", "from_segments": [5]}
-  ],
+  "notes": "Dadi makes this every morning; stronger in winter.",
   "questions": [
-    {"id": "q1", "text": "How much ginger?", "about": "i2", "fills": "amount",
-     "reason": "underspecified", "answer": null, "state": "open"}
+    {"id": "q1", "text": "How much ginger?", "about": "i2", "answer": null},
+    {"id": "q2", "text": "How many tulsi leaves, if you add them?", "about": "i3", "answer": null}
   ]
 }
 ```
@@ -188,22 +189,25 @@ Things to know:
 Field rules:
 
 - `amount` is one string as a cook would write it ("2 tsp", "1.5 cups"), or `null` when unknown. Do not split it into number and unit.
-- `certain` is `false` whenever `amount` is `null` or came from a low-confidence word.
+- `note` (on every ingredient and step) and `notes` (one for the whole recipe) are free text, or `null`. Never a blank string. Tips, warnings, stories, variations and serving ideas go here.
+- An optional ingredient is a normal ingredient whose `note` starts with "Optional".
+- Steps are in cooking order: the list position is the order. There is no `order` field.
 - `cue` holds a doneness cue in the speaker's own words, unchanged. It is `null` when the step has a plain time or no cue.
-- `from_segments` lists the segment ids the line came from. It must not be empty.
+- `from_segments` (ingredients and steps) lists the segment ids the item came from. It must not be empty.
 - `start_seconds` is the start time of the earliest segment in `from_segments`. Code fills this in `check.py`; the model does not.
 - `about` is the id of an ingredient or step, or `null` for a general question.
-- `fills` is `"amount"` (the answer replaces that ingredient's amount) or `"note"` (the answer is appended to notes).
-- `reason` is one of `underspecified`, `unsaid`, `misheard`.
-- `state` is `open` on creation. The backend later sets `answered` or `skipped`.
+- A question is open while `answer` is `null`. The answer to a question about an ingredient whose `amount` is `null` becomes that amount; any other answer is added to the recipe `notes`.
+- Removed in v2: `optional`, `certain`, `order`, the `Note` objects (`n1`...), and the question's `fills`, `reason`, `state`. Any of them is now an unknown key and rejected.
 
 Rules `check.py` must enforce in code:
 
-- Every `about` id exists.
-- Every ingredient with `amount: null` has exactly one open question about it.
+- Ids are unique within ingredients, steps and questions.
+- Every `about` id is an ingredient or step id.
+- Every ingredient with `amount: null` has exactly one question about it.
 - Every `from_segments` id exists and belongs to a `main` speaker segment.
-- `order` values are 1..N with no gaps.
-- Compute `start_seconds` for every step.
+- Compute `start_seconds` for every step. Keep every list in the draft's order.
+
+Not checked in code: that a low-confidence word affecting an amount or ingredient got a question (the model translates words, so code cannot tell). The prompt (rule 8) and evals cover it.
 
 `tests/fixtures/recipe_file.json` is the single source of truth for this shape. The frontend and backend tests use the same file. If you change the shape, update the fixture, `schema.py` and this section in the same change.
 
@@ -223,13 +227,13 @@ Never write a recipe file on failure.
 Keep the prompt in `agent/prompts/extract.py` as one constant. It must state these rules, each in a plain sentence:
 
 1. Only the `main` speaker gives instructions. Lines from `other` are never steps or ingredients.
-2. A vague or missing amount stays `null`, is marked uncertain and gets a question. Never invent a number.
+2. A vague or missing amount stays `null` and gets a question. Never invent a number.
 3. A doneness cue (colour, smell, texture, sound, number of boils) is copied into `cue` in the speaker's words.
-4. A step is placed where it happened, not where it was mentioned.
-5. When the speaker corrects herself, keep only the correction.
-6. Drop tangents. Put tips and warnings in `notes`. Mark optional items `optional: true`.
-7. A step that is only implied, never told, gets a question with reason `unsaid`.
-8. A word listed in `low_confidence_words` that affects an amount or ingredient gets a question with reason `misheard`.
+4. A step is placed where it happened, not where it was mentioned (list order is cooking order).
+5. When the speaker corrects herself, keep only the correction, without the superseded value ("butter", not "butter, not oil").
+6. Drop tangents. Put tips, warnings, stories and variations in `notes` or in a step's or ingredient's `note`. An optional item is an ingredient whose `note` starts "Optional".
+7. A step or ingredient that is needed but never said gets a question.
+8. A word listed in `low_confidence_words` that affects an amount or ingredient gets a question.
 9. Write step text and questions in simple English. Keep cues and dish names as spoken.
 10. If the segments contain no cooking instructions, say so instead of producing a recipe.
 

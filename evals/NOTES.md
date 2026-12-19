@@ -2,7 +2,7 @@
 
 **What it is for:** The only reliable way to tell whether a prompt change made recipes better or worse. Run by hand, not in the test suite.
 **Status: ON** (since 2026-12-18). Dataset pipeline in `evals/dataset/`; scoring harness `evals/run.py` (rule-based).
-**Owner:** _unassigned_ · **Last updated:** 2026-12-18
+**Owner:** _unassigned_ · **Last updated:** 2026-12-19
 
 ## Instructions for agents
 
@@ -52,7 +52,8 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 What other folders need to know about this one.
 
 - **Dataset:** `evals/dataset/release/v1/clips.jsonl` — output — 12 clips (dev 8, holdout C06 C07 C09 C12), 45 labels, 13 expected questions — stable
-- **Latest score:** _TBD_ (each measure, the date, and the agent version or commit)
+- **Latest score:** 2026-12-19, dev split, `nvidia/nemotron-3.5-super-vl:free` via OpenRouter, run `evals/runs/20261219T080951Z.json`, **scored with the v1 scorer** (recipe schema v1): labels 26/31, expected questions 7/8, false alarms 1 (clean control 0), ingredients 54/55, amounts 54/55, steps 55/59, order 158/160 (tau 0.97), riya violations 0, failures 0/8, needs judge 2. Known scorer bug in it: C05-L2 missed on "butter, not oil" (fixed in the v2 scorer)
+- **Recipe schema:** scorer reads schema v2 (`agent/schema.py`); rules in `evals/README.md` "Matching rules"
 - **Change since last run:** _TBD_ (gains and drops, with the cases that moved)
 - **Run command:** `agent/.venv/bin/python -m evals.run` (dev split; `--fake` = perfect output, no model; results in `evals/runs/`, gitignored)
 - **Cases:** `evals/cases/C01..C12/{segments,truth,labels}.json`, built by `python -m evals.build_cases` (`--check` to verify)
@@ -77,6 +78,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-19 · Scorer for recipe v2
+- Did: `score.py` reads schema v2: order = list position; notes = recipe `notes` + ingredient/step `note`; `is_amount_question` (about a null-amount ingredient, or how-much words) replaces `fills`
+- Did: `mark_optional` passes on note "optional" or item only in notes (not in steps); `move_to_notes` reads all notes; `drop` fails on any note (dataset: "nothing ... in notes"); excused = optional null-amount (note or truth)
+- Did: bug fix C05-L2: superseded item under a negation ("butter, not oil", "instead of oil", "oil nahi") is not a use (`used_not_negated`), regression test with the real-run step
+- Did: `fake.py` writes v2 (note "Optional.", joined notes, no order/fills); fake --split all still 45/45, 13/13, 0 FA, 85/85, 93/93, tau 1.00, 0 judge; dataset and `evals/cases/` unchanged
+- Open: rerun the real dev baseline once the agent emits v2 (the v1 run file cannot be rescored as-is)
 
 ### 2026-12-18 · Hearing (Transcribe) eval
 - Did: `evals/hearing/`: normalise (Devanagari → Roman, phonetic keys), score (5 metrics), terms.json (168 critical terms), run CLI, perfect-hearing fake
