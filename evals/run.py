@@ -67,6 +67,34 @@ def select_cases(split: str, ids: list[str] | None) -> list[Path]:
     return chosen
 
 
+DEFAULT_WORKERS = 4  # OpenRouter free: 20 requests/min; Fish: 5 concurrent requests
+
+
+def positive_int(text: str) -> int:
+    """argparse type. Cases: "1".."N" -> int; "0", "-1", "x" -> ArgumentTypeError."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a whole number >= 1, got {text!r}")
+    return value
+
+
+def run_parallel(fn, items: list, workers: int) -> list:
+    """fn over items with up to `workers` threads; results in input order.
+
+    Cases: workers 1 -> plain loop (same thread); workers > 1 -> thread pool, order kept;
+    fn raises -> the exception propagates (per-item failures are caught inside fn).
+    """
+    if workers <= 1 or len(items) <= 1:
+        return [fn(x) for x in items]
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(fn, items))
+
+
 def run_pipeline(case: dict) -> tuple[dict | None, str | None, str | None]:
     """-> (recipe dict, failure reason, error detail). Imports the agent lazily.
 
@@ -164,6 +192,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cases", help="comma-separated case ids within the split (holdout ids need --split holdout|all)")
     ap.add_argument("--out", help="run file (default evals/runs/<timestamp>.json)")
     ap.add_argument("--fake", action="store_true", help="score a perfect recipe built from truth; no model")
+    ap.add_argument("--workers", type=positive_int, default=DEFAULT_WORKERS,
+                    help=f"cases run at once (default {DEFAULT_WORKERS}; OpenRouter free allows 20 requests/min)")
     args = ap.parse_args(argv)
 
     ids = [c.strip() for c in args.cases.split(",") if c.strip()] if args.cases else None
@@ -178,8 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(args.out) if args.out else ROOT / "runs" / f"{stamp}{'-fake' if args.fake else ''}.json"
 
-    results, scores = [], []
-    for d in dirs:
+    def one(d: Path) -> dict:
         case = load_case(d)
         t0 = time.monotonic()
         if args.fake:
@@ -188,11 +217,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             recipe, failure, detail = run_pipeline(case)
         secs = time.monotonic() - t0
-        s = score_case(recipe, failure, case)
-        scores.append(s)
-        results.append({"case_id": case["id"], "seconds": round(secs, 2), "failure": failure,
-                        "failure_detail": detail, "recipe": recipe, "score": s})
         print(f"{case['id']}: {'FAILED ' + failure if failure else 'ok'} ({secs:.1f}s)", file=sys.stderr)
+        return {"case_id": case["id"], "seconds": round(secs, 2), "failure": failure,
+                "failure_detail": detail, "recipe": recipe, "score": score_case(recipe, failure, case)}
+
+    results = run_parallel(one, dirs, args.workers)
+    scores = [r["score"] for r in results]
 
     agg = aggregate(scores)
     table = format_table(agg, scores)

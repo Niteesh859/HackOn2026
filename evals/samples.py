@@ -19,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+from evals.run import DEFAULT_WORKERS, positive_int, run_parallel
+
 ROOT = Path(__file__).resolve().parent
 CLIPS = ROOT / "dataset" / "release" / "v1" / "clips.jsonl"
 AUDIO = ROOT / "dataset" / "release" / "v1"
@@ -107,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--split", choices=list(SPLITS), default="dev")
     ap.add_argument("--cases", help="comma-separated clip ids within the split")
     ap.add_argument("--out", help="output folder (default evals/samples/<UTC date>)")
+    ap.add_argument("--workers", type=positive_int, default=DEFAULT_WORKERS, help="clips run at once (Fish allows 5)")
     args = ap.parse_args(argv)
     try:
         clips = load_clips(args.split, args.cases.split(",") if args.cases else None)
@@ -128,11 +131,14 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"model: {model}; {len(clips)} clip(s) -> {out_dir}")
     parts = [f"# Pipeline samples ({dt.date.today().isoformat()}, model `{model}`, hearing Fish Audio)", ""]
-    for clip in clips:
+    def one(clip: dict) -> dict:
         record = run_clip(clip)
-        (out_dir / f"{clip['id']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         status = record.get("failure") or f"ok, {len(record['recipe']['questions'])} question(s)"
         print(f"{clip['id']} ({clip['split']}): {status} ({record['seconds']}s)")
+        return record
+
+    for clip, record in zip(clips, run_parallel(one, clips, args.workers)):
+        (out_dir / f"{clip['id']}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         parts.append(render(clip["id"], clip["dish"], record))
     (out_dir / "README.md").write_text("\n".join(parts), encoding="utf-8")
     print(f"wrote {out_dir / 'README.md'}")

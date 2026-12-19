@@ -187,3 +187,38 @@ def test_bad_split_flag_exits_2():
 def test_pct_zero_denominator():
     assert run._pct(0, 0) == "0/0"
     assert run._pct(3, 4) == "3/4 (75%)"
+
+
+# --- --workers (parallel cases) ---
+
+def test_run_parallel_keeps_order_and_uses_threads():
+    import threading
+    import time as _t
+
+    from evals.run import run_parallel
+    seen = set()
+
+    def fn(x):
+        seen.add(threading.get_ident())
+        _t.sleep(0.02 * (5 - x))  # later items finish first
+        return x * 10
+    assert run_parallel(fn, [1, 2, 3, 4], 4) == [10, 20, 30, 40]
+    assert len(seen) > 1
+    assert run_parallel(fn, [1, 2], 1) == [10, 20]
+
+
+def test_run_parallel_propagates_errors():
+    from evals.run import run_parallel
+
+    def fn(x):
+        raise RuntimeError("boom")
+    with pytest.raises(RuntimeError):
+        run_parallel(fn, [1, 2], 2)
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "x"])
+def test_workers_must_be_positive(bad):
+    from evals import run as run_mod
+    with pytest.raises(SystemExit) as e:
+        run_mod.main(["--fake", "--workers", bad])
+    assert e.value.code == 2
