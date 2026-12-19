@@ -10,6 +10,21 @@ Cases:
 - TRANSCRIBE_MAX_SPEAKERS unset or blank -> 2; whole number 2..30 -> int; else -> ConfigError
 - TRANSCRIBE_POLL_SECONDS unset or blank -> 5.0; TRANSCRIBE_TIMEOUT_SECONDS unset or blank -> 840.0;
   either one not a number, nan/inf, zero or negative -> ConfigError
+- MODEL_PROVIDER unset or blank -> "openrouter"; "openrouter" or "bedrock" -> kept; anything else
+  (case matters) -> ConfigError when settings are loaded
+- OPENROUTER_API_KEY, OPENROUTER_MODEL unset or blank -> None; settings still load;
+  require_openrouter_key() / require_model_id() raise ConfigError when a model is built
+- OPENROUTER_BASE_URL unset or blank -> "https://openrouter.ai/api/v1"; set -> kept (trailing "/" dropped);
+  not starting with http:// or https:// -> ConfigError
+- require_model_id() -> BEDROCK_MODEL_ID for provider bedrock, OPENROUTER_MODEL for openrouter;
+  the error names the env var for the active provider
+- HEAR_PROVIDER unset or blank -> "fish_audio"; "fish_audio" or "transcribe" -> kept; else -> ConfigError
+- FISH_AUDIO_API_KEY unset or blank -> None; require_fish_key() raises ConfigError
+- FISH_ASR_LANGUAGE unset or blank -> None (Fish auto-detects the language); set -> kept as a hint
+- FISH_ASR_MODEL unset or blank -> "transcribe-2-pro" (Fish bills a missing/unknown model header as the retired
+  transcribe-1, so the id is always sent explicitly); set -> kept
+- FISH_TIMEOUT_SECONDS unset or blank -> 900 (Fish suggests ~15 min for long audio); not a finite number > 0 -> ConfigError
+  (Fish docs: optional ISO 639-1 hint such as `en`; detection is automatic either way, unknown hints are ignored)
 - surrounding whitespace on any value -> stripped
 - nothing fails at import time
 - load_env_file(): repo-root .env read for local runs only; real env vars always win
@@ -19,7 +34,7 @@ from __future__ import annotations
 
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 
 DEFAULT_ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
@@ -31,6 +46,14 @@ TRANSCRIBE_LANGUAGE_OPTIONS = ("hi-IN", "en-IN")
 # multi-language list, and batch language id combines with any other feature (diarization incl.).
 TRANSCRIBE_LANGUAGE_MODES = ("multi", "identify") + TRANSCRIBE_LANGUAGE_OPTIONS
 MAX_SPEAKERS_RANGE = (2, 30)  # botocore MaxSpeakers shape: min 2, max 30
+
+# Extraction model host. OpenRouter is the default (free `:free` models, no AWS plan needed);
+# Bedrock stays as the second provider.
+MODEL_PROVIDERS = ("openrouter", "bedrock")
+DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"  # openrouter.ai/docs/quickstart
+# Speech to text. Fish Audio ASR is the default; Amazon Transcribe stays as the second provider.
+HEAR_PROVIDERS = ("fish_audio", "transcribe")
+DEFAULT_FISH_ASR_MODEL = "transcribe-2-pro"  # Fish ASR model header (docs.fish.audio pricing page)
 
 
 class ConfigError(RuntimeError):
@@ -49,17 +72,51 @@ class Settings:
     transcribe_max_speakers: int = 2
     transcribe_poll_seconds: float = 5.0
     transcribe_timeout_seconds: float = 840.0  # fits the 15-min Lambda (spec §6) with room for steps 2-4
+    model_provider: str = "openrouter"
+    openrouter_api_key: str | None = None
+    openrouter_model: str | None = None
+    openrouter_base_url: str = DEFAULT_OPENROUTER_BASE_URL
+    hear_provider: str = "fish_audio"
+    fish_audio_api_key: str | None = None
+    fish_asr_language: str | None = None
+    fish_asr_model: str = DEFAULT_FISH_ASR_MODEL
+    fish_timeout_seconds: float = 900.0
+
+    def __repr__(self) -> str:
+        # never print API keys (logs, test failures)
+        hidden = {"openrouter_api_key", "fish_audio_api_key"}
+        parts = ", ".join(
+            f"{f.name}={'***' if f.name in hidden and getattr(self, f.name) else repr(getattr(self, f.name))}"
+            for f in fields(self)
+        )
+        return f"Settings({parts})"
 
     def require_model_id(self) -> str:
-        """Return the model id.
+        """Return the model id for the active provider.
 
         Cases:
-        - set -> returned
-        - None or "" -> ConfigError
+        - provider bedrock, BEDROCK_MODEL_ID set -> returned; None or "" -> ConfigError naming BEDROCK_MODEL_ID
+        - provider openrouter, OPENROUTER_MODEL set -> returned; None or "" -> ConfigError naming OPENROUTER_MODEL
         """
-        if not self.bedrock_model_id:
-            raise ConfigError("BEDROCK_MODEL_ID is not set; put the Bedrock inference-profile id in the repo-root .env or export it")
-        return self.bedrock_model_id
+        if self.model_provider == "bedrock":
+            if not self.bedrock_model_id:
+                raise ConfigError("BEDROCK_MODEL_ID is not set; put the Bedrock inference-profile id in the repo-root .env or export it")
+            return self.bedrock_model_id
+        if not self.openrouter_model:
+            raise ConfigError("OPENROUTER_MODEL is not set; put an OpenRouter model id (e.g. one ending in :free) in the repo-root .env or export it")
+        return self.openrouter_model
+
+    def require_openrouter_key(self) -> str:
+        """Cases: OPENROUTER_API_KEY set -> returned; None or "" -> ConfigError."""
+        if not self.openrouter_api_key:
+            raise ConfigError("OPENROUTER_API_KEY is not set; put your OpenRouter key in the repo-root .env or export it")
+        return self.openrouter_api_key
+
+    def require_fish_key(self) -> str:
+        """Cases: FISH_AUDIO_API_KEY set -> returned; None or "" -> ConfigError."""
+        if not self.fish_audio_api_key:
+            raise ConfigError("FISH_AUDIO_API_KEY is not set; put your Fish Audio key in the repo-root .env or export it")
+        return self.fish_audio_api_key
 
 
 def _clean(name: str) -> str | None:
@@ -117,6 +174,24 @@ def _positive_seconds(name: str, raw: str | None, default: float) -> float:
     return value
 
 
+def _choice(name: str, raw: str | None, options: tuple[str, ...]) -> str:
+    """Cases: None -> options[0] (the default); one of options -> kept; else -> ConfigError naming the env var."""
+    if raw is None:
+        return options[0]
+    if raw not in options:
+        raise ConfigError(f"{name} must be one of {', '.join(options)}, got {raw!r}")
+    return raw
+
+
+def _base_url(raw: str | None) -> str:
+    """Cases: None -> DEFAULT_OPENROUTER_BASE_URL; http(s) URL -> kept without trailing "/"; else -> ConfigError."""
+    if raw is None:
+        return DEFAULT_OPENROUTER_BASE_URL
+    if not raw.startswith(("https://", "http://")):
+        raise ConfigError(f"OPENROUTER_BASE_URL must start with https:// or http://, got {raw!r}")
+    return raw.rstrip("/")
+
+
 def load() -> Settings:
     """Read the settings from the environment now (not cached, so tests can monkeypatch env).
 
@@ -131,6 +206,15 @@ def load() -> Settings:
         transcribe_max_speakers=_max_speakers(_clean("TRANSCRIBE_MAX_SPEAKERS")),
         transcribe_poll_seconds=_positive_seconds("TRANSCRIBE_POLL_SECONDS", _clean("TRANSCRIBE_POLL_SECONDS"), 5.0),
         transcribe_timeout_seconds=_positive_seconds("TRANSCRIBE_TIMEOUT_SECONDS", _clean("TRANSCRIBE_TIMEOUT_SECONDS"), 840.0),
+        model_provider=_choice("MODEL_PROVIDER", _clean("MODEL_PROVIDER"), MODEL_PROVIDERS),
+        openrouter_api_key=_clean("OPENROUTER_API_KEY"),
+        openrouter_model=_clean("OPENROUTER_MODEL"),
+        openrouter_base_url=_base_url(_clean("OPENROUTER_BASE_URL")),
+        hear_provider=_choice("HEAR_PROVIDER", _clean("HEAR_PROVIDER"), HEAR_PROVIDERS),
+        fish_audio_api_key=_clean("FISH_AUDIO_API_KEY"),
+        fish_asr_language=_clean("FISH_ASR_LANGUAGE"),
+        fish_asr_model=_clean("FISH_ASR_MODEL") or DEFAULT_FISH_ASR_MODEL,
+        fish_timeout_seconds=_positive_seconds("FISH_TIMEOUT_SECONDS", _clean("FISH_TIMEOUT_SECONDS"), 900.0),
     )
 
 
