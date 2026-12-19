@@ -118,7 +118,7 @@
       {
         "id": "i3",
         "name": "turmeric",
-        "amount": "quarter teaspoon",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           1
@@ -127,7 +127,7 @@
       {
         "id": "i4",
         "name": "onion",
-        "amount": "2 tablespoon",
+        "amount": "2 tablespoons",
         "note": null,
         "from_segments": [
           4
@@ -154,7 +154,7 @@
       {
         "id": "i7",
         "name": "carom seeds",
-        "amount": "quarter teaspoon",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           8
@@ -168,21 +168,12 @@
         "from_segments": [
           11
         ]
-      },
-      {
-        "id": "i9",
-        "name": "water",
-        "amount": null,
-        "note": null,
-        "from_segments": [
-          6
-        ]
       }
     ],
     "steps": [
       {
         "id": "s1",
-        "text": "Put the gram flour in a bowl.",
+        "text": "Put 1 cup gram flour in a bowl.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -192,7 +183,7 @@
       },
       {
         "id": "s2",
-        "text": "Mix the carom seeds into the gram flour first.",
+        "text": "Add 0.25 teaspoon carom seeds to the gram flour.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -202,7 +193,7 @@
       },
       {
         "id": "s3",
-        "text": "Add salt and turmeric.",
+        "text": "Add salt and 0.25 teaspoon turmeric to the bowl.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -212,7 +203,7 @@
       },
       {
         "id": "s4",
-        "text": "Add the onion, chopped green chili, and coriander.",
+        "text": "Add 2 tablespoons onion, 1 chopped green chili, and 1 tablespoon coriander to the batter.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -233,7 +224,7 @@
       },
       {
         "id": "s6",
-        "text": "Cover the batter and keep it for 5 minutes.",
+        "text": "Cover the batter and keep for 5 minutes.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -253,7 +244,7 @@
       },
       {
         "id": "s8",
-        "text": "Add a little oil.",
+        "text": "Add a little oil to the tawa.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -263,7 +254,7 @@
       },
       {
         "id": "s9",
-        "text": "Spread a quarter round of batter.",
+        "text": "Spread a quarter round of batter on the tawa.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -290,29 +281,37 @@
           11
         ],
         "start_seconds": 43.44
+      },
+      {
+        "id": "s12",
+        "text": "Serve hot immediately.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          11
+        ],
+        "start_seconds": 43.44
       }
     ],
-    "notes": "Makes 4 chilas. Eat hot immediately.",
+    "notes": "Makes 4 chilas.",
     "questions": [
       {
         "id": "q1",
-        "text": "How much salt should be added?",
+        "text": "How much salt should be added to the batter?",
         "about": "i2",
         "answer": null
       },
       {
         "id": "q2",
-        "text": "How much oil should be added?",
+        "text": "How much oil should be added to the tawa?",
         "about": "i8",
-        "answer": null
-      },
-      {
-        "id": "q3",
-        "text": "How much water is needed for the batter?",
-        "about": "i9",
         "answer": null
       }
     ]
   },
-  "seconds": 111.4
+  "seconds": 142.2,
+  "timing": {
+    "hear_prepare": 7.46,
+    "extract_check": 134.77
+  }
 }

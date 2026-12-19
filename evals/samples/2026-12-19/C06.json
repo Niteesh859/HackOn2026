@@ -95,7 +95,7 @@
   "recipe": {
     "schema_version": 2,
     "recipe_id": "sample-C06",
-    "title": "dal",
+    "title": "तड़का",
     "ingredients": [
       {
         "id": "i1",
@@ -108,7 +108,7 @@
       },
       {
         "id": "i2",
-        "name": "cumin",
+        "name": "cumin seeds",
         "amount": "1 teaspoon",
         "note": null,
         "from_segments": [
@@ -118,7 +118,7 @@
       {
         "id": "i3",
         "name": "asafoetida",
-        "amount": "1 pinch",
+        "amount": "a pinch",
         "note": null,
         "from_segments": [
           7
@@ -145,7 +145,7 @@
       {
         "id": "i6",
         "name": "red chili powder",
-        "amount": "half teaspoon",
+        "amount": "0.5 teaspoon",
         "note": null,
         "from_segments": [
           2
@@ -153,7 +153,7 @@
       },
       {
         "id": "i7",
-        "name": "dal",
+        "name": "lentils",
         "amount": "2 cups",
         "note": null,
         "from_segments": [
@@ -166,7 +166,7 @@
         "id": "s1",
         "text": "Heat 1 tablespoon ghee in a small pan.",
         "cue": null,
-        "note": "Use ghee, not oil; oil does not give the same taste.",
+        "note": "Use ghee only; oil does not give the right taste.",
         "from_segments": [
           4
         ],
@@ -174,7 +174,7 @@
       },
       {
         "id": "s2",
-        "text": "Add 1 teaspoon cumin.",
+        "text": "Add 1 teaspoon cumin seeds.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -184,8 +184,8 @@
       },
       {
         "id": "s3",
-        "text": "Add 1 pinch asafoetida, then add 4 chopped garlic cloves and fry until the raw smell goes and the color turns golden.",
-        "cue": "raw smell चली ना जाए और color golden ना हो जाए",
+        "text": "Add a pinch asafoetida.",
+        "cue": null,
         "note": null,
         "from_segments": [
           7
@@ -194,17 +194,28 @@
       },
       {
         "id": "s4",
-        "text": "Add 2 dried red chilies, turn off the gas, and add half teaspoon red chili powder.",
-        "cue": null,
-        "note": "Add the red chili powder only after turning off the gas, not before.",
+        "text": "Add 4 chopped garlic cloves and fry until the raw smell goes and the color turns golden.",
+        "cue": "raw smell चली ना जाए और color golden ना हो जाए",
+        "note": null,
         "from_segments": [
-          10
+          7
         ],
-        "start_seconds": 43.28
+        "start_seconds": 31.92
       },
       {
         "id": "s5",
-        "text": "Pour this tempering over 2 cups dal.",
+        "text": "Add 2 dried red chilies, turn off the gas, and add 0.5 teaspoon red chili powder.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          2,
+          10
+        ],
+        "start_seconds": 3.76
+      },
+      {
+        "id": "s6",
+        "text": "Pour this tadka over 2 cups lentils.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -213,8 +224,19 @@
         "start_seconds": 51.2
       }
     ],
-    "notes": "Tempering is the soul of dal. The cook's grandmother used to make ghee at home, and its fragrance spread through the whole neighborhood.",
-    "questions": []
+    "notes": null,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How were the 2 cups of lentils cooked before the tadka was poured over them?",
+        "about": "i7",
+        "answer": null
+      }
+    ]
   },
-  "seconds": 182.7
+  "seconds": 114.8,
+  "timing": {
+    "hear_prepare": 6.73,
+    "extract_check": 108.11
+  }
 }

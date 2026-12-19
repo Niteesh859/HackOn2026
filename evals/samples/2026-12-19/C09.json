@@ -45,7 +45,7 @@
       {
         "id": "i2",
         "name": "ghee",
-        "amount": "quarter cup",
+        "amount": "0.25 cups",
         "note": null,
         "from_segments": [
           1
@@ -54,7 +54,7 @@
       {
         "id": "i3",
         "name": "semolina",
-        "amount": "half cup",
+        "amount": "0.5 cups",
         "note": null,
         "from_segments": [
           1
@@ -63,8 +63,8 @@
       {
         "id": "i4",
         "name": "sugar",
-        "amount": "half cup",
-        "note": null,
+        "amount": "0.5 cups",
+        "note": "Equal to semolina.",
         "from_segments": [
           2,
           3
@@ -73,7 +73,7 @@
       {
         "id": "i5",
         "name": "cardamom powder",
-        "amount": "quarter teaspoon",
+        "amount": "0.25 tsp",
         "note": null,
         "from_segments": [
           3
@@ -83,7 +83,7 @@
         "id": "i6",
         "name": "cashews",
         "amount": "8",
-        "note": "cut",
+        "note": "chopped",
         "from_segments": [
           3
         ]
@@ -92,7 +92,7 @@
     "steps": [
       {
         "id": "s1",
-        "text": "Put 1.5 cups water to heat on another burner.",
+        "text": "Heat 1.5 cups water on another burner.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -102,9 +102,9 @@
       },
       {
         "id": "s2",
-        "text": "Heat quarter cup ghee in a pan on low flame. Add half cup semolina and keep stirring without stopping until the color turns golden and a roasted smell comes.",
-        "cue": "color golden ना हो जाए और roasted खुशबू ना आने लगे",
-        "note": "Don't look at the clock, look at the color.",
+        "text": "Heat 0.25 cups ghee in a kadhai on low flame.",
+        "cue": null,
+        "note": null,
         "from_segments": [
           1
         ],
@@ -112,6 +112,16 @@
       },
       {
         "id": "s3",
+        "text": "Add 0.5 cups semolina and keep stirring without stopping until the color turns golden and a roasted smell comes.",
+        "cue": "color golden ना हो जाए और roasted खुशबू ना आने लगे",
+        "note": "Don't watch the clock, watch the color.",
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s4",
         "text": "Add the hot water slowly and keep stirring non-stop for 2 minutes.",
         "cue": null,
         "note": null,
@@ -121,8 +131,8 @@
         "start_seconds": 0.0
       },
       {
-        "id": "s4",
-        "text": "Add half cup sugar.",
+        "id": "s5",
+        "text": "Add 0.5 cups sugar.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -132,8 +142,8 @@
         "start_seconds": 29.68
       },
       {
-        "id": "s5",
-        "text": "Cook until the halwa starts leaving the sides of the pan and ghee starts showing.",
+        "id": "s6",
+        "text": "Cook until the halwa leaves the sides of the kadhai and ghee starts to show.",
         "cue": "हलवा कढ़ाई के sides ना छोड़ने लगे और घी उभर ना दिखने लगे",
         "note": null,
         "from_segments": [
@@ -142,8 +152,18 @@
         "start_seconds": 34.16
       },
       {
-        "id": "s6",
-        "text": "Add quarter teaspoon cardamom powder and 8 cut cashews, then turn off the gas.",
+        "id": "s7",
+        "text": "Add 0.25 tsp cardamom powder and 8 chopped cashews.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 34.16
+      },
+      {
+        "id": "s8",
+        "text": "Turn off the gas. Serve hot, don't let it cool.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -152,8 +172,12 @@
         "start_seconds": 34.16
       }
     ],
-    "notes": "Eat hot, don't let it cool.",
+    "notes": "Ready in 15 minutes.",
     "questions": []
   },
-  "seconds": 72.3
+  "seconds": 119.4,
+  "timing": {
+    "hear_prepare": 6.01,
+    "extract_check": 113.35
+  }
 }

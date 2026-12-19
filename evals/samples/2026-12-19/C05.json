@@ -20,7 +20,7 @@
       {
         "id": "i1",
         "name": "eggs",
-        "amount": "2 eggs",
+        "amount": "2",
         "note": null,
         "from_segments": [
           1
@@ -30,7 +30,7 @@
         "id": "i2",
         "name": "onion",
         "amount": "2 tablespoon",
-        "note": null,
+        "note": "finely chopped",
         "from_segments": [
           1
         ]
@@ -47,8 +47,8 @@
       {
         "id": "i4",
         "name": "green chili",
-        "amount": "1 green chili",
-        "note": null,
+        "amount": "1",
+        "note": "cut",
         "from_segments": [
           1
         ]
@@ -65,7 +65,7 @@
       {
         "id": "i6",
         "name": "black pepper",
-        "amount": "quarter teaspoon",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           1
@@ -73,7 +73,7 @@
       },
       {
         "id": "i7",
-        "name": "coriander",
+        "name": "coriander leaves",
         "amount": "1 tablespoon",
         "note": null,
         "from_segments": [
@@ -103,7 +103,7 @@
       },
       {
         "id": "s2",
-        "text": "Add onion, tomato, green chili, salt, black pepper and coriander to the bowl.",
+        "text": "Add onion, tomato, and green chili to the bowl.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -113,9 +113,9 @@
       },
       {
         "id": "s3",
-        "text": "Beat with a fork for 30 seconds.",
+        "text": "Add salt, black pepper, and coriander leaves.",
         "cue": null,
-        "note": "Beat quickly without stopping.",
+        "note": null,
         "from_segments": [
           1
         ],
@@ -123,7 +123,7 @@
       },
       {
         "id": "s4",
-        "text": "Heat the pan and add 1 teaspoon butter.",
+        "text": "Beat with a fork for 30 seconds, moving quickly without stopping.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -133,7 +133,7 @@
       },
       {
         "id": "s5",
-        "text": "Pour the egg mixture into the pan and spread it by rotating the pan.",
+        "text": "Heat the pan and add 1 teaspoon butter.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -143,7 +143,7 @@
       },
       {
         "id": "s6",
-        "text": "Keep the flame medium, not high. Do not stir with a spoon; just leave it.",
+        "text": "When the butter melts, add the egg mixture and spread it by rotating the pan.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -153,8 +153,8 @@
       },
       {
         "id": "s7",
-        "text": "Flip when the edges turn golden and the top no longer looks wet.",
-        "cue": "जब edges golden हो जाएं और ऊपर से गीला ना दिखे",
+        "text": "Keep the flame medium, not high. Do not stir with a spoon; leave it.",
+        "cue": null,
         "note": null,
         "from_segments": [
           1
@@ -163,6 +163,16 @@
       },
       {
         "id": "s8",
+        "text": "Flip the omelette.",
+        "cue": "जब edges golden हो जाएं और ऊपर से गीला ना दिखे",
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s9",
         "text": "Cook the other side for 30 seconds.",
         "cue": null,
         "note": null,
@@ -172,8 +182,8 @@
         "start_seconds": 0.0
       },
       {
-        "id": "s9",
-        "text": "Remove onto a plate and eat hot.",
+        "id": "s10",
+        "text": "Remove to a plate and eat hot.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -182,7 +192,7 @@
         "start_seconds": 0.0
       }
     ],
-    "notes": "It takes about 5 minutes. Watch carefully.",
+    "notes": null,
     "questions": [
       {
         "id": "q1",
@@ -192,5 +202,9 @@
       }
     ]
   },
-  "seconds": 71.9
+  "seconds": 102.1,
+  "timing": {
+    "hear_prepare": 6.05,
+    "extract_check": 96.04
+  }
 }

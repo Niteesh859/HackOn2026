@@ -8,7 +8,7 @@
       "speaker": "main",
       "start": 0.0,
       "end": 14.8,
-      "text": "अच्छा बेटा, चाय सीखनी है ना? देखो, पतीले में डेढ़ कप पानी रखा है मैंने। तुम्हारे दादा जी को मेरी चाय इतनी पसंद थी, सुबह 5 बजे उठ के मांगते थे। सोचो।",
+      "text": "अच्छा बेटा, चाय सीखनी है ना? देखो, पतीले में डेढ़ कप पानी रखा है मैंने। तुम्हारे दादाजी को मेरी चाय इतनी पसंद थी, सुबह 5 बजे उठ के मांगते थे। सोचो।",
       "low_confidence_words": []
     },
     {
@@ -92,15 +92,6 @@
       },
       {
         "id": "i2",
-        "name": "tea leaves",
-        "amount": "2 tsp",
-        "note": null,
-        "from_segments": [
-          3
-        ]
-      },
-      {
-        "id": "i3",
         "name": "ginger",
         "amount": "1 inch",
         "note": null,
@@ -109,9 +100,18 @@
         ]
       },
       {
-        "id": "i4",
+        "id": "i3",
         "name": "cardamom",
         "amount": "2",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "tea leaves",
+        "amount": "2 small spoons",
         "note": null,
         "from_segments": [
           3
@@ -128,20 +128,21 @@
       },
       {
         "id": "i6",
-        "name": "sugar",
+        "name": "basil leaves",
         "amount": null,
-        "note": null,
+        "note": "Optional. Sometimes added; good in winter, but not necessary.",
         "from_segments": [
-          7
+          5
         ]
       },
       {
         "id": "i7",
-        "name": "tulsi leaves",
+        "name": "sugar",
         "amount": null,
-        "note": "Optional. Sometimes added; good in winter, not necessary.",
+        "note": null,
         "from_segments": [
-          5
+          7,
+          8
         ]
       }
     ],
@@ -158,7 +159,7 @@
       },
       {
         "id": "s2",
-        "text": "Add 1 inch crushed ginger and 2 cardamom to the water.",
+        "text": "Add 1 inch of crushed ginger and 2 cardamom to the water at the start.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -168,7 +169,7 @@
       },
       {
         "id": "s3",
-        "text": "Boil the water.",
+        "text": "Heat the water until it boils.",
         "cue": "पानी उबल गया",
         "note": null,
         "from_segments": [
@@ -178,7 +179,7 @@
       },
       {
         "id": "s4",
-        "text": "Add 2 tsp tea leaves.",
+        "text": "Add 2 small spoons of tea leaves.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -188,7 +189,7 @@
       },
       {
         "id": "s5",
-        "text": "Boil for 2 minutes, then add 1 cup milk.",
+        "text": "Boil for 2 minutes, then add 1 cup of milk.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -198,17 +199,18 @@
       },
       {
         "id": "s6",
-        "text": "Add a little sugar.",
+        "text": "Add a little sugar, by guess.",
         "cue": null,
         "note": null,
         "from_segments": [
-          7
+          7,
+          8
         ],
         "start_seconds": 47.44
       },
       {
         "id": "s7",
-        "text": "Boil for 2 more minutes, strain and pour into a cup.",
+        "text": "Boil for 2 more minutes, then strain and pour into a cup.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -217,21 +219,25 @@
         "start_seconds": 56.96
       }
     ],
-    "notes": "None",
+    "notes": null,
     "questions": [
       {
         "id": "q1",
-        "text": "How much sugar should be added?",
+        "text": "How much basil leaves should be added?",
         "about": "i6",
         "answer": null
       },
       {
         "id": "q2",
-        "text": "How many tulsi leaves should be added?",
+        "text": "How much sugar should be added?",
         "about": "i7",
         "answer": null
       }
     ]
   },
-  "seconds": 139.2
+  "seconds": 124.3,
+  "timing": {
+    "hear_prepare": 11.14,
+    "extract_check": 113.15
+  }
 }

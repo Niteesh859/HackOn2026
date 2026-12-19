@@ -24,7 +24,7 @@
       "speaker": "main",
       "start": 12.8,
       "end": 24.8,
-      "text": "चीनी कितनी? 4 tablespoon चीनी डालो। उम, नहीं, wait, 3, 3 tablespoon, 4 नहीं। अब 2 glass ठंडा पानी डालो, fridge वाला, और spoon से 1 minute तक stir करो। रुकना नहीं। काला",
+      "text": "चीनी कितनी? 4 tablespoon चीनी डालो। नहीं, wait, 3, 3 tablespoon, 4 नहीं। अब 2 glass ठंडा पानी डालो, fridge वाला, और spoon से 1 minute तक stir करो। रुकना नहीं। काला",
       "low_confidence_words": []
     },
     {
@@ -63,12 +63,12 @@
   "recipe": {
     "schema_version": 2,
     "recipe_id": "sample-C07",
-    "title": "None",
+    "title": "Chicken जी",
     "ingredients": [
       {
         "id": "i1",
-        "name": "lemon",
-        "amount": "2",
+        "name": "lemons",
+        "amount": "2 lemons",
         "note": null,
         "from_segments": [
           1
@@ -86,8 +86,8 @@
       {
         "id": "i3",
         "name": "water",
-        "amount": "2 glass",
-        "note": "cold, from fridge",
+        "amount": "2 glasses",
+        "note": null,
         "from_segments": [
           3
         ]
@@ -95,16 +95,16 @@
       {
         "id": "i4",
         "name": "roasted cumin",
-        "amount": "half teaspoon",
-        "note": null,
+        "amount": "0.5 teaspoon",
+        "note": "Roasted and ground beforehand by the speaker.",
         "from_segments": [
           5
         ]
       },
       {
         "id": "i5",
-        "name": "salt",
-        "amount": "quarter teaspoon",
+        "name": "normal salt",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           5
@@ -112,17 +112,18 @@
       },
       {
         "id": "i6",
-        "name": "black pepper",
-        "amount": "quarter teaspoon",
+        "name": "black salt",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
+          3,
           5
         ]
       },
       {
         "id": "i7",
         "name": "mint leaves",
-        "amount": "6",
+        "amount": "6 leaves",
         "note": null,
         "from_segments": [
           7
@@ -131,7 +132,7 @@
       {
         "id": "i8",
         "name": "ice cubes",
-        "amount": "6",
+        "amount": "6 ice cubes",
         "note": null,
         "from_segments": [
           7
@@ -141,7 +142,7 @@
     "steps": [
       {
         "id": "s1",
-        "text": "Roll two lemons on the counter with your hand for 10 seconds.",
+        "text": "Roll two lemons on the counter with your hand for 10 seconds, then cut them.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -151,16 +152,6 @@
       },
       {
         "id": "s2",
-        "text": "Cut the lemons.",
-        "cue": null,
-        "note": null,
-        "from_segments": [
-          1
-        ],
-        "start_seconds": 0.0
-      },
-      {
-        "id": "s3",
         "text": "Squeeze both lemons into a jug.",
         "cue": null,
         "note": null,
@@ -170,7 +161,7 @@
         "start_seconds": 0.0
       },
       {
-        "id": "s4",
+        "id": "s3",
         "text": "Remove the seeds.",
         "cue": null,
         "note": null,
@@ -180,7 +171,7 @@
         "start_seconds": 0.0
       },
       {
-        "id": "s5",
+        "id": "s4",
         "text": "Add 3 tablespoon sugar.",
         "cue": null,
         "note": null,
@@ -190,8 +181,18 @@
         "start_seconds": 12.8
       },
       {
+        "id": "s5",
+        "text": "Add 2 glasses of cold water from the fridge.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 12.8
+      },
+      {
         "id": "s6",
-        "text": "Add 2 glass cold water from the fridge.",
+        "text": "Stir with a spoon for 1 minute. Do not stop.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -201,36 +202,16 @@
       },
       {
         "id": "s7",
-        "text": "Stir with a spoon for 1 minute without stopping.",
+        "text": "Crush 6 mint leaves by hand and add them, then add 6 ice cubes.",
         "cue": null,
         "note": null,
         "from_segments": [
-          3
+          7
         ],
-        "start_seconds": 12.8
+        "start_seconds": 38.8
       },
       {
         "id": "s8",
-        "text": "Crush 6 mint leaves by hand and add them.",
-        "cue": null,
-        "note": null,
-        "from_segments": [
-          7
-        ],
-        "start_seconds": 38.8
-      },
-      {
-        "id": "s9",
-        "text": "Add 6 ice cubes.",
-        "cue": null,
-        "note": null,
-        "from_segments": [
-          7
-        ],
-        "start_seconds": 38.8
-      },
-      {
-        "id": "s10",
         "text": "Stir once more.",
         "cue": null,
         "note": null,
@@ -240,7 +221,7 @@
         "start_seconds": 38.8
       },
       {
-        "id": "s11",
+        "id": "s9",
         "text": "Strain into glasses and serve everyone.",
         "cue": null,
         "note": null,
@@ -250,7 +231,7 @@
         "start_seconds": 38.8
       },
       {
-        "id": "s12",
+        "id": "s10",
         "text": "Throw away the lemon peels and wipe the counter.",
         "cue": null,
         "note": null,
@@ -260,8 +241,12 @@
         "start_seconds": 38.8
       }
     ],
-    "notes": "None",
+    "notes": null,
     "questions": []
   },
-  "seconds": 142.9
+  "seconds": 165.3,
+  "timing": {
+    "hear_prepare": 6.01,
+    "extract_check": 159.25
+  }
 }

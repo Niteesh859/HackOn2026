@@ -64,7 +64,7 @@
       "speaker": "main",
       "start": 24.64,
       "end": 34.56,
-      "text": "दो। नहीं, नहीं, wait, 3 नहीं, 2 cup। 1 cup rice है, तो 2 cup पानी। Simple. अब lid लगा दो, flame low करो और 12 minute पकने दो। बीच में lid मत खोलना, बिल्कुल नहीं। दादी,",
+      "text": "दो। नहीं, नहीं, wait, 3 नहीं, 2 cup। 1 cup rice है तो 2 cup पानी। Simple. अब lid लगा दो, flame low करो और 12 minute पकने दो। बीच में lid मत खोलना, बिल्कुल नहीं। दादी,",
       "low_confidence_words": []
     },
     {
@@ -137,12 +137,10 @@
       {
         "id": "i5",
         "name": "water",
-        "amount": "2 cup",
-        "note": null,
+        "amount": "2 cups",
+        "note": "1 cup rice needs 2 cups water.",
         "from_segments": [
-          4,
           6,
-          7,
           8
         ]
       },
@@ -169,7 +167,7 @@
       },
       {
         "id": "s2",
-        "text": "Add 1 teaspoon cumin seeds and 1 bay leaf. Stir for 30 seconds.",
+        "text": "Add 1 teaspoon cumin seeds and 1 bay leaf. Sauté for 30 seconds.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -179,7 +177,7 @@
       },
       {
         "id": "s3",
-        "text": "Add the soaked rice and gently mix for 1 minute.",
+        "text": "Add 1 cup soaked rice. Mix gently for 1 minute.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -190,19 +188,18 @@
       },
       {
         "id": "s4",
-        "text": "Add 2 cups of water.",
+        "text": "Add 2 cups water.",
         "cue": null,
         "note": null,
         "from_segments": [
           6,
-          7,
           8
         ],
         "start_seconds": 20.96
       },
       {
         "id": "s5",
-        "text": "Cover with a lid, lower the flame, and cook for 12 minutes.",
+        "text": "Cover with lid, lower flame to low, and cook for 12 minutes. Do not open the lid in between.",
         "cue": null,
         "note": "Do not open the lid in between.",
         "from_segments": [
@@ -212,7 +209,7 @@
       },
       {
         "id": "s6",
-        "text": "Turn off the gas, keep the lid closed for 5 minutes, then lightly separate the rice with a fork.",
+        "text": "After 12 minutes, turn off the gas. Keep the lid closed for 5 minutes. Then lightly separate the rice with a fork.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -225,11 +222,15 @@
     "questions": [
       {
         "id": "q1",
-        "text": "How long should the rice be soaked before cooking?",
+        "text": "How should the rice be soaked, and for how long?",
         "about": "i4",
         "answer": null
       }
     ]
   },
-  "seconds": 95.9
+  "seconds": 91.9,
+  "timing": {
+    "hear_prepare": 10.51,
+    "extract_check": 81.4
+  }
 }

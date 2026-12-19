@@ -16,7 +16,7 @@
       "speaker": "main",
       "start": 36.24,
       "end": 64.24,
-      "text": "minute stir करो, हल्के हाथ से। ज्यादा मत चलाना, बासमती का दाना टूट जाता है। अब दो कप पानी और एक teaspoon नमक डाल दो। Lid लगाओ, flame low करो और पकने दो, जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखें। फिर gas off करके 5 minute छोड़ दो। बस गरम-गरम serve करो दाल के साथ या रायता के साथ।",
+      "text": "minute stir करो, हल्के हाथ से। ज्यादा मत चलाना, बासमती का दाना टूट जाता है। अब दो कप पानी और एक teaspoon नमक डाल दो। Lid लगाओ, flame low करो और पकने दो, जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखे। फिर gas off करके 5 minute छोड़ दो। बस गरम-गरम serve करो दाल के साथ या रायता के साथ।",
       "low_confidence_words": []
     }
   ],
@@ -36,15 +36,6 @@
       },
       {
         "id": "i2",
-        "name": "water",
-        "amount": null,
-        "note": "For soaking the rice.",
-        "from_segments": [
-          1
-        ]
-      },
-      {
-        "id": "i3",
         "name": "ghee",
         "amount": "1 tablespoon",
         "note": null,
@@ -53,16 +44,16 @@
         ]
       },
       {
-        "id": "i4",
-        "name": "cumin seeds",
-        "amount": "1 teaspoon",
+        "id": "i3",
+        "name": "cumin",
+        "amount": "1 tsp",
         "note": null,
         "from_segments": [
           1
         ]
       },
       {
-        "id": "i5",
+        "id": "i4",
         "name": "bay leaf",
         "amount": "1",
         "note": null,
@@ -71,18 +62,18 @@
         ]
       },
       {
-        "id": "i6",
+        "id": "i5",
         "name": "water",
         "amount": "2 cups",
-        "note": "For cooking the rice.",
+        "note": null,
         "from_segments": [
           2
         ]
       },
       {
-        "id": "i7",
+        "id": "i6",
         "name": "salt",
-        "amount": "1 teaspoon",
+        "amount": "1 tsp",
         "note": null,
         "from_segments": [
           2
@@ -102,7 +93,7 @@
       },
       {
         "id": "s2",
-        "text": "Drain the water from the soaked rice.",
+        "text": "Drain the water.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -122,7 +113,7 @@
       },
       {
         "id": "s4",
-        "text": "Add 1 teaspoon cumin seeds and 1 bay leaf to the ghee, then add the rice when the cumin crackles.",
+        "text": "Add 1 tsp cumin and 1 bay leaf to the ghee. When the cumin crackles, add the rice.",
         "cue": "जीरा crackle होने लगे",
         "note": null,
         "from_segments": [
@@ -132,17 +123,17 @@
       },
       {
         "id": "s5",
-        "text": "Stir the rice gently for one minute.",
+        "text": "Stir the rice for one minute, gently.",
         "cue": null,
-        "note": "Do not stir too much, or the basmati grains will break.",
+        "note": "Do not stir too much or the basmati grains will break.",
         "from_segments": [
-          2
+          1
         ],
-        "start_seconds": 36.24
+        "start_seconds": 0.0
       },
       {
         "id": "s6",
-        "text": "Add 2 cups water and 1 teaspoon salt.",
+        "text": "Add 2 cups water and 1 tsp salt.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -153,7 +144,7 @@
       {
         "id": "s7",
         "text": "Cover with a lid, lower the flame, and cook until the water is absorbed and the rice looks fluffy.",
-        "cue": "जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखें",
+        "cue": "जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखे",
         "note": null,
         "from_segments": [
           2
@@ -162,7 +153,7 @@
       },
       {
         "id": "s8",
-        "text": "Turn off the gas and leave the rice for 5 minutes.",
+        "text": "Turn off the gas and leave for 5 minutes.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -181,15 +172,12 @@
         "start_seconds": 36.24
       }
     ],
-    "notes": "The cook remembers a halwai making jeera rice this way at her daughter's wedding, and people still talk about it.",
-    "questions": [
-      {
-        "id": "q1",
-        "text": "How much water should be used to soak the basmati rice?",
-        "about": "i2",
-        "answer": null
-      }
-    ]
+    "notes": null,
+    "questions": []
   },
-  "seconds": 56.5
+  "seconds": 88.1,
+  "timing": {
+    "hear_prepare": 9.6,
+    "extract_check": 78.54
+  }
 }

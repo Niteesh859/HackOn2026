@@ -77,7 +77,7 @@
       {
         "id": "i2",
         "name": "salt",
-        "amount": "half teaspoon",
+        "amount": "0.5 teaspoon",
         "note": null,
         "from_segments": [
           1
@@ -85,8 +85,8 @@
       },
       {
         "id": "i3",
-        "name": "turmeric",
-        "amount": "quarter teaspoon",
+        "name": "turmeric powder",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           1
@@ -95,7 +95,7 @@
       {
         "id": "i4",
         "name": "carom seeds",
-        "amount": "quarter teaspoon",
+        "amount": "0.25 teaspoon",
         "note": null,
         "from_segments": [
           1
@@ -112,7 +112,7 @@
       },
       {
         "id": "i6",
-        "name": "finely chopped onion",
+        "name": "onion",
         "amount": null,
         "note": null,
         "from_segments": [
@@ -121,7 +121,7 @@
       },
       {
         "id": "i7",
-        "name": "finely chopped tomato",
+        "name": "tomato",
         "amount": "1 tablespoon",
         "note": null,
         "from_segments": [
@@ -149,8 +149,8 @@
       {
         "id": "i10",
         "name": "oil",
-        "amount": "1 teaspoon",
-        "note": "1 teaspoon for each cheela",
+        "amount": "1 teaspoon per cheela",
+        "note": null,
         "from_segments": [
           7
         ]
@@ -159,7 +159,7 @@
     "steps": [
       {
         "id": "s1",
-        "text": "In a big bowl, take 1 cup gram flour, half teaspoon salt, quarter teaspoon turmeric and quarter teaspoon carom seeds.",
+        "text": "Put 1 cup gram flour in a big bowl. Add 0.5 teaspoon salt, 0.25 teaspoon turmeric powder and 0.25 teaspoon carom seeds.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -169,7 +169,7 @@
       },
       {
         "id": "s2",
-        "text": "Add 1 cup water slowly and keep whisking; whisk for 1 minute without stopping.",
+        "text": "Add 1 cup water slowly while whisking, and keep whisking for 1 minute without stopping.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -179,7 +179,7 @@
       },
       {
         "id": "s3",
-        "text": "Add finely chopped onion, 1 tablespoon finely chopped tomato, 1 chopped green chili and 1 tablespoon coriander leaves. Mix well.",
+        "text": "Add chopped onion, tomato, green chili and coriander leaves. Mix well.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -189,7 +189,7 @@
       },
       {
         "id": "s4",
-        "text": "Cover the batter and keep for 5 minutes.",
+        "text": "Cover the batter and keep it for 5 minutes.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -209,7 +209,7 @@
       },
       {
         "id": "s6",
-        "text": "Add 1 teaspoon oil, pour one quarter of the batter and spread it round.",
+        "text": "Add 1 teaspoon oil, pour 1/4 of the batter and spread it round.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -229,7 +229,7 @@
       },
       {
         "id": "s8",
-        "text": "Make all four cheelas the same way, using 1 teaspoon oil for each.",
+        "text": "Repeat for all four cheelas, using 1 teaspoon oil for each.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -238,15 +238,19 @@
         "start_seconds": 31.6
       }
     ],
-    "notes": "Makes 4 cheelas. It takes about 20 minutes. Watch carefully.",
+    "notes": "Makes 4 cheelas. Takes about 20 minutes.",
     "questions": [
       {
         "id": "q1",
-        "text": "How many tablespoons of finely chopped onion are needed?",
+        "text": "How much finely chopped onion should be added to the batter?",
         "about": "i6",
         "answer": null
       }
     ]
   },
-  "seconds": 113.8
+  "seconds": 89.6,
+  "timing": {
+    "hear_prepare": 5.46,
+    "extract_check": 84.13
+  }
 }

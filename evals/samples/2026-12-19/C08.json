@@ -24,7 +24,7 @@
       "speaker": "main",
       "start": 14.8,
       "end": 53.04,
-      "text": "आज तक याद है। अच्छा, अच्छा, अब recipe पे आती हूँ। जग में दो नींबू squeeze करो, तीन tablespoon चीनी, half teaspoon काला नमक और half teaspoon जीरा powder डाल दो। अब spoon से stir करती रहो, जब तक चीनी पूरी dissolve ना हो जाए। नीचे दाने नहीं दिखने चाहिए। हाँ, बस अब perfect हो गया। अब 6 ice cubes और 6 पुदीने के पत्ते डालो। कुछ लोग पानी की जगह soda डालते हैं। बच्चों को अच्छा लगता है। तुम्हारी मर्जी। बस अब glass में डाल दो और चिल-चिल पी लो। गर्मी भाग जाएगी। वो",
+      "text": "आज तक याद है। अच्छा, अच्छा, अब recipe पे आती हूँ। जग में दो नींबू squeeze करो। तीन tablespoon चीनी, half teaspoon काला नमक और half teaspoon जीरा powder डाल दो। अब spoon से stir करती रहो, जब तक चीनी पूरी dissolve ना हो जाए। नीचे दाने नहीं दिखने चाहिए। हाँ, बस अब perfect हो गया। अब 6 ice cubes और 6 पुदीने के पत्ते डालो। कुछ लोग पानी की जगह soda डालते हैं। बच्चों को अच्छा लगता है। तुम्हारी मर्जी। बस अब glass में डाल दो और चिल-चिल पी लो। गर्मी भाग जाएगी। वो",
       "low_confidence_words": []
     },
     {
@@ -44,7 +44,7 @@
       {
         "id": "i1",
         "name": "lemon",
-        "amount": "2",
+        "amount": "2 lemons",
         "note": null,
         "from_segments": [
           3
@@ -53,7 +53,7 @@
       {
         "id": "i2",
         "name": "sugar",
-        "amount": "3 tablespoon",
+        "amount": "3 tablespoons",
         "note": null,
         "from_segments": [
           3
@@ -62,7 +62,7 @@
       {
         "id": "i3",
         "name": "black salt",
-        "amount": "half teaspoon",
+        "amount": "0.5 teaspoon",
         "note": null,
         "from_segments": [
           3
@@ -71,7 +71,7 @@
       {
         "id": "i4",
         "name": "cumin powder",
-        "amount": "half teaspoon",
+        "amount": "0.5 teaspoon",
         "note": null,
         "from_segments": [
           3
@@ -79,6 +79,15 @@
       },
       {
         "id": "i5",
+        "name": "water",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i6",
         "name": "ice cubes",
         "amount": "6",
         "note": null,
@@ -87,18 +96,9 @@
         ]
       },
       {
-        "id": "i6",
+        "id": "i7",
         "name": "mint leaves",
         "amount": "6",
-        "note": null,
-        "from_segments": [
-          3
-        ]
-      },
-      {
-        "id": "i7",
-        "name": "water",
-        "amount": null,
         "note": null,
         "from_segments": [
           3
@@ -108,7 +108,7 @@
         "id": "i8",
         "name": "soda",
         "amount": null,
-        "note": "Optional. Some people use it instead of water; kids like it.",
+        "note": "Optional. Some people add soda instead of water; children like it.",
         "from_segments": [
           3
         ]
@@ -127,7 +127,7 @@
       },
       {
         "id": "s2",
-        "text": "Add 3 tablespoons sugar, half a teaspoon black salt, and half a teaspoon cumin powder.",
+        "text": "Add 3 tablespoons sugar, 0.5 teaspoon black salt, and 0.5 teaspoon cumin powder to the jug.",
         "cue": null,
         "note": null,
         "from_segments": [
@@ -138,7 +138,7 @@
       {
         "id": "s3",
         "text": "Stir with a spoon until the sugar dissolves and no grains are visible at the bottom.",
-        "cue": "जब तक चीनी पूरी dissolve ना हो जाए। नीचे दाने नहीं दिखने चाहिए।",
+        "cue": "जब तक चीनी पूरी dissolve ना हो जाए",
         "note": null,
         "from_segments": [
           3
@@ -159,28 +159,32 @@
         "id": "s5",
         "text": "Pour into a glass and drink chilled.",
         "cue": null,
-        "note": null,
+        "note": "Best served chilled in summer.",
         "from_segments": [
           3
         ],
         "start_seconds": 14.8
       }
     ],
-    "notes": "She remembers a shikanji seller outside a station in Delhi who sold two-rupee glasses with great taste. She says drinking it will make the heat go away.",
+    "notes": null,
     "questions": [
       {
         "id": "q1",
         "text": "How much water should be added to the jug?",
-        "about": "i7",
+        "about": "i5",
         "answer": null
       },
       {
         "id": "q2",
-        "text": "How much soda should be used if replacing water?",
+        "text": "How much soda should be used, if any?",
         "about": "i8",
         "answer": null
       }
     ]
   },
-  "seconds": 66.8
+  "seconds": 88.8,
+  "timing": {
+    "hear_prepare": 5.43,
+    "extract_check": 83.35
+  }
 }
