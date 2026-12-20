@@ -45,7 +45,7 @@ Status: `decided | likely | TBD`. Add a row for every library or service you int
 |---|---|---|---|---|
 | Language | Python | _TBD_ | decided | |
 | Web framework | Flask | _TBD_ | decided | HTTP routes in `functions/api/handler.py` |
-| Flask hosting | _TBD_ | | TBD | e.g. Lambda through a WSGI adapter, or a container |
+| Flask hosting | AWS Lambda, API Gateway HTTP API, apig-wsgi | 2.20.0 | decided | Python 3.12, payload v2 |
 | Background jobs | AWS Lambda | | likely | the A4 hand-off to `agent/` |
 | Auth | Amazon Cognito | | decided | |
 | Database | DynamoDB | | decided | |
@@ -124,6 +124,13 @@ Rules:
 - **Local check before any worker deploy:** `RUN_INTEGRATION=1 python -m pytest tests/integration` (Docker; moto stack in `infra/local/`), 24 tests, ~2 min.
 
 ## Log
+
+### 2026-12-20 · Flask HTTP API and ingredient answers
+- Did: HTTP API v2 gateway, ingredient answers, review of NO_SPEECH and NOT_A_RECIPE
+- Exposes: backend.functions.api.gateway.lambda_handler, unchanged nine frontend routes
+- Needs: API Lambda environment per config.settings and config.resources
+- Affects: A4 validates ingredientIndex, A5 applies one unambiguous answer, hides internal index
+- Open: combined prompts and questions with existing amounts remain step-only
 
 ### 2026-12-20 · Agent error codes
 - Did: `jobs.process` copies an agent exception's `error_code` into `errorCode` when it is NO_SPEECH, NOT_A_RECIPE or INVALID_AGENT_OUTPUT; anything else stays PROCESSING_FAILED (`AGENT_ERROR_CODES`); tests `tests/backend/test_agent_errors.py`

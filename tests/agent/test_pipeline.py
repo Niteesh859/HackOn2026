@@ -64,9 +64,9 @@ def test_fixture_converts_to_the_backend_shape():
         "highlights": ["Step 2: jab tak rang achha gehra na ho jaye", "Step 2 tip: Don't let it boil over.",
                        "Dadi makes this every morning; stronger in winter."],
         "questions": [
-            {"questionId": "q1", "stepId": "s1", "prompt": "How much ginger?",
+            {"questionId": "q1", "stepId": "s1", "ingredientIndex": 1, "prompt": "How much ginger?",
              "template": "Put the water on high heat with the crushed ginger and cardamom. (ginger: {answer})"},
-            {"questionId": "q2", "stepId": "s2", "prompt": "How many tulsi leaves, if you add them?",
+            {"questionId": "q2", "stepId": "s2", "ingredientIndex": 2, "prompt": "How many tulsi leaves, if you add them?",
              "template": "Add the tea leaves and boil. (tulsi leaves: {answer})"},
         ],
     }
@@ -313,3 +313,31 @@ def test_generate_unexpected_model_bug_propagates(env):
         raise RuntimeError("bug")
     with pytest.raises(RuntimeError):
         gen(call_model=boom)
+
+
+def test_ingredient_answer_updates_list_and_step_without_exposing_internal_target():
+    from decimal import Decimal
+    from backend.shared.recipes import answer, view
+
+    row = package(pipeline.to_backend(fixture_recipe()))
+    row["ownerId"] = "cook"
+    row["questions"][0]["ingredientIndex"] = Decimal(1)
+    assert "ingredientIndex" not in view(row, "cook")["questions"][0]
+    answer(row, dict(questionId="q1", action="answer", answer="1 inch"))
+    assert row["ingredients"][1].startswith("1 inch ginger")
+    assert "Crushed." in row["ingredients"][1]
+    assert "ginger: 1 inch" in row["steps"][0]["text"]
+    before = row["ingredients"].copy()
+    answer(row, dict(questionId="q2", action="skip"))
+    assert row["ingredients"] == before
+    assert row["status"] == "READY"
+
+
+@pytest.mark.parametrize("index", [-1, 3, True, "1", None, 2])
+def test_invalid_or_duplicate_ingredient_target_is_rejected(index):
+    from backend.shared.recipes import Problem
+
+    result = pipeline.to_backend(fixture_recipe())
+    result["questions"][0]["ingredientIndex"] = index
+    with pytest.raises(Problem):
+        package(result)
