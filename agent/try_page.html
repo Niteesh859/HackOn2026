@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try a recording · agent</title>
+<style>
+  :root { --ink:#1d1b18; --muted:#6b645a; --line:#e4ddd2; --bg:#faf7f2; --accent:#c2410c; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:980px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 13px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .rec { color:var(--bad); font-weight:600; } .muted { color:var(--muted); } .err { color:var(--bad); white-space:pre-wrap; }
+  .hidden { display:none; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:600; background:#eee; margin-right:6px; }
+  .pill.ok { background:#dcfce7; color:var(--ok); } .pill.bad { background:#fee2e2; color:var(--bad); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; vertical-align:top; padding:5px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  td.other { color:var(--muted); font-style:italic; }
+  .null { color:var(--warn); font-weight:600; }
+  pre { background:#1d1b18; color:#e7e1d6; padding:12px; border-radius:8px; overflow:auto; max-height:420px; font-size:12px; margin:8px 0 0; }
+  details { margin:6px 0; } summary { cursor:pointer; font-weight:600; }
+  .spin { display:inline-block; width:12px; height:12px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:s 1s linear infinite; vertical-align:-2px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Try a recording</h1>
+  <p class="sub">Runs the agent on this machine: Fish Audio (speech to text, paid per audio minute) → prepare → OpenRouter model → check. Nothing is saved; use “Download JSON” to keep a run.</p>
+
+  <section class="card">
+    <div class="row">
+      <button id="recBtn">● Record</button><span id="recState" class="muted"></span>
+      <span class="muted">or</span>
+      <input type="file" id="file" accept=".mp3,.wav,.m4a,.mp4,.webm,.ogg,audio/*">
+    </div>
+    <audio id="preview" controls class="hidden" style="width:100%;margin-top:10px"></audio>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="runBtn" disabled>Run</button>
+      <label><input type="checkbox" id="transcriptOnly"> Transcript only (no model call)</label>
+      <span id="busy" class="hidden"><span class="spin"></span> <span id="elapsed">0 s</span></span>
+    </div>
+    <p id="err" class="err"></p>
+  </section>
+
+  <div id="out" class="hidden">
+    <section class="card">
+      <div id="summary"></div>
+      <div class="row" style="margin-top:8px"><button id="dlBtn">Download JSON</button></div>
+    </section>
+
+    <section class="card" id="recipeCard">
+      <h2>Recipe</h2>
+      <div id="recipe"></div>
+    </section>
+
+    <section class="card">
+      <h2>Segments <span class="muted" id="segCount"></span></h2>
+      <table><thead><tr><th>#</th><th>speaker</th><th>time</th><th>text</th></tr></thead><tbody id="segs"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>Raw JSON</h2>
+      <details><summary>Recipe file (v2)</summary><pre id="jRecipe"></pre></details>
+      <details><summary>Backend shape (what the app would store)</summary><pre id="jBackend"></pre></details>
+      <details><summary>Segments</summary><pre id="jSegs"></pre></details>
+      <details><summary>Raw Fish result</summary><pre id="jRaw"></pre></details>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const json = v => v == null ? '(none)' : JSON.stringify(v, null, 2);
+let blob = null, name = null, recorder = null, chunks = [], recStart = 0, recTimer = null, last = null;
+
+function setBlob(b, n) {
+  blob = b; name = n;
+  $('preview').src = URL.createObjectURL(b); $('preview').classList.remove('hidden');
+  $('runBtn').disabled = false; $('err').textContent = '';
+}
+$('file').onchange = e => { const f = e.target.files[0]; if (f) setBlob(f, f.name); };
+
+$('recBtn').onclick = async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(recTimer);
+      const mime = recorder.mimeType || 'audio/webm';
+      const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+      setBlob(new Blob(chunks, { type: mime }), 'recording.' + ext);
+      $('recBtn').textContent = '● Record again';
+      $('recState').className = 'muted'; $('recState').textContent = `recorded ${Math.round((Date.now() - recStart) / 1000)} s`;
+    };
+    recorder.start(); recStart = Date.now();
+    $('recBtn').textContent = '■ Stop'; $('recState').className = 'rec';
+    recTimer = setInterval(() => $('recState').textContent = `recording ${Math.round((Date.now() - recStart) / 1000)} s`, 500);
+  } catch (e) { $('err').textContent = 'Microphone not available: ' + e.message; }
+};
+
+$('runBtn').onclick = async () => {
+  $('runBtn').disabled = true; $('err').textContent = ''; $('busy').classList.remove('hidden');
+  const t0 = Date.now(), tick = setInterval(() => $('elapsed').textContent = Math.round((Date.now() - t0) / 1000) + ' s', 500);
+  try {
+    const q = new URLSearchParams({ filename: name, transcript_only: $('transcriptOnly').checked ? '1' : '0' });
+    const r = await fetch('/run?' + q, { method: 'POST', body: blob });
+    const data = await r.json().catch(() => ({ error: 'bad reply (' + r.status + ')' }));
+    if (!r.ok) throw new Error(data.error || r.status);
+    last = data; show(data);
+  } catch (e) { $('err').textContent = e.message; }
+  finally { clearInterval(tick); $('busy').classList.add('hidden'); $('runBtn').disabled = false; }
+};
+
+$('dlBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' }));
+  a.download = (name || 'recording').replace(/\.[^.]+$/, '') + '-agent.json'; a.click();
+};
+
+function show(d) {
+  $('out').classList.remove('hidden');
+  const secs = Object.entries(d.seconds || {}).map(([k, v]) => `${k} ${v} s`).join(' · ');
+  const r = d.recipe;
+  $('summary').innerHTML = `<span class="pill ${d.ok ? 'ok' : 'bad'}">${d.ok ? 'OK' : 'FAILED at ' + esc(d.stage)}</span>`
+    + `<span class="muted">${esc(secs)}</span>`
+    + (r ? `<div style="margin-top:6px">${r.ingredients.length} ingredients · ${r.steps.length} steps · ${r.questions.length} questions</div>` : '')
+    + (d.error ? `<p class="err">${esc(d.error)}</p>` : '');
+
+  const segs = d.segments || [];
+  $('segCount').textContent = `(${segs.length})`;
+  $('segs').innerHTML = segs.map(s => `<tr><td>${s.id}</td><td>${esc(s.speaker)}</td><td>${s.start.toFixed(1)}–${s.end.toFixed(1)}</td>`
+    + `<td class="${s.speaker === 'other' ? 'other' : ''}">${esc(s.text)}${s.low_confidence_words?.length ? ` <span class="muted">(unsure: ${esc(s.low_confidence_words.join(', '))})</span>` : ''}</td></tr>`).join('');
+
+  $('recipeCard').classList.toggle('hidden', !r);
+  if (r) {
+    const amt = a => a == null ? '<span class="null">?</span>' : esc(a);
+    const src = ids => `<span class="muted">[seg ${ids.join(', ')}]</span>`;
+    $('recipe').innerHTML = `<h3 style="margin:0 0 6px">${esc(r.title)}</h3>`
+      + `<table><thead><tr><th>id</th><th>ingredient</th><th>amount</th><th>note</th><th>from</th></tr></thead><tbody>`
+      + r.ingredients.map(i => `<tr><td>${i.id}</td><td>${esc(i.name)}</td><td>${amt(i.amount)}</td><td>${esc(i.note)}</td><td>${src(i.from_segments)}</td></tr>`).join('')
+      + `</tbody></table><br><table><thead><tr><th>id</th><th>step</th><th>cue</th><th>note</th><th>from</th></tr></thead><tbody>`
+      + r.steps.map(s => `<tr><td>${s.id}</td><td>${esc(s.text)}</td><td>${esc(s.cue)}</td><td>${esc(s.note)}</td><td>${src(s.from_segments)} <span class="muted">${s.start_seconds}s</span></td></tr>`).join('')
+      + `</tbody></table>`
+      + (r.notes ? `<p><b>Notes:</b> ${esc(r.notes)}</p>` : '')
+      + (r.questions.length ? `<p><b>Questions</b></p><ul>${r.questions.map(q => `<li>${esc(q.text)} <span class="muted">(about ${esc(q.about ?? 'general')})</span></li>`).join('')}</ul>` : '<p class="muted">No questions.</p>');
+  }
+  $('jRecipe').textContent = json(d.recipe); $('jBackend').textContent = json(d.backend);
+  $('jSegs').textContent = json(d.segments); $('jRaw').textContent = json(d.raw);
+}
+</script>
+</body>
+</html>
