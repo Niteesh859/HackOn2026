@@ -1,0 +1,3 @@
+runs/
+# hearing eval: saved Transcribe hypotheses and run summaries (already matched by runs/ above)
+hearing/runs/

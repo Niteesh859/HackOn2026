@@ -1,0 +1,243 @@
+{
+  "clip": "C02",
+  "split": "dev",
+  "dish": "masala chai",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 14.8,
+      "text": "अच्छा बेटा, चाय सीखनी है ना? देखो, पतीले में डेढ़ कप पानी रखा है मैंने। तुम्हारे दादाजी को मेरी चाय इतनी पसंद थी, सुबह 5 बजे उठ के मांगते थे। सोचो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 15.2,
+      "end": 17.28,
+      "text": "दादी, चाय पे focus करो ना।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 17.6,
+      "end": 30.4,
+      "text": "हाँ, हाँ, कर रही हूँ। पानी उबल गया। अब दो छोटे चम्मच चाय पत्ती डाल दूँ। अरे हाँ, अदरक और दो इलायची तो मैंने पानी के साथ ही डाल दी थी शुरू में। एक inch अदरक कूट के।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "other",
+      "start": 30.4,
+      "end": 33.2,
+      "text": "ओह, वो तो मैंने देखा ही नहीं।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "main",
+      "start": 33.2,
+      "end": 44.48,
+      "text": "अब इसको 2 minute उबलने दो, फिर एक कप दूध डाल देना। मैं कभी-कभी तुलसी के पत्ते भी डाल देती हूँ। सर्दी में अच्छा लगता है। वैसे जरूरी नहीं है।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "other",
+      "start": 44.48,
+      "end": 45.92,
+      "text": "और चीनी कितनी? चीनी?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 47.44,
+      "end": 50.0,
+      "text": "थोड़ी सी डाल दो। अंदाज",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 52.0,
+      "end": 55.12,
+      "text": "से। तुम्हारी बुआ तो बिना चीनी के पीती है आजकल, diet पे है।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "main",
+      "start": 56.96,
+      "end": 61.12,
+      "text": "बस अब 2 minute और उबालो, छान लो और cup में डाल दो।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C02",
+    "title": "चाय",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "water",
+        "amount": "1.5 cups",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "ginger",
+        "amount": "1 inch",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "cardamom",
+        "amount": "2",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "tea leaves",
+        "amount": "2 small spoons",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "milk",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "basil leaves",
+        "amount": null,
+        "note": "Optional. Sometimes added; good in winter, but not necessary.",
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "sugar",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          7,
+          8
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Put 1.5 cups of water in a pot.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Add 1 inch of crushed ginger and 2 cardamom to the water at the start.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 17.6
+      },
+      {
+        "id": "s3",
+        "text": "Heat the water until it boils.",
+        "cue": "पानी उबल गया",
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 17.6
+      },
+      {
+        "id": "s4",
+        "text": "Add 2 small spoons of tea leaves.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 17.6
+      },
+      {
+        "id": "s5",
+        "text": "Boil for 2 minutes, then add 1 cup of milk.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          5
+        ],
+        "start_seconds": 33.2
+      },
+      {
+        "id": "s6",
+        "text": "Add a little sugar, by guess.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7,
+          8
+        ],
+        "start_seconds": 47.44
+      },
+      {
+        "id": "s7",
+        "text": "Boil for 2 more minutes, then strain and pour into a cup.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          9
+        ],
+        "start_seconds": 56.96
+      }
+    ],
+    "notes": null,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much basil leaves should be added?",
+        "about": "i6",
+        "answer": null
+      },
+      {
+        "id": "q2",
+        "text": "How much sugar should be added?",
+        "about": "i7",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 124.3,
+  "timing": {
+    "hear_prepare": 11.14,
+    "extract_check": 113.15
+  }
+}

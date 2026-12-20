@@ -1,0 +1,160 @@
+{
+  "case_id": "C02",
+  "dataset_version": "v1",
+  "split": "dev",
+  "roles": [],
+  "title": "masala chai",
+  "dish": "masala chai",
+  "yield": "2 cups",
+  "ingredients": [
+    {
+      "item": "water 1.5 cups",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "1.5 cups",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1.5 cups",
+      "amount_scored": true
+    },
+    {
+      "item": "ginger 1 inch piece, crushed",
+      "name": "ginger",
+      "aliases": [
+        "adrak"
+      ],
+      "amount": "1 inch piece",
+      "prep": "crushed",
+      "optional": false,
+      "expected_amount": "1 inch piece",
+      "amount_scored": true
+    },
+    {
+      "item": "green cardamom 2",
+      "name": "green cardamom",
+      "aliases": [
+        "cardamom",
+        "elaichi",
+        "cardamom pods"
+      ],
+      "amount": "2",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2",
+      "amount_scored": true
+    },
+    {
+      "item": "tea leaves 2 tsp",
+      "name": "tea leaves",
+      "aliases": [
+        "tea",
+        "chai patti",
+        "patti",
+        "loose tea",
+        "black tea"
+      ],
+      "amount": "2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "milk 1 cup",
+      "name": "milk",
+      "aliases": [
+        "doodh",
+        "full cream milk",
+        "whole milk"
+      ],
+      "amount": "1 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "sugar 2 tsp",
+      "name": "sugar",
+      "aliases": [
+        "cheeni",
+        "chini"
+      ],
+      "amount": "2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "a few tulsi leaves",
+      "name": "tulsi leaves",
+      "aliases": [
+        "tulsi",
+        "holy basil",
+        "basil"
+      ],
+      "amount": "a few",
+      "prep": null,
+      "optional": true,
+      "expected_amount": null,
+      "amount_scored": false
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "put ginger and cardamom in the water at the start and bring to a boil",
+      "segments": [
+        1,
+        3
+      ]
+    },
+    {
+      "index": 1,
+      "text": "add tea leaves",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "text": "boil 2 minutes",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 3,
+      "text": "add milk",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 4,
+      "text": "add sugar",
+      "segments": [
+        7
+      ]
+    },
+    {
+      "index": 5,
+      "text": "boil 2 minutes more",
+      "segments": [
+        8
+      ]
+    },
+    {
+      "index": 6,
+      "text": "strain and serve",
+      "segments": [
+        8
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

@@ -1,0 +1,69 @@
+{
+  "case_id": "C09",
+  "labels": [
+    {
+      "id": "C09-L1",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T2",
+      "segment_id": 2,
+      "phrase": "Jab tak colour golden na ho jaye aur roasted khushboo na aane lage",
+      "hides": "About 7 minutes",
+      "expected_handling": "Keep the colour and smell cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 2,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C09-L2",
+      "type": "S",
+      "type_name": "Superseded",
+      "action": "keep_correction_only",
+      "turn": "T4",
+      "segment_id": 4,
+      "phrase": "ek cup nahi, half cup",
+      "hides": "Sugar is 1/2 cup, not 1 cup",
+      "expected_handling": "Keep 1/2 cup only",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [],
+      "correction": {
+        "kind": "amount",
+        "ingredient": "sugar",
+        "correct": "1/2 cup",
+        "superseded": [
+          "1 cup"
+        ]
+      },
+      "hidden_amount": false
+    },
+    {
+      "id": "C09-L3",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage",
+      "hides": "About 3 minutes",
+      "expected_handling": "Keep the cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 5,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

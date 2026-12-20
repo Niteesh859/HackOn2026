@@ -1,0 +1,231 @@
+{
+  "clip": "C10",
+  "split": "dev",
+  "dish": "sooji halwa",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.48,
+      "end": 13.6,
+      "text": "सूजी का हलवा तो हर पूजा में बनता था हमारे घर। तुम्हारे दादाजी प्रसाद के पहले ही taste कर लेते थे। फिर मुझसे डांट पड़ती थी उनको। दादी,",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 14.32,
+      "end": 15.6,
+      "text": "start तो करो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 15.6,
+      "end": 28.8,
+      "text": "हाँ, कढ़ाई में घी डालो, um, इतना अंदाज से। फिर half cup सूजी और low flame पे roast करो, जब तक golden ना हो जाए और खुशबू ना आने लगे।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "other",
+      "start": 28.8,
+      "end": 30.56,
+      "text": "Golden हो गई। अब चीनी?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "main",
+      "start": 30.56,
+      "end": 41.04,
+      "text": "हाँ, चीनी डाल दो, half cup. नहीं, नहीं, wait, पहले पानी, चीनी बाद में। डेढ़ cup पानी तो मैंने शुरू में ही दूसरे burner पे गरम होने",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "main",
+      "start": 42.08,
+      "end": 46.88,
+      "text": "रख दिया था। वो डाल दो धीरे से और 2 minute चलाओ। डाल",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "other",
+      "start": 46.88,
+      "end": 48.24,
+      "text": "दिया। अब चीनी?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 8,
+      "speaker": "main",
+      "start": 48.64,
+      "end": 53.52,
+      "text": "हाँ, अब डालो half cup चीनी और 3 minutes चलाओ।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 9,
+      "speaker": "main",
+      "start": 54.56,
+      "end": 64.08,
+      "text": "इलायची powder थोड़ा सा, केसर हो तो 2 strands डाल दो, नहीं है तो no problem, और 8 काजू ऊपर से। बस प्रसाद ready.",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C10",
+    "title": "सूजी का हलवा",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "ghee",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "semolina",
+        "amount": "0.5 cups",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "water",
+        "amount": "1.5 cups",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "sugar",
+        "amount": "0.5 cups",
+        "note": null,
+        "from_segments": [
+          8
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "cardamom powder",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          9
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "saffron",
+        "amount": "2 strands",
+        "note": "Optional.",
+        "from_segments": [
+          9
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "cashews",
+        "amount": "8 cashews",
+        "note": null,
+        "from_segments": [
+          9
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Heat 1.5 cups water on another burner.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          5
+        ],
+        "start_seconds": 30.56
+      },
+      {
+        "id": "s2",
+        "text": "Put ghee in a pan.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 15.6
+      },
+      {
+        "id": "s3",
+        "text": "Add 0.5 cups semolina and roast on low flame until golden and it starts to smell.",
+        "cue": "जब तक golden ना हो जाए और खुशबू ना आने लगे।",
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 15.6
+      },
+      {
+        "id": "s4",
+        "text": "Add the hot water slowly and stir for 2 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          6
+        ],
+        "start_seconds": 42.08
+      },
+      {
+        "id": "s5",
+        "text": "Add 0.5 cups sugar and stir for 3 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          8
+        ],
+        "start_seconds": 48.64
+      },
+      {
+        "id": "s6",
+        "text": "Add a little cardamom powder, 2 strands saffron if available, and 8 cashews on top.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          9
+        ],
+        "start_seconds": 54.56
+      }
+    ],
+    "notes": null,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much ghee should be put in the pan?",
+        "about": "i1",
+        "answer": null
+      },
+      {
+        "id": "q2",
+        "text": "How much cardamom powder should be added?",
+        "about": "i5",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 97.9,
+  "timing": {
+    "hear_prepare": 6.19,
+    "extract_check": 91.69
+  }
+}

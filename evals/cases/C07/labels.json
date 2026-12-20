@@ -1,0 +1,77 @@
+{
+  "case_id": "C07",
+  "labels": [
+    {
+      "id": "C07-L1",
+      "type": "S",
+      "type_name": "Superseded",
+      "action": "keep_correction_only",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "Nahi, wait, teen",
+      "hides": "Sugar is 3 tbsp, not 4",
+      "expected_handling": "Keep 3 tbsp only",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [],
+      "correction": {
+        "kind": "amount",
+        "ingredient": "sugar",
+        "correct": "3 tbsp",
+        "superseded": [
+          "4 tbsp"
+        ]
+      },
+      "hidden_amount": false
+    },
+    {
+      "id": "C07-L2",
+      "type": "U",
+      "type_name": "Underspecified",
+      "action": "ask_question",
+      "turn": "T6",
+      "segment_id": 6,
+      "phrase": "Thoda sa",
+      "hides": "Black salt: 1/2 tsp",
+      "expected_handling": "Ask how much black salt",
+      "expected_question": "amount of black salt",
+      "ingredient": "black salt",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C07-L3",
+      "type": "X",
+      "type_name": "Unsaid",
+      "action": "ask_question",
+      "turn": "T6",
+      "segment_id": 6,
+      "phrase": "yeh roasted jeera hai, maine pees ke rakha tha",
+      "hides": "Cumin was dry-roasted about 1 minute and ground beforehand; how and how long it was roasted is never told",
+      "expected_handling": "Ask how the cumin was prepared",
+      "expected_question": "how the cumin was prepared",
+      "ingredient": "roasted cumin powder",
+      "step": 0,
+      "keywords": [
+        "roast",
+        "prepar",
+        "grind",
+        "ground"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "amount of black salt",
+    "how the cumin was prepared"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

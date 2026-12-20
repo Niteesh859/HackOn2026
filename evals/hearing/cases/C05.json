@@ -1,0 +1,253 @@
+{
+  "id": "C05",
+  "split": "dev",
+  "solo": true,
+  "dataset_version": "v1",
+  "duration_s": 48.33,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 8.96,
+      "text": "Omelette banana hai, five minute ka kaam hai, dhyan se dekho. Bowl mein do ande todo. Usmein do tablespoon finely chopped pyaaz, ek tablespoon tamatar, aur ek hari mirch kaat ke daalo."
+    },
+    {
+      "n": 2,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 9.26,
+      "end": 19.37,
+      "text": "Namak itna sa, bas. Quarter teaspoon kali mirch, aur ek tablespoon hara dhaniya. Ab fork se thirty second beat karo, jaldi jaldi haath chalao, ruko mat."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 19.67,
+      "end": 27.35,
+      "text": "Ab pan garam karo, aur ek tablespoon oil daalo. Nahi, wait, oil nahi, butter daalo, ek teaspoon. Oil rehne do."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 27.65,
+      "end": 35.03,
+      "text": "Butter melt ho gaya, ab anda daal do aur pan ghuma ke poora spread karo. Flame medium rakho, high nahi. Spoon se mat hilana, bas chhod do."
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 35.33,
+      "end": 48.33,
+      "text": "Ab dhyan se dekho, flip kab karna hai. Jab edges golden ho jayein aur upar se geela na dikhe, tab palat do. Doosri side thirty second, bas. Phir plate mein nikaalo aur garam garam khao. Chalo, ab next wala tum banao, main yahin khadi hoon, dekhti hoon."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C05-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "do ande",
+      "variants": [
+        "do ande",
+        "do anday",
+        "2 ande",
+        "do aande"
+      ]
+    },
+    {
+      "id": "C05-t2",
+      "category": "amount",
+      "turn": 1,
+      "text": "do tablespoon",
+      "variants": [
+        "do tablespoon",
+        "2 tablespoon",
+        "two tablespoon",
+        "do teblaspun",
+        "do tebal spun"
+      ]
+    },
+    {
+      "id": "C05-t3",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "pyaaz",
+      "variants": [
+        "pyaaz",
+        "pyaz",
+        "pyaj"
+      ]
+    },
+    {
+      "id": "C05-t4",
+      "category": "amount",
+      "turn": 1,
+      "text": "ek tablespoon",
+      "variants": [
+        "ek tablespoon",
+        "1 tablespoon",
+        "one tablespoon",
+        "ek table spoon",
+        "ek teblaspun",
+        "ek tebal spun"
+      ]
+    },
+    {
+      "id": "C05-t5",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "tamatar",
+      "variants": [
+        "tamatar",
+        "tamaatar",
+        "tamater"
+      ]
+    },
+    {
+      "id": "C05-t6",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "hari mirch",
+      "variants": [
+        "hari mirch",
+        "hari mirchi",
+        "haree mirch"
+      ]
+    },
+    {
+      "id": "C05-t7",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "namak",
+      "variants": [
+        "namak",
+        "namaq"
+      ]
+    },
+    {
+      "id": "C05-t8",
+      "category": "amount",
+      "turn": 2,
+      "text": "itna sa",
+      "variants": [
+        "itna sa",
+        "itna saa",
+        "itnasa"
+      ]
+    },
+    {
+      "id": "C05-t9",
+      "category": "amount",
+      "turn": 2,
+      "text": "quarter teaspoon",
+      "variants": [
+        "quarter teaspoon",
+        "1/4 teaspoon",
+        "quarter tea spoon",
+        "quarter tsp",
+        "quarter tispun",
+        "quarter ti spun",
+        "kvartar teaspoon",
+        "kvartar tispun",
+        "kvartar ti spun"
+      ]
+    },
+    {
+      "id": "C05-t10",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "kali mirch",
+      "variants": [
+        "kali mirch",
+        "kaali mirch",
+        "kali mirchi"
+      ]
+    },
+    {
+      "id": "C05-t11",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "hara dhaniya",
+      "variants": [
+        "hara dhaniya",
+        "hara dhania",
+        "haraa dhaniya"
+      ]
+    },
+    {
+      "id": "C05-t12",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "butter",
+      "variants": [
+        "butter",
+        "batar"
+      ]
+    },
+    {
+      "id": "C05-t13",
+      "category": "amount",
+      "turn": 3,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C05-t14",
+      "category": "cue",
+      "turn": 5,
+      "text": "edges golden",
+      "variants": [
+        "edges golden",
+        "edge golden",
+        "edges goldan",
+        "ejes golden",
+        "ejes goldan",
+        "ejez golden",
+        "ejez goldan"
+      ]
+    },
+    {
+      "id": "C05-t15",
+      "category": "cue",
+      "turn": 5,
+      "text": "geela na dikhe",
+      "variants": [
+        "geela na dikhe",
+        "gila na dikhe",
+        "geela na dikhey"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C05-L1",
+      "type": "U",
+      "turn": 2,
+      "phrase": "Namak itna sa"
+    },
+    {
+      "label_id": "C05-L2",
+      "type": "S",
+      "turn": 3,
+      "phrase": "oil nahi, butter daalo, ek teaspoon"
+    },
+    {
+      "label_id": "C05-L3",
+      "type": "F",
+      "turn": 5,
+      "phrase": "Jab edges golden ho jayein aur upar se geela na dikhe"
+    }
+  ]
+}

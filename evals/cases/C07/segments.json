@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 11.19,
+    "text": "Shikanji banani hai, garmi hai, jaldi karo. Pehle do nimbu ko counter pe haath se press karke roll karo, ten second, phir cut kar lo. Jug mein dono nimbu squeeze kar do, aur seeds nikaal dena.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 11.49,
+    "end": 13.38,
+    "text": "Squeeze kar diye. Cheeni kitni?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 13.68,
+    "end": 18.64,
+    "text": "Chaar tablespoon cheeni daalo. Nahi, wait, teen. Teen tablespoon, chaar nahi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "main",
+    "start": 18.94,
+    "end": 24.84,
+    "text": "Ab do glass thanda paani daalo, fridge wala, aur spoon se one minute tak stir karo. Rukna nahi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "other",
+    "start": 25.14,
+    "end": 26.71,
+    "text": "Kala namak kitna?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "main",
+    "start": 27.01,
+    "end": 35.81,
+    "text": "Thoda sa. Aur yeh roasted jeera hai, maine pees ke rakha tha, half teaspoon daal do. Quarter teaspoon normal namak bhi, aur quarter teaspoon kali mirch.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "other",
+    "start": 36.11,
+    "end": 38.27,
+    "text": "Yeh jeera aapne kab roast kiya?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "main",
+    "start": 38.57,
+    "end": 54.78,
+    "text": "Arre woh sab chhodo abhi. Ab chhe pudine ke patte haath se crush karke daalo, aur chhe ice cubes. Ek baar aur stir karo, strainer se chhaan ke glass mein daalo, aur sabko serve karo. Chalo, ho gaya, ab nimbu ke chhilke phenk do aur counter wipe kar do.",
+    "low_confidence_words": []
+  }
+]

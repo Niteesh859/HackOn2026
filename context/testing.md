@@ -5,7 +5,7 @@ A three-day project needs about **25–35 small tests in total**. That's enough 
 ## Rules
 
 1. Tests never touch the network, real AWS or a real LLM. Use fakes.
-2. LLM output quality is never part of the test suite. It belongs in `evals/`, which is **off for now**.
+2. LLM output quality is never part of the test suite. It belongs in `evals/`, run by hand (dataset and eval design: `evals/dataset/release/README.md`).
 3. The whole suite finishes in under 30 seconds.
 4. While working, run only the tests for the folder you touched. Before a merge, run everything.
 5. One test file per module. Plain names, no clever helpers.
@@ -68,7 +68,7 @@ Before you write an API or a logic function:
 
 ## The shared fixture
 
-- **`tests/fixtures/sample-recipe.json`** is the single sample recipe file.
+- **`tests/fixtures/recipe_file.json`** is the single sample recipe file.
 - The backend tests, the frontend render test and the agent's packaging test all use it.
 - If the recipe shape changes, all three fail at once, which is exactly when you want to know.
 - Change it only together with `context/recipe-schema.md`, and log the change under **Contract changes** in `context/NOTES.md`.
@@ -86,6 +86,6 @@ Before you write an API or a logic function:
 | `tests/backend/` | A1, A4, A5 unit tests and the four integration tests |
 | `tests/agent/` | B3 and B5 unit tests |
 | `tests/frontend/` | `client.ts` tests and the recipe page render test |
-| `tests/fixtures/` | `sample-recipe.json` and other shared samples |
+| `tests/fixtures/` | `recipe_file.json` and other shared samples |
 | `tests/smoke/` | The after-deploy smoke check. It isn't part of the suite, because it hits the real stack |
 | `tests/demo-checklist.md` | The manual demo checklist |

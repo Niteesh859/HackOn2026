@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 12.74,
+    "text": "Sooji ka halwa toh har pooja mein banta tha hamare ghar. Tumhare dada ji prasad se pehle hi taste kar lete the, phir mujhse daant padti thi unko.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 13.04,
+    "end": 15.17,
+    "text": "Dadi, start toh karo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 15.47,
+    "end": 28.43,
+    "text": "Haan haan. Kadhai mein ghee daalo, itna, andaaz se. Phir half cup sooji, aur low flame pe roast karo jab tak golden na ho jaye aur khushboo na aane lage.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 28.73,
+    "end": 30.29,
+    "text": "Golden ho gayi. Ab cheeni?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 30.59,
+    "end": 46.27,
+    "text": "Haan, cheeni daal do, half cup. Nahi nahi, wait, pehle paani, cheeni baad mein. Dedh cup paani toh maine shuru mein hi doosre burner pe garam hone rakh diya tha, woh daal do dheere se, aur two minute chalao.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "other",
+    "start": 46.57,
+    "end": 48.32,
+    "text": "Daal diya. Ab cheeni?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 48.62,
+    "end": 59.97,
+    "text": "Haan ab daalo, half cup cheeni, aur three minute chalao. Elaichi powder thoda sa. Kesar ho toh do strands daal do, nahi hai toh no problem.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "main",
+    "start": 60.27,
+    "end": 64.13,
+    "text": "Aur aath kaju upar se. Bas, prasad ready.",
+    "low_confidence_words": []
+  }
+]

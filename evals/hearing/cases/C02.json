@@ -1,0 +1,255 @@
+{
+  "id": "C02",
+  "split": "dev",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 61.13,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 14.87,
+      "text": "Achha beta, chai sikhni hai na? Dekho, pateele mein dedh cup paani rakha hai maine. Tumhare dada ji ko meri chai itni pasand thi, subah paanch baje uthke maangte the, socho."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 15.17,
+      "end": 17.29,
+      "text": "Dadi, chai pe focus karo na."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 17.59,
+      "end": 30.41,
+      "text": "Haan haan, kar rahi hoon. Paani ubal gaya, ab do chhote chammach chai patti daal do. Arre haan, adrak aur do elaichi toh maine paani ke saath hi daal di thi, shuru mein, ek inch adrak kootke."
+    },
+    {
+      "n": 4,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 30.71,
+      "end": 32.49,
+      "text": "Oh, woh toh maine dekha hi nahi."
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 32.79,
+      "end": 44.52,
+      "text": "Ab isko do minute ubalne do, phir ek cup doodh daal dena. Main kabhi kabhi tulsi ke patte bhi daal deti hoon, sardi mein achha lagta hai, waise zaroori nahi hai."
+    },
+    {
+      "n": 6,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 44.82,
+      "end": 45.9,
+      "text": "Aur cheeni kitni?"
+    },
+    {
+      "n": 7,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 46.2,
+      "end": 56.69,
+      "text": "Cheeni? Thodi si daal do, andaaz se. Tumhari bua toh bina cheeni ke peeti hai aajkal, diet pe hai."
+    },
+    {
+      "n": 8,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 56.99,
+      "end": 61.13,
+      "text": "Bas ab do minute aur ubaalo, chhaan lo, aur cup mein daal do."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C02-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "dedh cup",
+      "variants": [
+        "dedh cup",
+        "derh cup",
+        "dhed cup",
+        "1.5 cup",
+        "dedh cups",
+        "dedh kap"
+      ]
+    },
+    {
+      "id": "C02-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C02-t3",
+      "category": "amount",
+      "turn": 3,
+      "text": "do chhote chammach",
+      "variants": [
+        "do chhote chammach",
+        "do chote chammach",
+        "do chhote chamach",
+        "do chote chamach",
+        "2 chhote chammach"
+      ]
+    },
+    {
+      "id": "C02-t4",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "chai patti",
+      "variants": [
+        "chai patti",
+        "chai pati",
+        "chaipatti",
+        "chay patti"
+      ]
+    },
+    {
+      "id": "C02-t5",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "adrak",
+      "variants": [
+        "adrak",
+        "adrakh"
+      ]
+    },
+    {
+      "id": "C02-t6",
+      "category": "amount",
+      "turn": 3,
+      "text": "do elaichi",
+      "variants": [
+        "do elaichi",
+        "do ilaichi",
+        "do elachi",
+        "2 elaichi"
+      ]
+    },
+    {
+      "id": "C02-t7",
+      "category": "amount",
+      "turn": 3,
+      "text": "ek inch",
+      "variants": [
+        "ek inch",
+        "1 inch",
+        "one inch"
+      ]
+    },
+    {
+      "id": "C02-t8",
+      "category": "amount",
+      "turn": 5,
+      "text": "ek cup",
+      "variants": [
+        "ek cup",
+        "1 cup",
+        "one cup",
+        "ek kap"
+      ]
+    },
+    {
+      "id": "C02-t9",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "doodh",
+      "variants": [
+        "doodh",
+        "dudh",
+        "dood"
+      ]
+    },
+    {
+      "id": "C02-t10",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "tulsi",
+      "variants": [
+        "tulsi",
+        "tulasi"
+      ]
+    },
+    {
+      "id": "C02-t11",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "cheeni",
+      "variants": [
+        "cheeni",
+        "chini"
+      ]
+    },
+    {
+      "id": "C02-t12",
+      "category": "amount",
+      "turn": 7,
+      "text": "thodi si",
+      "variants": [
+        "thodi si",
+        "thori si",
+        "thodisi"
+      ]
+    },
+    {
+      "id": "C02-t13",
+      "category": "amount",
+      "turn": 7,
+      "text": "andaaz se",
+      "variants": [
+        "andaaz se",
+        "andaz se",
+        "andaaz say"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C02-L1",
+      "type": "N",
+      "turn": 1,
+      "phrase": "Tumhare dada ji ko meri chai itni pasand thi"
+    },
+    {
+      "label_id": "C02-L2",
+      "type": "O",
+      "turn": 3,
+      "phrase": "maine paani ke saath hi daal di thi"
+    },
+    {
+      "label_id": "C02-L3",
+      "type": "N",
+      "turn": 5,
+      "phrase": "tulsi ke patte bhi daal deti hoon"
+    },
+    {
+      "label_id": "C02-L4",
+      "type": "U",
+      "turn": 7,
+      "phrase": "Thodi si daal do, andaaz se"
+    },
+    {
+      "label_id": "C02-L5",
+      "type": "N",
+      "turn": 7,
+      "phrase": "Tumhari bua toh bina cheeni ke peeti hai"
+    }
+  ]
+}

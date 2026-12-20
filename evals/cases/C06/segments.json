@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 11.44,
+    "text": "Tadka toh dal ki jaan hota hai beta. Ek baat pehle hi bata doon, half teaspoon lal mirch powder sabse last mein daalna hai, gas off karne ke baad, abhi nahi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 11.74,
+    "end": 12.94,
+    "text": "Okay, yaad rakhungi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 13.24,
+    "end": 26.62,
+    "text": "Ab chhote pan mein ek tablespoon ghee garam karo. Ghee hi lena, oil mein woh taste nahi aata. Tumhari nani toh ghar ka ghee banati thi, poore mohalle mein khushboo jaati thi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 26.92,
+    "end": 28.19,
+    "text": "Ab jeera?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 28.49,
+    "end": 42.0,
+    "text": "Haan, ek teaspoon jeera aur ek chutki hing. Phir chaar kali lehsun kaat ke daalo, aur fry karo jab tak raw smell chali na jaye aur colour golden na ho jaye.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "other",
+    "start": 42.3,
+    "end": 43.25,
+    "text": "Golden ho gaya.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 43.55,
+    "end": 56.21,
+    "text": "Toh do sookhi lal mirch daalo, gas off karo, aur woh jo maine shuru mein bataya tha na, woh daal do. Dekha, yaad nahi raha na? Phir yeh tadka two cups dal ke upar daal do.",
+    "low_confidence_words": []
+  }
+]

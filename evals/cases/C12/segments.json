@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 11.59,
+    "text": "Achha, chilla banana hai na tumhe. Ek cup besan liya hai maine is bowl mein. Usmein namak daal do, andaaz se, aur quarter teaspoon haldi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 11.89,
+    "end": 13.81,
+    "text": "Itna namak theek hai?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 14.11,
+    "end": 32.51,
+    "text": "Haan haan, theek hai. Ab do tablespoon pyaaz, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. Achha main kya keh rahi thi... haan, ab yeh batter ready hai, isko one minute whisk kar lo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 32.81,
+    "end": 35.19,
+    "text": "Dadi, ajwain nahi daali?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 35.49,
+    "end": 41.66,
+    "text": "Arre daali thi, besan mein sabse pehle mila di thi, quarter teaspoon, tumhare aane se pehle hi.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "other",
+    "start": 41.96,
+    "end": 43.16,
+    "text": "Achha. Ab tawa?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 43.46,
+    "end": 54.26,
+    "text": "Haan, but pehle batter ko five minute cover karke rakhna hai. Phir tawa medium flame pe garam karo, thoda sa oil daalo, aur batter ka ek quarter round spread kar do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "main",
+    "start": 54.56,
+    "end": 63.02,
+    "text": "Two minute ek side, phir flip karke one minute doosri side. Aise chaar chille ban jayenge. Garam garam khana, turant.",
+    "low_confidence_words": []
+  }
+]

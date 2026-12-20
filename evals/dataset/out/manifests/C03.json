@@ -1,0 +1,92 @@
+{
+  "clip": "C03",
+  "dish": "jeera rice",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 51.34,
+  "generated_at": "2026-12-18T15:13:19+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Jeera rice hai, fifteen minute ka kaam hai, dhyan se dekho. Pateele mein ek tablespoon ghee garam karo, medium flame pe. Chalo, jaldi, time waste mat karo.",
+      "script_text": "Jeera rice hai, fifteen minute ka kaam hai, dhyan se dekho. Pateele mein ek tablespoon ghee garam karo, medium flame pe. Chalo, jaldi, time waste mat karo.",
+      "start_s": 0.0,
+      "end_s": 7.39
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Okay dadi, ghee hot ho gaya.",
+      "script_text": "Okay dadi, ghee hot ho gaya.",
+      "start_s": 7.69,
+      "end_s": 9.74
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Toh ek teaspoon jeera daalo aur ek tej patta. Thirty second chalao, bas. Ab yeh soaked chawal daal do, one cup hai yeh, aur ek minute gently mix karo.",
+      "script_text": "Toh ek teaspoon jeera daalo aur ek tej patta. Thirty second chalao, bas. Ab yeh soaked chawal daal do, one cup hai yeh, aur ek minute gently mix karo.",
+      "start_s": 10.04,
+      "end_s": 19.08
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Paani kitna daalna hai?",
+      "script_text": "Paani kitna daalna hai?",
+      "start_s": 19.38,
+      "end_s": 20.72
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "sharp, correcting herself",
+      "text": "Teen cup paani daal do. <short pause> Nahi nahi, wait, teen nahi, do cup. Ek cup rice hai toh do cup paani, simple.",
+      "script_text": "Teen cup paani daal do. <short pause> Nahi nahi, wait, teen nahi, do cup. Ek cup rice hai toh do cup paani, simple.",
+      "start_s": 21.02,
+      "end_s": 28.47
+    },
+    {
+      "turn": "T6",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, firm",
+      "text": "Ab lid laga do, flame low karo, aur twelve minute pakne do. Beech mein lid mat kholna, bilkul nahi.",
+      "script_text": "Ab lid laga do, flame low karo, aur twelve minute pakne do. Beech mein lid mat kholna, bilkul nahi.",
+      "start_s": 28.77,
+      "end_s": 34.53
+    },
+    {
+      "turn": "T7",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "surprised",
+      "text": "Dadi, namak toh daala hi nahi!",
+      "script_text": "Dadi, namak toh daala hi nahi!",
+      "start_s": 34.83,
+      "end_s": 36.88
+    },
+    {
+      "turn": "T8",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "impatient, wrapping up",
+      "text": "Daal diya tha, paani ke saath hi daal diya tha, ek teaspoon. Tum phone mein busy thi. Twelve minute baad gas off karo, five minute lid band rehne do, phir fork se chawal halke se alag kar lo. Done.",
+      "script_text": "Daal diya tha, paani ke saath hi daal diya tha, ek teaspoon. Tum phone mein busy thi. Twelve minute baad gas off karo, five minute lid band rehne do, phir fork se chawal halke se alag kar lo. Done.",
+      "start_s": 37.18,
+      "end_s": 51.34
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "clip": "C04",
+  "split": "dev",
+  "dish": "jeera rice",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 34.56,
+      "text": "जीरा राइस तो सबसे easy है बेटा। सबसे पहले एक कप बासमती चावल 20 minute पानी में soak कर दो। ये देखो, मैंने already soak करके रखे हैं। अब पानी drain कर दिया। फिर पतीले में एक tablespoon घी गरम करो। तुम्हारी मम्मी की शादी में हलवाई ने ऐसा जीरा राइस बनाया था, लोग आज तक याद करते हैं। आजा, घी में एक teaspoon जीरा और एक तेजपत्ता डालो, और जीरा crackle होने लगे तो चावल डाल दो। फिर अब चावल को one",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "main",
+      "start": 36.24,
+      "end": 64.24,
+      "text": "minute stir करो, हल्के हाथ से। ज्यादा मत चलाना, बासमती का दाना टूट जाता है। अब दो कप पानी और एक teaspoon नमक डाल दो। Lid लगाओ, flame low करो और पकने दो, जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखे। फिर gas off करके 5 minute छोड़ दो। बस गरम-गरम serve करो दाल के साथ या रायता के साथ।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C04",
+    "title": "जीरा राइस",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "basmati rice",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "ghee",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "cumin",
+        "amount": "1 tsp",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "bay leaf",
+        "amount": "1",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "water",
+        "amount": "2 cups",
+        "note": null,
+        "from_segments": [
+          2
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "salt",
+        "amount": "1 tsp",
+        "note": null,
+        "from_segments": [
+          2
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Soak 1 cup basmati rice in water for 20 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Drain the water.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s3",
+        "text": "Heat 1 tablespoon ghee in a pot.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s4",
+        "text": "Add 1 tsp cumin and 1 bay leaf to the ghee. When the cumin crackles, add the rice.",
+        "cue": "जीरा crackle होने लगे",
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s5",
+        "text": "Stir the rice for one minute, gently.",
+        "cue": null,
+        "note": "Do not stir too much or the basmati grains will break.",
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s6",
+        "text": "Add 2 cups water and 1 tsp salt.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          2
+        ],
+        "start_seconds": 36.24
+      },
+      {
+        "id": "s7",
+        "text": "Cover with a lid, lower the flame, and cook until the water is absorbed and the rice looks fluffy.",
+        "cue": "जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखे",
+        "note": null,
+        "from_segments": [
+          2
+        ],
+        "start_seconds": 36.24
+      },
+      {
+        "id": "s8",
+        "text": "Turn off the gas and leave for 5 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          2
+        ],
+        "start_seconds": 36.24
+      },
+      {
+        "id": "s9",
+        "text": "Serve hot with dal or raita.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          2
+        ],
+        "start_seconds": 36.24
+      }
+    ],
+    "notes": null,
+    "questions": []
+  },
+  "seconds": 88.1,
+  "timing": {
+    "hear_prepare": 9.6,
+    "extract_check": 78.54
+  }
+}

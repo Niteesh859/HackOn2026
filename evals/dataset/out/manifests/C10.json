@@ -1,0 +1,92 @@
+{
+  "clip": "C10",
+  "dish": "sooji halwa",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 64.13,
+  "generated_at": "2026-12-18T15:20:07+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Sooji ka halwa toh har pooja mein banta tha hamare ghar. <chuckle> Tumhare dada ji prasad se pehle hi taste kar lete the, phir mujhse daant padti thi unko.",
+      "script_text": "Sooji ka halwa toh har pooja mein banta tha hamare ghar. <chuckle> Tumhare dada ji prasad se pehle hi taste kar lete the, phir mujhse daant padti thi unko.",
+      "start_s": 0.0,
+      "end_s": 12.74
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "amused",
+      "text": "Dadi, start toh karo.",
+      "script_text": "Dadi, start toh karo.",
+      "start_s": 13.04,
+      "end_s": 15.17
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Haan haan. Kadhai mein ghee daalo, itna, andaaz se. Phir half cup sooji, aur low flame pe roast karo jab tak golden na ho jaye aur khushboo na aane lage.",
+      "script_text": "Haan haan. Kadhai mein ghee daalo, itna, andaaz se. Phir half cup sooji, aur low flame pe roast karo jab tak golden na ho jaye aur khushboo na aane lage.",
+      "start_s": 15.47,
+      "end_s": 28.43
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Golden ho gayi. Ab cheeni?",
+      "script_text": "Golden ho gayi. Ab cheeni?",
+      "start_s": 28.73,
+      "end_s": 30.29
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "distracted, correcting herself",
+      "text": "Haan, cheeni daal do, half cup. <short pause> Nahi nahi, wait, pehle paani, cheeni baad mein. Dedh cup paani toh maine shuru mein hi doosre burner pe garam hone rakh diya tha, woh daal do dheere se, aur two minute chalao.",
+      "script_text": "Haan, cheeni daal do, half cup. <short pause> Nahi nahi, wait, pehle paani, cheeni baad mein. Dedh cup paani toh maine shuru mein hi doosre burner pe garam hone rakh diya tha, woh daal do dheere se, aur two minute chalao.",
+      "start_s": 30.59,
+      "end_s": 46.27
+    },
+    {
+      "turn": "T6",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Daal diya. Ab cheeni?",
+      "script_text": "Daal diya. Ab cheeni?",
+      "start_s": 46.57,
+      "end_s": 48.32
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Haan ab daalo, half cup cheeni, aur three minute chalao. Elaichi powder thoda sa. Kesar ho toh do strands daal do, nahi hai toh no problem.",
+      "script_text": "Haan ab daalo, half cup cheeni, aur three minute chalao. Elaichi powder thoda sa. Kesar ho toh do strands daal do, nahi hai toh no problem.",
+      "start_s": 48.62,
+      "end_s": 59.97
+    },
+    {
+      "turn": "T8",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, wrapping up",
+      "text": "Aur aath kaju upar se. Bas, prasad ready.",
+      "script_text": "Aur aath kaju upar se. Bas, prasad ready.",
+      "start_s": 60.27,
+      "end_s": 64.13
+    }
+  ]
+}

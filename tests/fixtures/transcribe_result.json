@@ -1,0 +1,82 @@
+{
+  "_note": "Hand-made from the documented Amazon Transcribe batch output format (https://docs.aws.amazon.com/transcribe/latest/dg/diarization-output-batch.html, https://docs.aws.amazon.com/transcribe/latest/dg/lang-id-batch.html). Not a real result: replace with a real hi-IN/en-IN job output once AWS access exists. prepare() ignores this key.",
+  "jobName": "andaaz-se-fixture",
+  "accountId": "111122223333",
+  "status": "COMPLETED",
+  "results": {
+    "transcripts": [
+      {
+        "transcript": "Pehle pani boil karo. Kitna pani? Do cup. Phir अदरक kootke daal do."
+      }
+    ],
+    "speaker_labels": {
+      "channel_label": "ch_0",
+      "speakers": 2,
+      "segments": [
+        {
+          "start_time": "0.50",
+          "speaker_label": "spk_0",
+          "end_time": "1.90",
+          "items": [
+            {"start_time": "0.50", "speaker_label": "spk_0", "end_time": "0.90"},
+            {"start_time": "0.90", "speaker_label": "spk_0", "end_time": "1.20"},
+            {"start_time": "1.20", "speaker_label": "spk_0", "end_time": "1.60"},
+            {"start_time": "1.60", "speaker_label": "spk_0", "end_time": "1.90"}
+          ]
+        },
+        {
+          "start_time": "2.10",
+          "speaker_label": "spk_1",
+          "end_time": "2.80",
+          "items": [
+            {"start_time": "2.10", "speaker_label": "spk_1", "end_time": "2.40"},
+            {"start_time": "2.40", "speaker_label": "spk_1", "end_time": "2.80"}
+          ]
+        },
+        {
+          "start_time": "3.00",
+          "speaker_label": "spk_0",
+          "end_time": "7.80",
+          "items": [
+            {"start_time": "3.00", "speaker_label": "spk_0", "end_time": "3.30"},
+            {"start_time": "3.30", "speaker_label": "spk_0", "end_time": "3.70"},
+            {"start_time": "5.20", "speaker_label": "spk_0", "end_time": "5.50"},
+            {"start_time": "5.50", "speaker_label": "spk_0", "end_time": "5.95"},
+            {"start_time": "5.95", "speaker_label": "spk_0", "end_time": "6.40"},
+            {"start_time": "6.40", "speaker_label": "spk_0", "end_time": "6.80"},
+            {"start_time": "7.80", "speaker_label": "spk_0", "end_time": "8.10"}
+          ]
+        }
+      ]
+    },
+    "items": [
+      {"id": 0, "start_time": "0.50", "speaker_label": "spk_0", "end_time": "0.90", "alternatives": [{"confidence": "0.98", "content": "Pehle"}], "type": "pronunciation"},
+      {"id": 1, "start_time": "0.90", "speaker_label": "spk_0", "end_time": "1.20", "alternatives": [{"confidence": "0.95", "content": "pani"}], "type": "pronunciation"},
+      {"id": 2, "start_time": "1.20", "speaker_label": "spk_0", "end_time": "1.60", "alternatives": [{"confidence": "0.99", "content": "boil"}], "type": "pronunciation"},
+      {"id": 3, "start_time": "1.60", "speaker_label": "spk_0", "end_time": "1.90", "alternatives": [{"confidence": "0.97", "content": "karo"}], "type": "pronunciation"},
+      {"id": 4, "speaker_label": "spk_0", "alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"},
+      {"id": 5, "start_time": "2.10", "speaker_label": "spk_1", "end_time": "2.40", "alternatives": [{"confidence": "0.93", "content": "Kitna"}], "type": "pronunciation"},
+      {"id": 6, "start_time": "2.40", "speaker_label": "spk_1", "end_time": "2.80", "alternatives": [{"confidence": "0.96", "content": "pani"}], "type": "pronunciation"},
+      {"id": 7, "speaker_label": "spk_1", "alternatives": [{"confidence": "0.0", "content": "?"}], "type": "punctuation"},
+      {"id": 8, "start_time": "3.00", "speaker_label": "spk_0", "end_time": "3.30", "alternatives": [{"confidence": "0.91", "content": "Do"}], "type": "pronunciation"},
+      {"id": 9, "start_time": "3.30", "speaker_label": "spk_0", "end_time": "3.70", "alternatives": [{"confidence": "0.94", "content": "cup"}], "type": "pronunciation"},
+      {"id": 10, "speaker_label": "spk_0", "alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"},
+      {"id": 11, "start_time": "5.20", "speaker_label": "spk_0", "end_time": "5.50", "alternatives": [{"confidence": "0.92", "content": "Phir"}], "type": "pronunciation"},
+      {"id": 12, "start_time": "5.50", "speaker_label": "spk_0", "end_time": "5.95", "alternatives": [{"confidence": "0.88", "content": "अदरक"}], "type": "pronunciation"},
+      {"id": 13, "start_time": "5.95", "speaker_label": "spk_0", "end_time": "6.40", "alternatives": [{"confidence": "0.41", "content": "kootke"}], "type": "pronunciation"},
+      {"id": 14, "start_time": "6.40", "speaker_label": "spk_0", "end_time": "6.80", "alternatives": [{"confidence": "0.90", "content": "daal"}], "type": "pronunciation"},
+      {"id": 15, "start_time": "7.80", "speaker_label": "spk_0", "end_time": "8.10", "alternatives": [{"confidence": "0.97", "content": "do"}], "type": "pronunciation"},
+      {"id": 16, "speaker_label": "spk_0", "alternatives": [{"confidence": "0.0", "content": "."}], "type": "punctuation"}
+    ],
+    "audio_segments": [
+      {"id": 0, "transcript": "Pehle pani boil karo.", "start_time": "0.50", "end_time": "1.90", "speaker_label": "spk_0", "items": [0, 1, 2, 3, 4]},
+      {"id": 1, "transcript": "Kitna pani?", "start_time": "2.10", "end_time": "2.80", "speaker_label": "spk_1", "items": [5, 6, 7]},
+      {"id": 2, "transcript": "Do cup.", "start_time": "3.00", "end_time": "3.70", "speaker_label": "spk_0", "items": [8, 9, 10]},
+      {"id": 3, "transcript": "Phir अदरक kootke daal do.", "start_time": "5.20", "end_time": "8.10", "speaker_label": "spk_0", "items": [11, 12, 13, 14, 15, 16]}
+    ],
+    "language_codes": [
+      {"language_code": "hi-IN", "duration_in_seconds": 5.2},
+      {"language_code": "en-IN", "duration_in_seconds": 1.4}
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 9.02,
+    "text": "Chalo chalo, jaldi dekho, chai aise banti hai, ek baar mein seekh lo. Pateele mein dedh cup paani chadha do, aur gas poori tez rakho.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 9.32,
+    "end": 11.58,
+    "text": "Okay dadi, paani chadha diya. Ab kya?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 11.88,
+    "end": 17.93,
+    "text": "Ab adrak kootke daal do, thoda sa. Aur do elaichi, chhilke ke saath hi daal do, chheelne mein time waste mat karo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "main",
+    "start": 18.23,
+    "end": 22.62,
+    "text": "Paani ubalne do pehle. Haan, ubal gaya, ab chai patti daalo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "other",
+    "start": 22.92,
+    "end": 24.87,
+    "text": "Kitni patti daalun?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "main",
+    "start": 25.17,
+    "end": 30.8,
+    "text": "Arre bas itni. Roz banati hoon, naap ke thodi daalti hoon.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 31.1,
+    "end": 37.96,
+    "text": "Ab isko ubalne do jab tak rang achha gehra na ho jaye. Phir ek cup doodh daal do, full cream wala, aur chammach se ek baar chala do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 8,
+    "speaker": "other",
+    "start": 38.26,
+    "end": 39.71,
+    "text": "Aur cheeni kab daalni hai?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 9,
+    "speaker": "main",
+    "start": 40.01,
+    "end": 52.54,
+    "text": "Cheeni abhi daal do, do chhote chammach. Phir do ubaal aane do, bas. Gas band karo, chhalni se chhaan lo, aur garam garam cup mein daal do. Ho gaya, itna hi kaam tha. Ab kal subah tum banaogi, main sirf dekhungi.",
+    "low_confidence_words": []
+  }
+]

@@ -1,0 +1,256 @@
+{
+  "clip": "C11",
+  "split": "dev",
+  "dish": "besan chilla",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 9.12,
+      "text": "बेसन का चीला, चार बनेंगे। जल्दी देखो, 20 minute का काम है, ध्यान से। एक बड़े bowl में एक cup बेसन लो, उसमें half teaspoon नमक, quarter teaspoon हल्दी और quarter teaspoon अजवाइन",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 9.12,
+      "end": 9.68,
+      "text": "डालो। Done. अब",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 10.48,
+      "end": 16.48,
+      "text": "पानी? हाँ, एक cup पानी धीरे-धीरे डालो और साथ में whisk करती रहो, 1 minute तक बिना रुके।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "other",
+      "start": 16.88,
+      "end": 18.16,
+      "text": "Veggies भी डालनी है? 2",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "main",
+      "start": 18.96,
+      "end": 29.76,
+      "text": "tablespoon finely chopped प्याज, 1 tablespoon finely chopped टमाटर, 1 हरी मिर्च काट के और 1 tablespoon हरा धनिया। Mix करो अच्छे से। अब इस batter को 5 minute cover करके रख दो।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "other",
+      "start": 30.24,
+      "end": 31.6,
+      "text": "5 minute हो गए।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 31.6,
+      "end": 50.08,
+      "text": "तवा medium flame पे गरम करो, 1 minute. 1 teaspoon oil डालो, फिर batter का 1 quarter डाल के round spread करो। 2 minute cook करो, flip करो, दूसरी side 1 minute. हर चीले के लिए 1 teaspoon oil लगेगा। ऐसे ही चारों बना लो। चलो, start करो। मैं यहीं बैठी हूँ, देख रही हूँ।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C11",
+    "title": "बेसन का चीला",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "gram flour",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "salt",
+        "amount": "0.5 teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "turmeric powder",
+        "amount": "0.25 teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "carom seeds",
+        "amount": "0.25 teaspoon",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "water",
+        "amount": "1 cup",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "onion",
+        "amount": null,
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "tomato",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i8",
+        "name": "green chili",
+        "amount": "1",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i9",
+        "name": "coriander leaves",
+        "amount": "1 tablespoon",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i10",
+        "name": "oil",
+        "amount": "1 teaspoon per cheela",
+        "note": null,
+        "from_segments": [
+          7
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Put 1 cup gram flour in a big bowl. Add 0.5 teaspoon salt, 0.25 teaspoon turmeric powder and 0.25 teaspoon carom seeds.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Add 1 cup water slowly while whisking, and keep whisking for 1 minute without stopping.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 10.48
+      },
+      {
+        "id": "s3",
+        "text": "Add chopped onion, tomato, green chili and coriander leaves. Mix well.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          5
+        ],
+        "start_seconds": 18.96
+      },
+      {
+        "id": "s4",
+        "text": "Cover the batter and keep it for 5 minutes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          5
+        ],
+        "start_seconds": 18.96
+      },
+      {
+        "id": "s5",
+        "text": "Heat the tawa on medium flame for 1 minute.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 31.6
+      },
+      {
+        "id": "s6",
+        "text": "Add 1 teaspoon oil, pour 1/4 of the batter and spread it round.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 31.6
+      },
+      {
+        "id": "s7",
+        "text": "Cook for 2 minutes, flip, and cook the other side for 1 minute.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 31.6
+      },
+      {
+        "id": "s8",
+        "text": "Repeat for all four cheelas, using 1 teaspoon oil for each.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 31.6
+      }
+    ],
+    "notes": "Makes 4 cheelas. Takes about 20 minutes.",
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How much finely chopped onion should be added to the batter?",
+        "about": "i6",
+        "answer": null
+      }
+    ]
+  },
+  "seconds": 89.6,
+  "timing": {
+    "hear_prepare": 5.46,
+    "extract_check": 84.13
+  }
+}

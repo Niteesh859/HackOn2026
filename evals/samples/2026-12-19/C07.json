@@ -1,0 +1,252 @@
+{
+  "clip": "C07",
+  "split": "holdout",
+  "dish": "nimbu shikanji",
+  "segments": [
+    {
+      "id": 1,
+      "speaker": "main",
+      "start": 0.0,
+      "end": 11.12,
+      "text": "Chicken जी बनानी है। गर्मी है, जल्दी करो। पहले दो नींबू को counter पे हाथ से press करके roll करो, 10 second, फिर cut कर लो। Jug में दोनों नींबू squeeze कर दो। अब seeds निकाल",
+      "low_confidence_words": []
+    },
+    {
+      "id": 2,
+      "speaker": "other",
+      "start": 11.12,
+      "end": 12.24,
+      "text": "देना। Squeeze कर दिए।",
+      "low_confidence_words": []
+    },
+    {
+      "id": 3,
+      "speaker": "main",
+      "start": 12.8,
+      "end": 24.8,
+      "text": "चीनी कितनी? 4 tablespoon चीनी डालो। नहीं, wait, 3, 3 tablespoon, 4 नहीं। अब 2 glass ठंडा पानी डालो, fridge वाला, और spoon से 1 minute तक stir करो। रुकना नहीं। काला",
+      "low_confidence_words": []
+    },
+    {
+      "id": 4,
+      "speaker": "other",
+      "start": 26.24,
+      "end": 26.72,
+      "text": "नमक कितना?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 5,
+      "speaker": "main",
+      "start": 26.96,
+      "end": 35.52,
+      "text": "थोड़ा सा, और ये roasted जीरा है, मैंने पीस के रखा था, half teaspoon डाल दो। quarter teaspoon normal नमक भी और quarter teaspoon काली",
+      "low_confidence_words": []
+    },
+    {
+      "id": 6,
+      "speaker": "other",
+      "start": 35.52,
+      "end": 38.8,
+      "text": "मिर्च। ये जीरा आपने कब roast किया?",
+      "low_confidence_words": []
+    },
+    {
+      "id": 7,
+      "speaker": "main",
+      "start": 38.8,
+      "end": 54.72,
+      "text": "अरे, वो सब छोड़ो अभी। अब 6 पुदीने के पत्ते हाथ से crush करके डालो और 6 ice cubes। एक बार और stir करो। strainer से छान के glass में डालो और सबको serve करो। चलो, हो गया। अब नींबू के छिलके फेंक दो और counter wipe कर दो।",
+      "low_confidence_words": []
+    }
+  ],
+  "recipe": {
+    "schema_version": 2,
+    "recipe_id": "sample-C07",
+    "title": "Chicken जी",
+    "ingredients": [
+      {
+        "id": "i1",
+        "name": "lemons",
+        "amount": "2 lemons",
+        "note": null,
+        "from_segments": [
+          1
+        ]
+      },
+      {
+        "id": "i2",
+        "name": "sugar",
+        "amount": "3 tablespoon",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i3",
+        "name": "water",
+        "amount": "2 glasses",
+        "note": null,
+        "from_segments": [
+          3
+        ]
+      },
+      {
+        "id": "i4",
+        "name": "roasted cumin",
+        "amount": "0.5 teaspoon",
+        "note": "Roasted and ground beforehand by the speaker.",
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i5",
+        "name": "normal salt",
+        "amount": "0.25 teaspoon",
+        "note": null,
+        "from_segments": [
+          5
+        ]
+      },
+      {
+        "id": "i6",
+        "name": "black salt",
+        "amount": "0.25 teaspoon",
+        "note": null,
+        "from_segments": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "i7",
+        "name": "mint leaves",
+        "amount": "6 leaves",
+        "note": null,
+        "from_segments": [
+          7
+        ]
+      },
+      {
+        "id": "i8",
+        "name": "ice cubes",
+        "amount": "6 ice cubes",
+        "note": null,
+        "from_segments": [
+          7
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "text": "Roll two lemons on the counter with your hand for 10 seconds, then cut them.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s2",
+        "text": "Squeeze both lemons into a jug.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s3",
+        "text": "Remove the seeds.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          1
+        ],
+        "start_seconds": 0.0
+      },
+      {
+        "id": "s4",
+        "text": "Add 3 tablespoon sugar.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 12.8
+      },
+      {
+        "id": "s5",
+        "text": "Add 2 glasses of cold water from the fridge.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 12.8
+      },
+      {
+        "id": "s6",
+        "text": "Stir with a spoon for 1 minute. Do not stop.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          3
+        ],
+        "start_seconds": 12.8
+      },
+      {
+        "id": "s7",
+        "text": "Crush 6 mint leaves by hand and add them, then add 6 ice cubes.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 38.8
+      },
+      {
+        "id": "s8",
+        "text": "Stir once more.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 38.8
+      },
+      {
+        "id": "s9",
+        "text": "Strain into glasses and serve everyone.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 38.8
+      },
+      {
+        "id": "s10",
+        "text": "Throw away the lemon peels and wipe the counter.",
+        "cue": null,
+        "note": null,
+        "from_segments": [
+          7
+        ],
+        "start_seconds": 38.8
+      }
+    ],
+    "notes": null,
+    "questions": []
+  },
+  "seconds": 165.3,
+  "timing": {
+    "hear_prepare": 6.01,
+    "extract_check": 159.25
+  }
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "speaker": "main",
+    "start": 0.0,
+    "end": 9.11,
+    "text": "Besan ka chilla, chaar banenge. Jaldi dekho, twenty minute ka kaam hai, dhyan se. Ek bade bowl mein ek cup besan lo. Usmein half teaspoon namak, quarter teaspoon haldi aur quarter teaspoon ajwain daalo.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 2,
+    "speaker": "other",
+    "start": 9.41,
+    "end": 10.56,
+    "text": "Done. Ab paani?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 3,
+    "speaker": "main",
+    "start": 10.86,
+    "end": 16.56,
+    "text": "Haan, ek cup paani, dheere dheere daalo aur saath mein whisk karti raho, one minute tak, bina ruke.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 4,
+    "speaker": "other",
+    "start": 16.86,
+    "end": 18.13,
+    "text": "Veggies bhi daalni hain?",
+    "low_confidence_words": []
+  },
+  {
+    "id": 5,
+    "speaker": "main",
+    "start": 18.43,
+    "end": 29.77,
+    "text": "Do tablespoon finely chopped pyaaz, ek tablespoon finely chopped tamatar, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. Mix karo achhe se. Ab is batter ko five minute cover karke rakh do.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 6,
+    "speaker": "other",
+    "start": 30.07,
+    "end": 31.35,
+    "text": "Five minute ho gaye.",
+    "low_confidence_words": []
+  },
+  {
+    "id": 7,
+    "speaker": "main",
+    "start": 31.65,
+    "end": 50.12,
+    "text": "Tawa medium flame pe garam karo, one minute. Ek teaspoon oil daalo, phir batter ka ek quarter daal ke round spread karo. Two minute cook karo, flip karo, doosri side one minute. Har chille ke liye ek teaspoon oil lagega. Aise hi chaaron bana lo. Chalo, start karo, main yahin baithi hoon, dekh rahi hoon.",
+    "low_confidence_words": []
+  }
+]

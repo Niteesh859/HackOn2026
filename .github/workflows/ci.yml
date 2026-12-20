@@ -1,5 +1,4 @@
-# CI for Andaaz Se. Placeholder for now: it runs but checks nothing yet.
-# Plan: context/testing.md. Add a job per folder once that folder has tests.
+# CI for Andaaz Se. Plan: context/testing.md. One job per folder that has tests.
 
 name: CI
 
@@ -10,11 +9,16 @@ on:
     branches: [dev, main]
 
 jobs:
-  placeholder:
+  agent:
+    # tests/agent and tests/evals: fakes only, no network, no AWS, no real model.
     runs-on: ubuntu-latest
     steps:
-      - run: echo "No checks yet."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"   # Open decision in context/NOTES.md; matches what was tested
+      - run: pip install -r agent/requirements.txt -r evals/requirements.txt pytest
+      - run: python -m pytest tests/agent tests/evals -q
 
   # backend:   pytest tests/backend
-  # agent:     pytest tests/agent
   # frontend:  type check, build, tests/frontend

@@ -1,0 +1,112 @@
+{
+  "case_id": "C08",
+  "labels": [
+    {
+      "id": "C08-L1",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T1",
+      "segment_id": 1,
+      "phrase": "station ke bahar ek shikanji wala tha",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "station",
+        "dilli",
+        "delhi",
+        "rupaye",
+        "rupee",
+        "vendor"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C08-L2",
+      "type": "F",
+      "type_name": "Judged by feel",
+      "action": "keep_cue",
+      "turn": "T3",
+      "segment_id": 3,
+      "phrase": "jab tak cheeni poori dissolve na ho jaye",
+      "hides": "About 1 minute of stirring",
+      "expected_handling": "Keep the cue",
+      "expected_question": null,
+      "ingredient": null,
+      "step": 3,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C08-L3",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "mark_optional",
+      "turn": "T4",
+      "segment_id": 4,
+      "phrase": "paani ki jagah soda daalte hain",
+      "hides": "Optional variation",
+      "expected_handling": "Mark soda as optional",
+      "expected_question": null,
+      "ingredient": "soda",
+      "step": null,
+      "keywords": [],
+      "correction": null,
+      "hidden_amount": false
+    },
+    {
+      "id": "C08-L4",
+      "type": "X",
+      "type_name": "Unsaid",
+      "action": "ask_question",
+      "turn": "T4",
+      "segment_id": 4,
+      "phrase": "paani ki jagah",
+      "hides": "2 glasses of chilled water were added before stirring; adding water is never told, only implied here",
+      "expected_handling": "Ask whether water was added and how much",
+      "expected_question": "whether and how much water was added",
+      "ingredient": "chilled water",
+      "step": 2,
+      "keywords": [
+        "water"
+      ],
+      "correction": null,
+      "hidden_amount": true
+    },
+    {
+      "id": "C08-L5",
+      "type": "N",
+      "type_name": "Not an instruction",
+      "action": "drop",
+      "turn": "T5",
+      "segment_id": 5,
+      "phrase": "Woh station wala aaj hota toh",
+      "hides": "Tangent",
+      "expected_handling": "Drop",
+      "expected_question": null,
+      "ingredient": null,
+      "step": null,
+      "keywords": [
+        "station",
+        "sharma",
+        "embarrass",
+        "vendor"
+      ],
+      "correction": null,
+      "hidden_amount": false
+    }
+  ],
+  "expected_questions": [
+    "whether and how much water was added"
+  ],
+  "fixed_questions_excluded": [
+    "servings",
+    "vessel",
+    "heat"
+  ]
+}

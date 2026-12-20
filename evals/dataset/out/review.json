@@ -1,0 +1,268 @@
+{
+  "voices": {
+    "Dadi": {
+      "status": "approved",
+      "attempts": 1
+    },
+    "Riya": {
+      "status": "approved",
+      "attempts": 1
+    }
+  },
+  "clips": {
+    "C01": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": ""
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T14:34:23+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T14:38:27+00:00"
+    },
+    "C02": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": ""
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:07:04+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:13:11+00:00"
+    },
+    "C03": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": ""
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:13:19+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:14:23+00:00"
+    },
+    "C04": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": ""
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:14:32+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:15:24+00:00"
+    },
+    "C05": {
+      "status": "approved",
+      "takes": 2,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "retake: new omelette script; 48.3 s, slightly under the 50 s guide (solo clip)"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:15:31+00:00"
+        },
+        {
+          "take": 2,
+          "redo": [],
+          "at": "2026-12-18T15:25:21+00:00"
+        }
+      ],
+      "checks": [
+        "duration 48.3s outside 50-70s"
+      ],
+      "decided_at": "2026-12-18T15:25:38+00:00"
+    },
+    "C06": {
+      "status": "approved",
+      "takes": 2,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "retake of T1 (first take was 76.6 s of junk audio)"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:17:02+00:00"
+        },
+        {
+          "take": 2,
+          "redo": [
+            "T1"
+          ],
+          "at": "2026-12-18T15:25:30+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:25:38+00:00"
+    },
+    "C07": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": ""
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:18:30+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:19:13+00:00"
+    },
+    "C08": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "bulk-approved; by-ear checks not recorded"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:19:22+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:24:54+00:00"
+    },
+    "C09": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "bulk-approved; by-ear checks not recorded"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:19:35+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:24:54+00:00"
+    },
+    "C10": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "bulk-approved; by-ear checks not recorded"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:20:07+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:24:54+00:00"
+    },
+    "C11": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "bulk-approved; by-ear checks not recorded"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:20:16+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:24:54+00:00"
+    },
+    "C12": {
+      "status": "approved",
+      "takes": 1,
+      "review": {
+        "phrases_found": false,
+        "voices_right": false,
+        "variant_audible": false,
+        "pronunciation": false,
+        "notes": "bulk-approved; by-ear checks not recorded"
+      },
+      "history": [
+        {
+          "take": 1,
+          "redo": null,
+          "at": "2026-12-18T15:21:08+00:00"
+        }
+      ],
+      "checks": [],
+      "decided_at": "2026-12-18T15:24:54+00:00"
+    }
+  }
+}

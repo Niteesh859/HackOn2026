@@ -1,0 +1,52 @@
+{
+  "clip": "C04",
+  "dish": "jeera rice",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 64.38,
+  "generated_at": "2026-12-18T15:14:32+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Jeera rice toh sabse easy hai beta. Sabse pehle ek cup basmati chawal twenty minute paani mein soak kar do. Yeh dekho, maine already soak karke rakhe hain, ab paani drain kar diya.",
+      "script_text": "Jeera rice toh sabse easy hai beta. Sabse pehle ek cup basmati chawal twenty minute paani mein soak kar do. Yeh dekho, maine already soak karke rakhe hain, ab paani drain kar diya.",
+      "start_s": 0.0,
+      "end_s": 12.98
+    },
+    {
+      "turn": "T2",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, drifting off topic",
+      "text": "Phir pateele mein ek tablespoon ghee garam karo. Tumhari mummy ki shaadi mein halwai ne aisa jeera rice banaya tha, log aaj tak yaad karte hain. <chuckle> Achha haan, ghee mein ek teaspoon jeera aur ek tej patta daalo, aur jeera crackle hone lage toh chawal daal do.",
+      "script_text": "Phir pateele mein ek tablespoon ghee garam karo. Tumhari mummy ki shaadi mein halwai ne aisa jeera rice banaya tha, log aaj tak yaad karte hain. <chuckle> Achha haan, ghee mein ek teaspoon jeera aur ek tej patta daalo, aur jeera crackle hone lage toh chawal daal do.",
+      "start_s": 13.28,
+      "end_s": 34.58
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, gentle",
+      "text": "Ab chawal ko one minute stir karo, halke haath se. Zyada mat chalana, basmati ka daana toot jaata hai. Ab do cup paani aur ek teaspoon namak daal do.",
+      "script_text": "Ab chawal ko one minute stir karo, halke haath se. Zyada mat chalana, basmati ka daana toot jaata hai. Ab do cup paani aur ek teaspoon namak daal do.",
+      "start_s": 34.88,
+      "end_s": 46.91
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Lid lagao, flame low karo, aur pakne do jab tak paani absorb na ho jaye aur chawal khile khile na dikhen. Phir gas off karke five minute chhod do. Bas, garam garam serve karo, dal ke saath ya raita ke saath.",
+      "script_text": "Lid lagao, flame low karo, aur pakne do jab tak paani absorb na ho jaye aur chawal khile khile na dikhen. Phir gas off karke five minute chhod do. Bas, garam garam serve karo, dal ke saath ya raita ke saath.",
+      "start_s": 47.21,
+      "end_s": 64.38
+    }
+  ]
+}

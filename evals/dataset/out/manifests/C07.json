@@ -1,0 +1,92 @@
+{
+  "clip": "C07",
+  "dish": "nimbu shikanji",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 54.78,
+  "generated_at": "2026-12-18T15:18:30+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Shikanji banani hai, garmi hai, jaldi karo. Pehle do nimbu ko counter pe haath se press karke roll karo, ten second, phir cut kar lo. Jug mein dono nimbu squeeze kar do, aur seeds nikaal dena.",
+      "script_text": "Shikanji banani hai, garmi hai, jaldi karo. Pehle do nimbu ko counter pe haath se press karke roll karo, ten second, phir cut kar lo. Jug mein dono nimbu squeeze kar do, aur seeds nikaal dena.",
+      "start_s": 0.0,
+      "end_s": 11.19
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Squeeze kar diye. Cheeni kitni?",
+      "script_text": "Squeeze kar diye. Cheeni kitni?",
+      "start_s": 11.49,
+      "end_s": 13.38
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "sharp, correcting herself",
+      "text": "Chaar tablespoon cheeni daalo. <short pause> Nahi, wait, teen. Teen tablespoon, chaar nahi.",
+      "script_text": "Chaar tablespoon cheeni daalo. <short pause> Nahi, wait, teen. Teen tablespoon, chaar nahi.",
+      "start_s": 13.68,
+      "end_s": 18.64
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Ab do glass thanda paani daalo, fridge wala, aur spoon se one minute tak stir karo. Rukna nahi.",
+      "script_text": "Ab do glass thanda paani daalo, fridge wala, aur spoon se one minute tak stir karo. Rukna nahi.",
+      "start_s": 18.94,
+      "end_s": 24.84
+    },
+    {
+      "turn": "T5",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Kala namak kitna?",
+      "script_text": "Kala namak kitna?",
+      "start_s": 25.14,
+      "end_s": 26.71
+    },
+    {
+      "turn": "T6",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, clipped",
+      "text": "Thoda sa. Aur yeh roasted jeera hai, maine pees ke rakha tha, half teaspoon daal do. Quarter teaspoon normal namak bhi, aur quarter teaspoon kali mirch.",
+      "script_text": "Thoda sa. Aur yeh roasted jeera hai, maine pees ke rakha tha, half teaspoon daal do. Quarter teaspoon normal namak bhi, aur quarter teaspoon kali mirch.",
+      "start_s": 27.01,
+      "end_s": 35.81
+    },
+    {
+      "turn": "T7",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Yeh jeera aapne kab roast kiya?",
+      "script_text": "Yeh jeera aapne kab roast kiya?",
+      "start_s": 36.11,
+      "end_s": 38.27
+    },
+    {
+      "turn": "T8",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "dismissive, wrapping up",
+      "text": "Arre woh sab chhodo abhi. Ab chhe pudine ke patte haath se crush karke daalo, aur chhe ice cubes. Ek baar aur stir karo, strainer se chhaan ke glass mein daalo, aur sabko serve karo. Chalo, ho gaya, ab nimbu ke chhilke phenk do aur counter wipe kar do.",
+      "script_text": "Arre woh sab chhodo abhi. Ab chhe pudine ke patte haath se crush karke daalo, aur chhe ice cubes. Ek baar aur stir karo, strainer se chhaan ke glass mein daalo, aur sabko serve karo. Chalo, ho gaya, ab nimbu ke chhilke phenk do aur counter wipe kar do.",
+      "start_s": 38.57,
+      "end_s": 54.78
+    }
+  ]
+}

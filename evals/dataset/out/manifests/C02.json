@@ -1,0 +1,92 @@
+{
+  "clip": "C02",
+  "dish": "masala chai",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 61.13,
+  "generated_at": "2026-12-18T15:07:04+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Achha beta, chai sikhni hai na? Dekho, pateele mein dedh cup paani rakha hai maine. Tumhare dada ji ko meri chai itni pasand thi, subah paanch baje uthke maangte the, socho.",
+      "script_text": "Achha beta, chai sikhni hai na? Dekho, pateele mein dedh cup paani rakha hai maine. Tumhare dada ji ko meri chai itni pasand thi, subah paanch baje uthke maangte the, socho.",
+      "start_s": 0.0,
+      "end_s": 14.87
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "amused",
+      "text": "Dadi, chai pe focus karo na.",
+      "script_text": "Dadi, chai pe focus karo na.",
+      "start_s": 15.17,
+      "end_s": 17.29
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, suddenly remembering",
+      "text": "Haan haan, kar rahi hoon. Paani ubal gaya, ab do chhote chammach chai patti daal do. <short pause> Arre haan, adrak aur do elaichi toh maine paani ke saath hi daal di thi, shuru mein, ek inch adrak kootke.",
+      "script_text": "Haan haan, kar rahi hoon. Paani ubal gaya, ab do chhote chammach chai patti daal do. <short pause> Arre haan, adrak aur do elaichi toh maine paani ke saath hi daal di thi, shuru mein, ek inch adrak kootke.",
+      "start_s": 17.59,
+      "end_s": 30.41
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "surprised",
+      "text": "Oh, woh toh maine dekha hi nahi.",
+      "script_text": "Oh, woh toh maine dekha hi nahi.",
+      "start_s": 30.71,
+      "end_s": 32.49
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Ab isko do minute ubalne do, phir ek cup doodh daal dena. Main kabhi kabhi tulsi ke patte bhi daal deti hoon, sardi mein achha lagta hai, waise zaroori nahi hai.",
+      "script_text": "Ab isko do minute ubalne do, phir ek cup doodh daal dena. Main kabhi kabhi tulsi ke patte bhi daal deti hoon, sardi mein achha lagta hai, waise zaroori nahi hai.",
+      "start_s": 32.79,
+      "end_s": 44.52
+    },
+    {
+      "turn": "T6",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Aur cheeni kitni?",
+      "script_text": "Aur cheeni kitni?",
+      "start_s": 44.82,
+      "end_s": 45.9
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "distracted, amused",
+      "text": "Cheeni? Thodi si daal do, andaaz se. <chuckle> Tumhari bua toh bina cheeni ke peeti hai aajkal, diet pe hai.",
+      "script_text": "Cheeni? Thodi si daal do, andaaz se. <chuckle> Tumhari bua toh bina cheeni ke peeti hai aajkal, diet pe hai.",
+      "start_s": 46.2,
+      "end_s": 56.69
+    },
+    {
+      "turn": "T8",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, wrapping up",
+      "text": "Bas ab do minute aur ubaalo, chhaan lo, aur cup mein daal do.",
+      "script_text": "Bas ab do minute aur ubaalo, chhaan lo, aur cup mein daal do.",
+      "start_s": 56.99,
+      "end_s": 61.13
+    }
+  ]
+}

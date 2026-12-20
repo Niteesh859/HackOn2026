@@ -41,9 +41,9 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 
 | Part | Choice | Version | Status | Notes |
 |---|---|---|---|---|
-| Python tests | pytest | _TBD_ | likely | backend and agent |
+| Python tests | pytest | 9.2 | decided | backend, agent, evals; `tests/conftest.py` puts repo root on sys.path |
 | AWS fakes | moto | _TBD_ | likely | |
-| LLM and Bedrock fakes | _TBD_ | | TBD | plain stubs that return fixed output |
+| LLM and Bedrock fakes | plain stubs | | decided | `call_model` fake functions; fake `strands` modules |
 | Frontend tests | _TBD_ | | TBD | Vitest likely |
 
 ## Rules
@@ -51,7 +51,7 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 From `context/testing.md`:
 
 1. No network, no real AWS, no real LLM. Use fakes.
-2. Never test LLM output quality here. It belongs in `evals/`, which is off for now.
+2. Never test LLM output quality here. It belongs in `evals/`, run by hand.
 3. The whole suite finishes in under 30 seconds.
 4. While working, run your folder's tests. Before a merge, run everything.
 5. One test file per module. Plain names, no clever helpers.
@@ -66,7 +66,7 @@ From `context/testing.md`:
 | `tests/backend/` | A1, A4, A5 unit tests and 4 integration tests | about 15–20 tests |
 | `tests/agent/` | B3 and B5 unit tests | about 5–8 tests |
 | `tests/frontend/` | `client.ts` tests and the recipe page render test | about 4–5 tests |
-| `tests/fixtures/` | `sample-recipe.json`, shared by all three | — |
+| `tests/fixtures/` | `recipe_file.json`, shared by all three | — |
 | `tests/smoke/` | After-deploy check: sign in, list recipes, get one. Not in the suite | 1 |
 | `tests/demo-checklist.md` | Manual demo walkthrough, clicked through once a day | — |
 
@@ -75,16 +75,16 @@ Total: about 25–35 tests.
 ## Handoff
 What other folders need to know about this one.
 
-- **Run commands:** _TBD_ (whole suite; one folder, e.g. `pytest tests/backend`; frontend tests)
-- **Fixtures:** `tests/fixtures/sample-recipe.json` _TBD_ (must match `context/recipe-schema.md`; change both together)
-- **Coverage:** _TBD_ (which items from `context/testing.md` exist so far)
+- **Run commands:** whole suite `agent/.venv/bin/python -m pytest tests -q`; one folder `... pytest tests/agent` or `tests/evals`; frontend _TBD_
+- **Fixtures:** `tests/fixtures/recipe_file.json` _TBD_ (must match `context/recipe-schema.md`; change both together)
+- **Coverage:** agent: every module (162 tests); evals tooling (194 tests); backend, frontend: none yet
 
 ## Dev context
 What an agent with no prior context needs to start work here.
 
-- **Suite time:** _TBD_ (last measured; must stay under 30 seconds)
+- **Suite time:** 1.4 s for 356 tests (2026-12-18)
 - **Failing or skipped:** _TBD_ (test name and reason; never delete them)
-- **Fakes:** _TBD_ (where the fake database, fake agent and fake LLM live)
+- **Fakes:** fake model = a `call_model(system, user)` function passed to `extract`/`contracts`; fake Strands = modules put in `sys.modules` (`tests/agent/test_model.py`); fake `agent.contracts` in `tests/evals/test_run.py`
 
 ## Open
 

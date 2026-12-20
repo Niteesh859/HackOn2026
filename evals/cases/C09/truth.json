@@ -1,0 +1,151 @@
+{
+  "case_id": "C09",
+  "dataset_version": "v1",
+  "split": "holdout",
+  "roles": [
+    "dadi_only"
+  ],
+  "title": "sooji halwa",
+  "dish": "sooji halwa",
+  "yield": "serves 2 to 3",
+  "ingredients": [
+    {
+      "item": "water 1.5 cups",
+      "name": "water",
+      "aliases": [
+        "paani",
+        "pani"
+      ],
+      "amount": "1.5 cups",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1.5 cups",
+      "amount_scored": true
+    },
+    {
+      "item": "ghee 1/4 cup",
+      "name": "ghee",
+      "aliases": [
+        "clarified butter"
+      ],
+      "amount": "1/4 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "semolina 1/2 cup",
+      "name": "semolina",
+      "aliases": [
+        "sooji",
+        "suji",
+        "rava"
+      ],
+      "amount": "1/2 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "sugar 1/2 cup",
+      "name": "sugar",
+      "aliases": [
+        "cheeni",
+        "chini"
+      ],
+      "amount": "1/2 cup",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 cup",
+      "amount_scored": true
+    },
+    {
+      "item": "cardamom powder 1/4 tsp",
+      "name": "cardamom powder",
+      "aliases": [
+        "elaichi powder",
+        "cardamom"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "cashews 8, chopped",
+      "name": "cashews",
+      "aliases": [
+        "kaju",
+        "cashew nuts"
+      ],
+      "amount": "8",
+      "prep": "chopped",
+      "optional": false,
+      "expected_amount": "8",
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "set the water to heat on a second burner",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "text": "heat ghee on low",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "text": "add semolina and roast, stirring all the time, until golden and smelling roasted (about 7 minutes)",
+      "segments": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 3,
+      "text": "pour in the hot water slowly and stir 2 minutes",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "text": "add sugar",
+      "segments": [
+        4
+      ]
+    },
+    {
+      "index": 5,
+      "text": "cook until the halwa leaves the sides and ghee shows on top (about 3 minutes)",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 6,
+      "text": "add cardamom powder and cashews",
+      "segments": [
+        5
+      ]
+    },
+    {
+      "index": 7,
+      "text": "switch off",
+      "segments": [
+        5
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

@@ -1,0 +1,62 @@
+{
+  "clip": "C09",
+  "dish": "sooji halwa",
+  "variant": "brisk",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 52.11,
+  "generated_at": "2026-12-18T15:19:35+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, impatient, clipped",
+      "text": "Sooji ka halwa, fifteen minute mein ready, dhyan se dekho. Pehle doosre burner pe dedh cup paani garam hone rakh do. Ab kadhai mein quarter cup ghee garam karo, low flame pe, aur usmein half cup sooji daal do.",
+      "script_text": "Sooji ka halwa, fifteen minute mein ready, dhyan se dekho. Pehle doosre burner pe dedh cup paani garam hone rakh do. Ab kadhai mein quarter cup ghee garam karo, low flame pe, aur usmein half cup sooji daal do.",
+      "start_s": 0.0,
+      "end_s": 11.59
+    },
+    {
+      "turn": "T2",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, firm",
+      "text": "Ab chalati raho, rukna nahi, bilkul nahi. Jab tak colour golden na ho jaye aur roasted khushboo na aane lage. Clock mat dekho, colour dekho.",
+      "script_text": "Ab chalati raho, rukna nahi, bilkul nahi. Jab tak colour golden na ho jaye aur roasted khushboo na aane lage. Clock mat dekho, colour dekho.",
+      "start_s": 11.89,
+      "end_s": 19.47
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, instructing",
+      "text": "Haan, ab colour aa gaya, khushboo bhi aa rahi hai. Toh ab woh garam paani dheere dheere daalo, aur chalati raho, two minute tak, non-stop.",
+      "script_text": "Haan, ab colour aa gaya, khushboo bhi aa rahi hai. Toh ab woh garam paani dheere dheere daalo, aur chalati raho, two minute tak, non-stop.",
+      "start_s": 19.77,
+      "end_s": 28.13
+    },
+    {
+      "turn": "T4",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "sharp, correcting herself",
+      "text": "Ab cheeni ki baari. Ek cup cheeni daal do. <short pause> Nahi nahi, ek cup nahi, half cup. Sooji ke barabar cheeni, half cup.",
+      "script_text": "Ab cheeni ki baari. Ek cup cheeni daal do. <short pause> Nahi nahi, ek cup nahi, half cup. Sooji ke barabar cheeni, half cup.",
+      "start_s": 28.43,
+      "end_s": 38.78
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "brisk, wrapping up",
+      "text": "Ab pakao jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage. Phir quarter teaspoon elaichi powder aur aath kaju kaat ke daal do. Gas off karo. Ho gaya, garam garam khao, thanda mat hone dena.",
+      "script_text": "Ab pakao jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage. Phir quarter teaspoon elaichi powder aur aath kaju kaat ke daal do. Gas off karo. Ho gaya, garam garam khao, thanda mat hone dena.",
+      "start_s": 39.08,
+      "end_s": 52.11
+    }
+  ]
+}

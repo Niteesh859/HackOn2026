@@ -1,0 +1,82 @@
+{
+  "clip": "C06",
+  "dish": "dal tadka",
+  "variant": "chatty",
+  "model": "gemini-3.8-flash-tts",
+  "sample_rate": 24000,
+  "gap_ms": 300,
+  "duration_s": 56.21,
+  "generated_at": "2026-12-18T15:25:30+00:00",
+  "turns": [
+    {
+      "turn": "T1",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, warm, wandering",
+      "text": "Tadka toh dal ki jaan hota hai beta. Ek baat pehle hi bata doon, half teaspoon lal mirch powder sabse last mein daalna hai, gas off karne ke baad, abhi nahi.",
+      "script_text": "Tadka toh dal ki jaan hota hai beta. Ek baat pehle hi bata doon, half teaspoon lal mirch powder sabse last mein daalna hai, gas off karne ke baad, abhi nahi.",
+      "start_s": 0.0,
+      "end_s": 11.44
+    },
+    {
+      "turn": "T2",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Okay, yaad rakhungi.",
+      "script_text": "Okay, yaad rakhungi.",
+      "start_s": 11.74,
+      "end_s": 12.94
+    },
+    {
+      "turn": "T3",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, drifting off topic",
+      "text": "Ab chhote pan mein ek tablespoon ghee garam karo. Ghee hi lena, oil mein woh taste nahi aata. Tumhari nani toh ghar ka ghee banati thi, poore mohalle mein khushboo jaati thi.",
+      "script_text": "Ab chhote pan mein ek tablespoon ghee garam karo. Ghee hi lena, oil mein woh taste nahi aata. Tumhari nani toh ghar ka ghee banati thi, poore mohalle mein khushboo jaati thi.",
+      "start_s": 13.24,
+      "end_s": 26.62
+    },
+    {
+      "turn": "T4",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "curious",
+      "text": "Ab jeera?",
+      "script_text": "Ab jeera?",
+      "start_s": 26.92,
+      "end_s": 28.19
+    },
+    {
+      "turn": "T5",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, relaxed",
+      "text": "Haan, ek teaspoon jeera aur ek chutki hing. Phir chaar kali lehsun kaat ke daalo, aur fry karo jab tak raw smell chali na jaye aur colour golden na ho jaye.",
+      "script_text": "Haan, ek teaspoon jeera aur ek chutki hing. Phir chaar kali lehsun kaat ke daalo, aur fry karo jab tak raw smell chali na jaye aur colour golden na ho jaye.",
+      "start_s": 28.49,
+      "end_s": 42.0
+    },
+    {
+      "turn": "T6",
+      "speaker": "Riya",
+      "voice_id": "voice_9xl9pu473174",
+      "style": "casual",
+      "text": "Golden ho gaya.",
+      "script_text": "Golden ho gaya.",
+      "start_s": 42.3,
+      "end_s": 43.25
+    },
+    {
+      "turn": "T7",
+      "speaker": "Dadi",
+      "voice_id": "voice_jt89d0rhcgnb",
+      "style": "chatty, amused",
+      "text": "Toh do sookhi lal mirch daalo, gas off karo, aur woh jo maine shuru mein bataya tha na, woh daal do. <chuckle> Dekha, yaad nahi raha na? Phir yeh tadka two cups dal ke upar daal do.",
+      "script_text": "Toh do sookhi lal mirch daalo, gas off karo, aur woh jo maine shuru mein bataya tha na, woh daal do. <chuckle> Dekha, yaad nahi raha na? Phir yeh tadka two cups dal ke upar daal do.",
+      "start_s": 43.55,
+      "end_s": 56.21
+    }
+  ]
+}

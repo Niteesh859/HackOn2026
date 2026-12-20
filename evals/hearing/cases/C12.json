@@ -1,0 +1,269 @@
+{
+  "id": "C12",
+  "split": "holdout",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 63.02,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 11.59,
+      "text": "Achha, chilla banana hai na tumhe. Ek cup besan liya hai maine is bowl mein. Usmein namak daal do, andaaz se, aur quarter teaspoon haldi."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 11.89,
+      "end": 13.81,
+      "text": "Itna namak theek hai?"
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 14.11,
+      "end": 32.51,
+      "text": "Haan haan, theek hai. Ab do tablespoon pyaaz, ek hari mirch kaat ke, aur ek tablespoon hara dhaniya. Achha main kya keh rahi thi... haan, ab yeh batter ready hai, isko one minute whisk kar lo."
+    },
+    {
+      "n": 4,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 32.81,
+      "end": 35.19,
+      "text": "Dadi, ajwain nahi daali?"
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 35.49,
+      "end": 41.66,
+      "text": "Arre daali thi, besan mein sabse pehle mila di thi, quarter teaspoon, tumhare aane se pehle hi."
+    },
+    {
+      "n": 6,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 41.96,
+      "end": 43.16,
+      "text": "Achha. Ab tawa?"
+    },
+    {
+      "n": 7,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 43.46,
+      "end": 54.26,
+      "text": "Haan, but pehle batter ko five minute cover karke rakhna hai. Phir tawa medium flame pe garam karo, thoda sa oil daalo, aur batter ka ek quarter round spread kar do."
+    },
+    {
+      "n": 8,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 54.56,
+      "end": 63.02,
+      "text": "Two minute ek side, phir flip karke one minute doosri side. Aise chaar chille ban jayenge. Garam garam khana, turant."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C12-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "ek cup",
+      "variants": [
+        "ek cup",
+        "1 cup",
+        "one cup",
+        "ek kap"
+      ]
+    },
+    {
+      "id": "C12-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "besan",
+      "variants": [
+        "besan",
+        "baisan",
+        "besen"
+      ]
+    },
+    {
+      "id": "C12-t3",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "namak",
+      "variants": [
+        "namak",
+        "namaq"
+      ]
+    },
+    {
+      "id": "C12-t4",
+      "category": "amount",
+      "turn": 1,
+      "text": "andaaz se",
+      "variants": [
+        "andaaz se",
+        "andaz se",
+        "andaaz say"
+      ]
+    },
+    {
+      "id": "C12-t5",
+      "category": "amount",
+      "turn": 1,
+      "text": "quarter teaspoon",
+      "variants": [
+        "quarter teaspoon",
+        "1/4 teaspoon",
+        "quarter tea spoon",
+        "quarter tsp",
+        "quarter tispun",
+        "quarter ti spun",
+        "kvartar teaspoon",
+        "kvartar tispun",
+        "kvartar ti spun"
+      ]
+    },
+    {
+      "id": "C12-t6",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "haldi",
+      "variants": [
+        "haldi",
+        "haldee",
+        "huldi"
+      ]
+    },
+    {
+      "id": "C12-t7",
+      "category": "amount",
+      "turn": 3,
+      "text": "do tablespoon",
+      "variants": [
+        "do tablespoon",
+        "2 tablespoon",
+        "two tablespoon",
+        "do teblaspun",
+        "do tebal spun"
+      ]
+    },
+    {
+      "id": "C12-t8",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "pyaaz",
+      "variants": [
+        "pyaaz",
+        "pyaz",
+        "pyaj"
+      ]
+    },
+    {
+      "id": "C12-t9",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "hari mirch",
+      "variants": [
+        "hari mirch",
+        "hari mirchi",
+        "haree mirch"
+      ]
+    },
+    {
+      "id": "C12-t10",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "hara dhaniya",
+      "variants": [
+        "hara dhaniya",
+        "hara dhania",
+        "haraa dhaniya"
+      ]
+    },
+    {
+      "id": "C12-t11",
+      "category": "ingredient",
+      "turn": 4,
+      "text": "ajwain",
+      "variants": [
+        "ajwain",
+        "ajwayan",
+        "ajvain",
+        "ajwine"
+      ]
+    },
+    {
+      "id": "C12-t12",
+      "category": "amount",
+      "turn": 5,
+      "text": "quarter teaspoon",
+      "variants": [
+        "quarter teaspoon",
+        "1/4 teaspoon",
+        "quarter tea spoon",
+        "quarter tsp",
+        "quarter tispun",
+        "quarter ti spun",
+        "kvartar teaspoon",
+        "kvartar tispun",
+        "kvartar ti spun"
+      ]
+    },
+    {
+      "id": "C12-t13",
+      "category": "amount",
+      "turn": 7,
+      "text": "thoda sa",
+      "variants": [
+        "thoda sa",
+        "thora sa",
+        "thodasa"
+      ]
+    },
+    {
+      "id": "C12-t14",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "oil",
+      "variants": [
+        "oil",
+        "oyal"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C12-L1",
+      "type": "U",
+      "turn": 1,
+      "phrase": "namak daal do, andaaz se"
+    },
+    {
+      "label_id": "C12-L2",
+      "type": "X",
+      "turn": 3,
+      "phrase": "ab yeh batter ready hai"
+    },
+    {
+      "label_id": "C12-L3",
+      "type": "O",
+      "turn": 5,
+      "phrase": "besan mein sabse pehle mila di thi"
+    },
+    {
+      "label_id": "C12-L4",
+      "type": "U",
+      "turn": 7,
+      "phrase": "thoda sa oil"
+    }
+  ]
+}

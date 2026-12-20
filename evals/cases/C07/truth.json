@@ -1,0 +1,193 @@
+{
+  "case_id": "C07",
+  "dataset_version": "v1",
+  "split": "holdout",
+  "roles": [],
+  "title": "nimbu shikanji",
+  "dish": "nimbu shikanji",
+  "yield": "2 glasses",
+  "ingredients": [
+    {
+      "item": "lemons 2",
+      "name": "lemons",
+      "aliases": [
+        "lemon",
+        "nimbu",
+        "lime"
+      ],
+      "amount": "2",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2",
+      "amount_scored": true
+    },
+    {
+      "item": "sugar 3 tbsp",
+      "name": "sugar",
+      "aliases": [
+        "cheeni",
+        "chini"
+      ],
+      "amount": "3 tbsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "3 tbsp",
+      "amount_scored": true
+    },
+    {
+      "item": "chilled water 2 glasses",
+      "name": "chilled water",
+      "aliases": [
+        "water",
+        "cold water",
+        "thanda paani",
+        "paani"
+      ],
+      "amount": "2 glasses",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "2 glasses",
+      "amount_scored": true
+    },
+    {
+      "item": "black salt 1/2 tsp",
+      "name": "black salt",
+      "aliases": [
+        "kala namak"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": null,
+      "amount_scored": true
+    },
+    {
+      "item": "roasted cumin powder 1/2 tsp",
+      "name": "roasted cumin powder",
+      "aliases": [
+        "cumin powder",
+        "jeera powder",
+        "roasted jeera powder",
+        "roasted cumin",
+        "jeera"
+      ],
+      "amount": "1/2 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/2 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "plain salt 1/4 tsp",
+      "name": "plain salt",
+      "aliases": [
+        "salt",
+        "namak",
+        "normal salt",
+        "table salt"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "black pepper 1/4 tsp",
+      "name": "black pepper",
+      "aliases": [
+        "kali mirch",
+        "pepper"
+      ],
+      "amount": "1/4 tsp",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "1/4 tsp",
+      "amount_scored": true
+    },
+    {
+      "item": "mint leaves 6",
+      "name": "mint leaves",
+      "aliases": [
+        "mint",
+        "pudina"
+      ],
+      "amount": "6",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "6",
+      "amount_scored": true
+    },
+    {
+      "item": "ice 6 cubes",
+      "name": "ice",
+      "aliases": [
+        "ice cubes"
+      ],
+      "amount": "6 cubes",
+      "prep": null,
+      "optional": false,
+      "expected_amount": "6 cubes",
+      "amount_scored": true
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "text": "dry-roast cumin about 1 minute and grind it (done beforehand)",
+      "segments": [
+        6
+      ]
+    },
+    {
+      "index": 1,
+      "text": "roll the lemons on the counter 10 seconds and cut",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "text": "squeeze into a jug and remove seeds",
+      "segments": [
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "text": "add sugar",
+      "segments": [
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "text": "add the water and stir 1 minute",
+      "segments": [
+        4
+      ]
+    },
+    {
+      "index": 5,
+      "text": "add black salt, roasted cumin powder, salt and pepper",
+      "segments": [
+        6
+      ]
+    },
+    {
+      "index": 6,
+      "text": "crush the mint by hand and add with the ice",
+      "segments": [
+        8
+      ]
+    },
+    {
+      "index": 7,
+      "text": "stir once, strain into glasses",
+      "segments": [
+        8
+      ]
+    }
+  ],
+  "_annotations": "name/amount/aliases/expected_amount and step segments are harness annotations from evals/build_cases.py, not part of the frozen dataset"
+}

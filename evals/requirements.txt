@@ -1,0 +1,3 @@
+# evals/ extra dependencies (on top of agent/requirements.txt).
+# Install: uv pip install --python agent/.venv/bin/python -r evals/requirements.txt
+indic-transliteration==2.7.4  # Devanagari -> Roman for evals/hearing/normalise.py

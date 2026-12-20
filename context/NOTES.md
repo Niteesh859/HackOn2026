@@ -54,7 +54,7 @@ The user signs in (A1) → `POST /recipes` returns an upload link (A2, A3) → t
 | `api-contract.md` | Endpoints, with request and response shapes | frontend, backend, tests | draft |
 | `recipe-schema.md` | Recipe JSON and status values | frontend, backend, agent, evals, tests | draft |
 | `labels.md` | The nine segment labels and their values | agent, evals | not written |
-| `decisions.md` | Settled choices (audio only, no custom vocabulary, …) | all | not written |
+| `decisions.md` | Settled choices (audio only, no custom vocabulary, providers, …) | all | written |
 
 ## Tech stack
 
@@ -64,8 +64,8 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 |---|---|---|
 | frontend/ | React, TypeScript; Vite likely; other libraries TBD | decided / likely |
 | backend/ | Python, **Flask**; Cognito, DynamoDB, S3; Lambda and EventBridge likely; Flask hosting TBD | decided / likely |
-| agent/ | Python, Strands Agents, Amazon Bedrock; Amazon Transcribe likely (B1); model TBD | decided / likely |
-| evals/ | **off for now** | — |
+| agent/ | Python 3.14, Strands Agents 1.70, OpenRouter (free model) or Amazon Bedrock, Fish Audio ASR or Amazon Transcribe, pydantic; design `context/extraction-pipeline.md`; model TBD | decided |
+| evals/ | Python; Gemini 3.8 Flash TTS for synthetic test clips (`evals/dataset/`); rule-based scoring (`evals/run.py`); hearing eval with `indic-transliteration` (`evals/hearing/`) | decided |
 | infra/ | AWS CDK; language TBD | decided / TBD |
 | tests/ | pytest and moto likely; Vitest likely for frontend | likely |
 | CI | GitHub Actions, `.github/workflows/ci.yml`; placeholder, checks nothing yet | decided |
@@ -74,11 +74,11 @@ Summary only. The details and versions live in each folder's `NOTES.md`. Status:
 
 The full plan is in `context/testing.md`. In short:
 - About 25–35 small tests in total, and the whole suite runs in under 30 seconds.
-- No network, no real AWS, no real LLM in tests. Evals (LLM quality) are off for now.
+- No network, no real AWS, no real LLM in tests. LLM quality is measured in `evals/`, by hand, never in the suite.
 - Unit tests only where a mistake hurts: A1, A4, A5 (backend), and B3, B5 (agent).
 - Four backend integration tests, with fakes.
 - Frontend: type check, build, `client.ts` tests and one render test.
-- One shared fixture, `tests/fixtures/sample-recipe.json`, used by backend, frontend and agent tests.
+- One shared fixture, `tests/fixtures/recipe_file.json`, used by backend, frontend and agent tests.
 - Every testable error gets a test that reproduces it. Never weaken a failing test.
 
 ## CI
@@ -104,8 +104,8 @@ Status: `not started | in progress | blocked | working | stable | off`
 |---|---|---|---|
 | frontend/ | _unassigned_ | not started | — |
 | backend/ | _unassigned_ | not started | — |
-| agent/ | _unassigned_ | not started | — |
-| evals/ | _unassigned_ | **off** | — |
+| agent/ | _unassigned_ | in progress | 2026-12-18 |
+| evals/ | _unassigned_ | in progress | 2026-12-18 |
 | infra/ | _unassigned_ | not started | — |
 | tests/ | _unassigned_ | not started | — |
 
@@ -124,16 +124,16 @@ Status: `not started | in progress | blocked | working | stable | off`
 - Open work: shared API hosting, alignment with Agent B on audio keys and callable signature
 
 ### agent/
-- **Does:** intelligent side B1–B5: audio in, recipe file (with questions) out. Runs once per recording.
-- **Exposes:** entry point in `contracts.py` _TBD_; runtime needs _TBD_.
-- **Needs:** Bedrock and Transcribe access (infra); `recipe-schema.md`; `labels.md`.
-- **Open:** see Open decisions (transcription owner, `apply_answer()`)
+- **Does:** audio in, recipe file v2 (with questions) out, once per recording: hear (Fish Audio ASR) → prepare → extract (one OpenRouter free-model call) → check. Design `context/extraction-pipeline.md`.
+- **Exposes:** `agent.contracts.build_recipe(AudioRef, recipe_id) -> PipelineResult`, `build_recipe_from_segments`; shapes `agent/schema.py`; sample `tests/fixtures/recipe_file.json`.
+- **Needs:** `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY` (env/secret); Lambda ~5 min timeout, 512 MB+ (infra/backend).
+- **Open:** backend wants `generate(recipeId, audioKey)` returning `tests/fixtures/sample-recipe.json`'s shape (`context/recipe-schema.md`, draft); adapter not written yet (Open decisions).
 
 ### evals/
-- **Does:** nothing for now. **Off** until the owner turns it back on.
-- **Exposes:** none
-- **Needs:** none
-- **Open:** none
+- **Does:** measures recipe quality (extraction) and transcription quality (hearing) on the 12-clip dataset v1 (`evals/dataset/`); end-to-end samples page with pass/fail checks.
+- **Exposes:** `python -m evals.run --workers N`; `python -m evals.hearing.run --provider fish_audio`; `python -m evals.samples` + `python -m evals.samples_html` (`evals/samples/<date>/index.html`).
+- **Needs:** `agent.contracts`; `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY` for real runs (unit tests need none).
+- **Open:** latest: recipe eval 43/45 traps (reference transcript), end-to-end 42/45; report `evals/reports/2026-12-19-tech-report.md`.
 
 ### infra/
 - **Does:** CDK app that creates and wires every AWS resource.
@@ -143,7 +143,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 ### tests/
 - **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures.
-- **Exposes:** run commands _TBD_; `tests/fixtures/sample-recipe.json` _TBD_.
+- **Exposes:** run commands _TBD_; `tests/fixtures/recipe_file.json` _TBD_.
 - **Needs:** stable interfaces from agent and backend; `recipe-schema.md`.
 - **Open:** none
 
@@ -159,6 +159,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Who owns transcription:** the overview puts it in B1 (agent), but the folder plan has `backend/functions/start_transcription/`
 - **Who owns `apply_answer()`:** the overview says answers are A5 (backend) and nothing in B runs on answers, but the folder plan has it in `agent/contracts.py`
 - **Agent input:** the raw audio location, or a transcript
+- **Agent result shape:** `context/recipe-schema.md` (draft, backend) asks for `generate(recipeId, audioKey)` returning the `sample-recipe.json` shape (string ingredients, highlights, `{answer}` templates); the agent produces recipe file v2 (`agent/schema.py`). Plan: an adapter in `agent/`, unless the backend takes v2
 - API Gateway type: REST or HTTP API (depends on Flask hosting)
 
 ## Requests
@@ -170,4 +171,5 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 Newest first: `YYYY-MM-DD · <spec file> · <change> · Affects: <folders>`
 
-_None yet._
+- 2026-12-19 · `context/extraction-pipeline.md` §7 · recipe file v2: removed `optional`, `certain`, step `order`, `Note` objects (`n1`), question `fills`/`reason`/`state`; added `note` (free text) on ingredients and steps, `notes` is one free text; `schema_version` 2 · Affects: backend, frontend, agent, evals, tests
+- 2026-12-18 · `context/extraction-pipeline.md` §7 · recipe file shape defined (`agent/schema.py`); shared fixture renamed `sample-recipe.json` → `tests/fixtures/recipe_file.json` · Affects: backend, frontend, agent, evals, tests

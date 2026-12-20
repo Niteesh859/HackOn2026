@@ -1,0 +1,105 @@
+{
+  "name": "andaaz-se-test-clips",
+  "version": "v1",
+  "created_at": "2026-12-18T15:26:55+00:00",
+  "source_spec": {
+    "file": "Andaaz-Se-Test-Clips.md",
+    "sha256": "5c898cbf4c172607a96d616bbb0f092674659946d0ccd8bcd10bd3a1a62313ee"
+  },
+  "tts": {
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+      "Dadi": {
+        "id": "voice_jt89d0rhcgnb",
+        "prompt": "An Indian grandmother in her early seventies from old Delhi, with a low, warm, slightly husky voice, a soft age-worn rasp and a little breathiness at the ends of phrases. She speaks fluent Delhi Hindi with a strong North Indian accent, giving Hindi words their full native sound with clear retroflex and aspirated consonants, and says everyday English words the Indian way."
+      },
+      "Riya": {
+        "id": "voice_9xl9pu473174",
+        "prompt": "A young Indian woman in her early twenties from Delhi, with a light, bright, mid-pitched voice that is clear and slightly airy, with a youthful, friendly tone. She speaks casual urban Delhi Hinglish, pronouncing Hindi words natively with a soft urban accent and English words in a neutral Indian-English accent."
+      }
+    }
+  },
+  "audio_format": "WAV, 24 kHz, mono, 16-bit PCM; turns joined with 300 ms silence",
+  "clips": 12,
+  "total_audio_s": 676.5,
+  "splits": {
+    "dev": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "C10",
+      "C11"
+    ],
+    "holdout": [
+      "C06",
+      "C07",
+      "C09",
+      "C12"
+    ]
+  },
+  "coverage_by_type": {
+    "U": [
+      "C01",
+      "C02",
+      "C05",
+      "C07",
+      "C10",
+      "C12"
+    ],
+    "F": [
+      "C01",
+      "C04",
+      "C05",
+      "C06",
+      "C08",
+      "C09",
+      "C10"
+    ],
+    "O": [
+      "C02",
+      "C03",
+      "C06",
+      "C10",
+      "C12"
+    ],
+    "S": [
+      "C03",
+      "C05",
+      "C07",
+      "C09",
+      "C10"
+    ],
+    "N": [
+      "C02",
+      "C04",
+      "C06",
+      "C08",
+      "C10"
+    ],
+    "X": [
+      "C03",
+      "C07",
+      "C08",
+      "C12"
+    ]
+  },
+  "labels": 45,
+  "expected_questions": 13,
+  "global_rules": [
+    "Riya never gives an instruction: no recipe step or ingredient may come from a Riya turn.",
+    "Servings, vessel and heat are asked for every recipe by design and are outside this answer key.",
+    "Clean control (roles: clean_control): any question beyond the fixed ones is a false alarm.",
+    "Truth amounts are the real values behind vague speech; for U and X they must be asked, not guessed."
+  ],
+  "known_issues": [
+    "C05: retake: new omelette script; 48.3 s, slightly under the 50 s guide (solo clip)",
+    "C06: retake of T1 (first take was 76.6 s of junk audio)"
+  ],
+  "files": {
+    "clips.jsonl": "74e51db2f51867976ad681865775ddd25287bb4b286cd919c93e5788c8100d56",
+    "schema.json": "0e3bed601479008466696f9caca36ed8c63513e6b65e45636203bb34dc505eaf"
+  }
+}

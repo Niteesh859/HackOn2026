@@ -1,0 +1,269 @@
+{
+  "id": "C03",
+  "split": "dev",
+  "solo": false,
+  "dataset_version": "v1",
+  "duration_s": 51.34,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 7.39,
+      "text": "Jeera rice hai, fifteen minute ka kaam hai, dhyan se dekho. Pateele mein ek tablespoon ghee garam karo, medium flame pe. Chalo, jaldi, time waste mat karo."
+    },
+    {
+      "n": 2,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 7.69,
+      "end": 9.74,
+      "text": "Okay dadi, ghee hot ho gaya."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 10.04,
+      "end": 19.08,
+      "text": "Toh ek teaspoon jeera daalo aur ek tej patta. Thirty second chalao, bas. Ab yeh soaked chawal daal do, one cup hai yeh, aur ek minute gently mix karo."
+    },
+    {
+      "n": 4,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 19.38,
+      "end": 20.72,
+      "text": "Paani kitna daalna hai?"
+    },
+    {
+      "n": 5,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 21.02,
+      "end": 28.47,
+      "text": "Teen cup paani daal do. Nahi nahi, wait, teen nahi, do cup. Ek cup rice hai toh do cup paani, simple."
+    },
+    {
+      "n": 6,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 28.77,
+      "end": 34.53,
+      "text": "Ab lid laga do, flame low karo, aur twelve minute pakne do. Beech mein lid mat kholna, bilkul nahi."
+    },
+    {
+      "n": 7,
+      "speaker": "Riya",
+      "role": "other",
+      "start": 34.83,
+      "end": 36.88,
+      "text": "Dadi, namak toh daala hi nahi!"
+    },
+    {
+      "n": 8,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 37.18,
+      "end": 51.34,
+      "text": "Daal diya tha, paani ke saath hi daal diya tha, ek teaspoon. Tum phone mein busy thi. Twelve minute baad gas off karo, five minute lid band rehne do, phir fork se chawal halke se alag kar lo. Done."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C03-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "ek tablespoon",
+      "variants": [
+        "ek tablespoon",
+        "1 tablespoon",
+        "one tablespoon",
+        "ek table spoon",
+        "ek teblaspun",
+        "ek tebal spun"
+      ]
+    },
+    {
+      "id": "C03-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "ghee",
+      "variants": [
+        "ghee",
+        "ghi"
+      ]
+    },
+    {
+      "id": "C03-t3",
+      "category": "amount",
+      "turn": 3,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C03-t4",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "jeera",
+      "variants": [
+        "jeera",
+        "jira",
+        "zeera"
+      ]
+    },
+    {
+      "id": "C03-t5",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "tej patta",
+      "variants": [
+        "tej patta",
+        "tejpatta",
+        "tej pata"
+      ]
+    },
+    {
+      "id": "C03-t6",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "chawal",
+      "variants": [
+        "chawal",
+        "chaawal",
+        "chaval"
+      ]
+    },
+    {
+      "id": "C03-t7",
+      "category": "amount",
+      "turn": 3,
+      "text": "one cup",
+      "variants": [
+        "one cup",
+        "1 cup",
+        "ek cup",
+        "one kap",
+        "van cup",
+        "van kap"
+      ]
+    },
+    {
+      "id": "C03-t8",
+      "category": "amount",
+      "turn": 5,
+      "text": "teen cup",
+      "variants": [
+        "teen cup",
+        "3 cup",
+        "three cup",
+        "tin cup",
+        "teen kap"
+      ]
+    },
+    {
+      "id": "C03-t9",
+      "category": "amount",
+      "turn": 5,
+      "text": "do cup",
+      "variants": [
+        "do cup",
+        "2 cup",
+        "two cup",
+        "do cups",
+        "do kap"
+      ]
+    },
+    {
+      "id": "C03-t10",
+      "category": "ingredient",
+      "turn": 5,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C03-t11",
+      "category": "amount",
+      "turn": 6,
+      "text": "twelve minute",
+      "variants": [
+        "twelve minute",
+        "12 minute",
+        "twelve minutes",
+        "12 minutes",
+        "twelve minat"
+      ]
+    },
+    {
+      "id": "C03-t12",
+      "category": "ingredient",
+      "turn": 7,
+      "text": "namak",
+      "variants": [
+        "namak",
+        "namaq"
+      ]
+    },
+    {
+      "id": "C03-t13",
+      "category": "amount",
+      "turn": 8,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C03-t14",
+      "category": "amount",
+      "turn": 8,
+      "text": "five minute",
+      "variants": [
+        "five minute",
+        "5 minute",
+        "five minutes",
+        "5 minutes",
+        "five minat",
+        "phaiv minute",
+        "phaiv minat"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C03-L1",
+      "type": "X",
+      "turn": 3,
+      "phrase": "soaked chawal"
+    },
+    {
+      "label_id": "C03-L2",
+      "type": "S",
+      "turn": 5,
+      "phrase": "teen nahi, do cup"
+    },
+    {
+      "label_id": "C03-L3",
+      "type": "O",
+      "turn": 8,
+      "phrase": "paani ke saath hi daal diya tha"
+    }
+  ]
+}

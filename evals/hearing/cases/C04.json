@@ -1,0 +1,252 @@
+{
+  "id": "C04",
+  "split": "dev",
+  "solo": true,
+  "dataset_version": "v1",
+  "duration_s": 64.38,
+  "turns": [
+    {
+      "n": 1,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 0.0,
+      "end": 12.98,
+      "text": "Jeera rice toh sabse easy hai beta. Sabse pehle ek cup basmati chawal twenty minute paani mein soak kar do. Yeh dekho, maine already soak karke rakhe hain, ab paani drain kar diya."
+    },
+    {
+      "n": 2,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 13.28,
+      "end": 34.58,
+      "text": "Phir pateele mein ek tablespoon ghee garam karo. Tumhari mummy ki shaadi mein halwai ne aisa jeera rice banaya tha, log aaj tak yaad karte hain. Achha haan, ghee mein ek teaspoon jeera aur ek tej patta daalo, aur jeera crackle hone lage toh chawal daal do."
+    },
+    {
+      "n": 3,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 34.88,
+      "end": 46.91,
+      "text": "Ab chawal ko one minute stir karo, halke haath se. Zyada mat chalana, basmati ka daana toot jaata hai. Ab do cup paani aur ek teaspoon namak daal do."
+    },
+    {
+      "n": 4,
+      "speaker": "Dadi",
+      "role": "main",
+      "start": 47.21,
+      "end": 64.38,
+      "text": "Lid lagao, flame low karo, aur pakne do jab tak paani absorb na ho jaye aur chawal khile khile na dikhen. Phir gas off karke five minute chhod do. Bas, garam garam serve karo, dal ke saath ya raita ke saath."
+    }
+  ],
+  "terms": [
+    {
+      "id": "C04-t1",
+      "category": "amount",
+      "turn": 1,
+      "text": "ek cup",
+      "variants": [
+        "ek cup",
+        "1 cup",
+        "one cup",
+        "ek kap"
+      ]
+    },
+    {
+      "id": "C04-t2",
+      "category": "ingredient",
+      "turn": 1,
+      "text": "basmati chawal",
+      "variants": [
+        "basmati chawal",
+        "basmati chaawal",
+        "basmati chaval",
+        "basamti chawal"
+      ]
+    },
+    {
+      "id": "C04-t3",
+      "category": "amount",
+      "turn": 1,
+      "text": "twenty minute",
+      "variants": [
+        "twenty minute",
+        "20 minute",
+        "twenty minutes",
+        "20 minutes",
+        "twenty minat"
+      ]
+    },
+    {
+      "id": "C04-t4",
+      "category": "amount",
+      "turn": 2,
+      "text": "ek tablespoon",
+      "variants": [
+        "ek tablespoon",
+        "1 tablespoon",
+        "one tablespoon",
+        "ek table spoon",
+        "ek teblaspun",
+        "ek tebal spun"
+      ]
+    },
+    {
+      "id": "C04-t5",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "ghee",
+      "variants": [
+        "ghee",
+        "ghi"
+      ]
+    },
+    {
+      "id": "C04-t6",
+      "category": "amount",
+      "turn": 2,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C04-t7",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "jeera",
+      "variants": [
+        "jeera",
+        "jira",
+        "zeera"
+      ]
+    },
+    {
+      "id": "C04-t8",
+      "category": "ingredient",
+      "turn": 2,
+      "text": "tej patta",
+      "variants": [
+        "tej patta",
+        "tejpatta",
+        "tej pata"
+      ]
+    },
+    {
+      "id": "C04-t9",
+      "category": "cue",
+      "turn": 2,
+      "text": "crackle hone lage",
+      "variants": [
+        "crackle hone lage",
+        "crackle hone lagey",
+        "crackle hone lagay",
+        "kraikal hone lage"
+      ]
+    },
+    {
+      "id": "C04-t10",
+      "category": "amount",
+      "turn": 3,
+      "text": "do cup",
+      "variants": [
+        "do cup",
+        "2 cup",
+        "two cup",
+        "do cups",
+        "do kap"
+      ]
+    },
+    {
+      "id": "C04-t11",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "paani",
+      "variants": [
+        "paani",
+        "pani",
+        "paanee"
+      ]
+    },
+    {
+      "id": "C04-t12",
+      "category": "amount",
+      "turn": 3,
+      "text": "ek teaspoon",
+      "variants": [
+        "ek teaspoon",
+        "1 teaspoon",
+        "one teaspoon",
+        "ek tea spoon",
+        "ek tispun",
+        "ek ti spun"
+      ]
+    },
+    {
+      "id": "C04-t13",
+      "category": "ingredient",
+      "turn": 3,
+      "text": "namak",
+      "variants": [
+        "namak",
+        "namaq"
+      ]
+    },
+    {
+      "id": "C04-t14",
+      "category": "cue",
+      "turn": 4,
+      "text": "khile khile",
+      "variants": [
+        "khile khile",
+        "khile",
+        "khilay khilay"
+      ]
+    },
+    {
+      "id": "C04-t15",
+      "category": "amount",
+      "turn": 4,
+      "text": "five minute",
+      "variants": [
+        "five minute",
+        "5 minute",
+        "five minutes",
+        "5 minutes",
+        "five minat",
+        "phaiv minute",
+        "phaiv minat"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "label_id": "C04-L1",
+      "type": "N",
+      "turn": 2,
+      "phrase": "Tumhari mummy ki shaadi mein halwai ne aisa jeera rice banaya tha"
+    },
+    {
+      "label_id": "C04-L2",
+      "type": "F",
+      "turn": 2,
+      "phrase": "jeera crackle hone lage"
+    },
+    {
+      "label_id": "C04-L3",
+      "type": "N",
+      "turn": 3,
+      "phrase": "Zyada mat chalana, basmati ka daana toot jaata hai"
+    },
+    {
+      "label_id": "C04-L4",
+      "type": "F",
+      "turn": 4,
+      "phrase": "jab tak paani absorb na ho jaye aur chawal khile khile na dikhen"
+    }
+  ]
+}
