@@ -44,7 +44,8 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | IaC | AWS CDK | _TBD_ | decided | |
 | CDK language | _TBD_ | | TBD | TypeScript or Python |
 | Node.js | _TBD_ | _TBD_ | decided | the CDK CLI needs it |
-| Flask API hosting | _TBD_ | | TBD | decided in `backend/NOTES.md` |
+| Flask API hosting | Lambda + HTTP API v2 | Python 3.12 | decided | apig-wsgi 2.20.0 |
+| Windows packaging | uv | 0.14.0 | decided | build machine only, python -m pip install uv |
 | Frontend hosting | _TBD_ | | TBD | e.g. S3 + CloudFront or Amplify Hosting |
 | Local AWS | moto server (Docker) | 5.2.7 | decided | `infra/local/docker-compose.yml`; LocalStack needs an account token since 2026 |
 | Local Lambda image | ghcr.io/shogo82148/lambda-python | 3.12 | decided | moto runs each invocation in it |
@@ -65,7 +66,7 @@ What an agent with no prior context needs to start work here.
 - **Stages:** _TBD_ (e.g. dev, prod)
 - **Packaging:** worker = one ZIP: `python infra/local/build_zip.py` → `infra/local/build/worker.zip` (backend + agent + `agent/requirements.txt` deps for manylinux x86_64 CPython 3.12; ~40 MB zipped, 150 MB unzipped, so upload through S3, not direct). Handler `backend.functions.audio_received.lambda_handler`, `AGENT_HANDLER=agent.pipeline:generate`. `--with-fakes` adds the test agent, local stack only
 - **Local stack:** `docker compose -f infra/local/docker-compose.yml up -d`, then `RUN_INTEGRATION=1 python -m pytest tests/integration` (~2 min; `IT_KEEP_STACK=1` keeps moto running; `RUN_LIVE=1` adds the real model, ~3 min)
-- **Deployed now:** _TBD_ (stage, date, smoke check pass or fail)
+- **Deployed now:** 2026-12-20 Mumbai dev, AndaazSeApiDev, HTTP API default stage, nine-route AWS smoke passed with sample worker and two disposable accounts
 - **Idle cost:** _TBD_ (resources that cost money while unused)
 
 Rules:
@@ -78,6 +79,13 @@ Rules:
 _None yet._
 
 ## Log
+
+### 2026-12-20 · Windows worker build and API smoke
+- Did: Linux dependency resolution on Windows, avoid pywin32 in Lambda
+- Exposes: same build_zip.py commands, Python 3.12 x86_64
+- Needs: Windows builders only, python -m pip install uv
+- Affects: local packaging, Linux CI path unchanged
+- Open: live provider smoke pending credentials
 
 ### 2026-12-20 · Local stack and worker ZIP
 - Did: `infra/local/docker-compose.yml` (moto on 127.0.0.1:4566 with the Docker socket), `infra/local/build_zip.py`; tests `tests/infra/`, `tests/integration/`; CI jobs `backend`, `integration`

@@ -135,6 +135,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** latest: recipe eval 43/45 traps (reference transcript), end-to-end 42/45; report `evals/reports/2026-12-19-tech-report.md`.
 
 ### infra/
+- Windows worker packaging: install uv in the build venv for Linux dependency resolution. Mumbai API smoke passed with the sample worker.
 - **Does:** CDK app that creates and wires every AWS resource (not started). Now: `infra/local/`: moto stack (`docker-compose.yml`) and the worker ZIP build (`build_zip.py`, backend worker + agent, Python 3.12 x86_64, ~40 MB zipped / 150 MB unzipped).
 - **Exposes:** `python infra/local/build_zip.py [--with-fakes]`; stack outputs _TBD_; deploy command _TBD_.
 - **Needs:** handler paths, env vars and IAM needs (backend); runtime needs (agent); build output (frontend).

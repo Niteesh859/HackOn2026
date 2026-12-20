@@ -15,6 +15,7 @@ import hashlib
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -36,10 +37,19 @@ def source_files(folder: Path):
 
 
 def install_deps(target: Path, requirements: Path) -> None:
-    """pip install for the Lambda platform into target. Cases: pip fails -> CalledProcessError."""
-    cmd = [sys.executable, "-m", "pip", "install", "-q", "--target", str(target), *PLATFORM,
-           "-r", str(requirements)]
-    subprocess.run(cmd, check=True)
+    """Install Linux wheels. On Windows resolve platform markers with uv before pip."""
+    cmd = [sys.executable, "-m", "pip", "install", "-q", "--target", str(target), *PLATFORM]
+    if sys.platform != "win32":
+        subprocess.run([*cmd, "-r", str(requirements)], check=True)
+        return
+    # pip --platform selects Linux wheels but evaluates sys_platform against Windows.
+    with tempfile.TemporaryDirectory() as tmp:
+        lock = Path(tmp) / "linux.txt"
+        subprocess.run([sys.executable, "-m", "uv", "pip", "compile",
+                        "--python-version", "3.12", "--python-platform", "x86_64-manylinux_2_17",
+                        "--only-binary", ":all:", str(requirements), "--output-file", str(lock),
+                        "--quiet"], check=True)
+        subprocess.run([*cmd, "--no-deps", "--no-compile", "-r", str(lock)], check=True)
 
 
 def build(with_fakes: bool = False, out: Path = BUILD / "worker.zip") -> Path:
@@ -60,7 +70,7 @@ def build(with_fakes: bool = False, out: Path = BUILD / "worker.zip") -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(deps.rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts:
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix.lower() not in {".exe", ".pyd"}:
                 z.write(path, path.relative_to(deps).as_posix())
         for folder in ("backend", "agent"):
             for path in source_files(ROOT / folder):

@@ -18,6 +18,8 @@ def fake_deps(monkeypatch, tmp_path):
 
     def install(target, requirements):
         (target / "somelib").mkdir(parents=True)
+        (target / "bin").mkdir()
+        (target / "bin/tool.exe").write_bytes(b"windows")
         (target / "somelib/__init__.py").write_text("")
         (target / "somelib/__pycache__").mkdir()
         (target / "somelib/__pycache__/x.pyc").write_text("")
@@ -40,6 +42,7 @@ def test_zip_has_worker_agent_and_deps_without_fakes(fake_deps, tmp_path):
     z = names(build_zip.build(out=tmp_path / "w.zip"))
     assert "backend/functions/audio_received.py" in z and "agent/pipeline.py" in z
     assert "somelib/__init__.py" in z and not [n for n in z if "__pycache__" in n]
+    assert "bin/tool.exe" not in z
     assert "it_agent.py" not in z and not [n for n in z if n.startswith("it_data/")]
 
 
@@ -59,3 +62,19 @@ def test_deps_are_installed_once_and_reused(fake_deps, tmp_path):
     build_zip.build(out=tmp_path / "a.zip")
     build_zip.build(out=tmp_path / "b.zip")
     assert len(fake_deps) == 1
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_worker_resolves_linux_dependencies_on_windows(monkeypatch, tmp_path, platform):
+    calls = []
+    monkeypatch.setattr(build_zip.sys, "platform", platform)
+    monkeypatch.setattr(build_zip.subprocess, "run", lambda args, check: calls.append(args))
+    req = tmp_path / "requirements.txt"
+    build_zip.install_deps(tmp_path / "deps", req)
+    assert "manylinux2014_x86_64" in calls[-1]
+    if platform == "win32":
+        resolve, install = calls
+        assert "x86_64-manylinux_2_17" in resolve and str(req) in resolve
+        assert "--no-deps" in install and install[-1] == resolve[resolve.index("--output-file") + 1]
+    else:
+        assert len(calls) == 1 and calls[0][-1] == str(req) and "--no-deps" not in calls[0]
