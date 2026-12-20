@@ -1,0 +1,12 @@
+{
+  "title": "Gajar ka halwa",
+  "ingredients": ["Grated carrots", "Ghee", "Milk"],
+  "steps": [
+    {"id":"roast","text":"Cook the grated carrots with a little ghee."},
+    {"id":"milk","text":"When the carrots soften and the pan has no watery puddles, add milk."}
+  ],
+  "highlights": ["Look for the water to evaporate before adding milk."],
+  "questions": [
+    {"questionId":"ghee","stepId":"roast","prompt":"How much ghee did you use?","template":"Cook the grated carrots with {answer} of ghee."}
+  ]
+}
