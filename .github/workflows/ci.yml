@@ -20,5 +20,32 @@ jobs:
       - run: pip install -r agent/requirements.txt -r evals/requirements.txt pytest
       - run: python -m pytest tests/agent tests/evals -q
 
-  # backend:   pytest tests/backend
+  backend:
+    # tests/backend (moto in process) and tests/infra (what goes into the worker ZIP).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # the worker Lambda runtime
+      - run: pip install -r backend/requirements-dev.txt -r agent/requirements.txt
+      - run: python -m pytest tests/backend tests/infra -q
+
+  integration:
+    # tests/integration: backend worker + agent in one Lambda on the local moto stack (infra/local/).
+    # Hearing and the model are replayed; no network calls to Fish or OpenRouter, no real AWS.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements-dev.txt -r agent/requirements.txt
+      - run: docker compose -f infra/local/docker-compose.yml up -d
+      - run: docker pull -q ghcr.io/shogo82148/lambda-python:3.12
+      - run: RUN_INTEGRATION=1 python -m pytest tests/integration -q
+      - if: always()
+        run: docker compose -f infra/local/docker-compose.yml down
+
   # frontend:  type check, build, tests/frontend
