@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"   # Open decision in context/NOTES.md; matches what was tested
-      - run: pip install -r agent/requirements.txt pytest
+      - run: pip install -r agent/requirements.txt -r evals/requirements.txt pytest
       - run: python -m pytest tests/agent tests/evals -q
 
   # backend:   pytest tests/backend
