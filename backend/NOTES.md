@@ -92,7 +92,7 @@ Full plan: `context/testing.md`. Your part:
 - Local demo: from repo root, python -m pip install -r backend/requirements-dev.txt then python demo.py
 - Tests: python -m pytest -q tests/backend
 - AWS API factory: backend.functions.api.handler:create_app
-- Worker: backend.functions.audio_received.lambda_handler, S3 ObjectCreated audio/ prefix
+- Worker: backend.functions.audio_received.lambda_handler, S3 ObjectCreated audio/ prefix; real agent = `AGENT_HANDLER=agent.pipeline:generate` (worker ZIP: `python infra/local/build_zip.py`)
 - A5: backend/shared/recipes.py answer, no model call
 
 What other folders need to know about this one.
@@ -120,7 +120,8 @@ Rules:
 
 ## Open
 
-_None yet._
+- **For Avula (2026-12-20, from the agent branch):** see `context/NOTES.md` → Requests: review the new `NO_SPEECH` / `NOT_A_RECIPE` codes in `shared/jobs.py`; switch `AndaazSeAudioWorkerDev` to `agent.pipeline:generate` (ZIP from `infra/local/build_zip.py`, Timeout ~300 s, 512 MB+, three API keys); ingredient answers don't reach the ingredient list.
+- **Local check before any worker deploy:** `RUN_INTEGRATION=1 python -m pytest tests/integration` (Docker; moto stack in `infra/local/`), 24 tests, ~2 min.
 
 ## Log
 

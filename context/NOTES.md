@@ -163,6 +163,10 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 | Date | From | To | Need |
 |---|---|---|---|
+| 2026-12-20 | agent (Niteesh) | backend (Avula Ram Swaroop) | **Review** `backend/shared/jobs.py`: `AGENT_ERROR_CODES` adds `NO_SPEECH` and `NOT_A_RECIPE` (from the agent exception's `error_code`); tests `tests/backend/test_agent_errors.py`; why in `context/decisions.md` 2026-12-20. Revert or change if you disagree |
+| 2026-12-20 | agent (Niteesh) | backend (Avula Ram Swaroop) | **Switch the real worker** `AndaazSeAudioWorkerDev` to the agent, when the team agrees (paid Fish calls start then): build `python infra/local/build_zip.py` (~40 MB, upload via S3), keep handler `backend.functions.audio_received.lambda_handler`, set `AGENT_HANDLER=agent.pipeline:generate`, Timeout ~300 s (a live run took 70 s to 3 min), Memory 512 MB+, env `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Keep the old ZIP to roll back. First run `RUN_INTEGRATION=1 python -m pytest tests/integration` (Docker) |
+| 2026-12-20 | agent (Niteesh) | backend (Avula Ram Swaroop) | **Gap:** an answer to an ingredient question only edits the step (`recipes.answer` fills the step template), so the ingredient list keeps no amount, e.g. "ginger" stays "ginger" after "1 inch". Proposal: a question may also target an ingredient line. Contract change, so frontend (Kiran) too |
+| 2026-12-20 | agent (Niteesh) | backend + frontend | **Gap (optional):** the agent knows each step's and ingredient's source segments and start second (`from_segments`, `start_seconds`) and which amounts are unknown; the API shape drops them. Would allow "play this step" and marking missing amounts in the list. Contract change |
 
 ## Contract changes
 
