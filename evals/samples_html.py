@@ -4,6 +4,8 @@
 
 Reads the per-clip JSON files evals/samples.py wrote in DIR and the answer key in
 evals/dataset/release/v1/clips.jsonl, and writes DIR/index.html. No network, no model.
+The Checks table scores each shown recipe with evals/score.py against evals/cases/<clip>/,
+next to the newest real eval run in evals/runs/ (which reads the reference transcript).
 Audio plays from the dataset folder through a relative link, so open the page from the repo.
 """
 
@@ -15,10 +17,14 @@ import os
 import sys
 from pathlib import Path
 
+from evals.score import load_case, score_case
+
 ROOT = Path(__file__).resolve().parent
 SAMPLES = ROOT / "samples"
 CLIPS = ROOT / "dataset" / "release" / "v1" / "clips.jsonl"
 AUDIO_DIR = ROOT / "dataset" / "release" / "v1"
+CASES = ROOT / "cases"
+RUNS = ROOT / "runs"
 
 CSS = """
 :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e3e3e8; --dadi:#fff7ec; --dadi-b:#e8a33d;
@@ -65,6 +71,13 @@ summary { cursor:pointer; color:var(--muted); font-weight:600; }
 details ul, details ol { margin:6px 0; }
 .label { font-size:13px; margin:2px 0; }
 .label b { display:inline-block; min-width:22px; }
+table.sum td.ok { color:var(--ok); font-weight:600; }
+table.sum td.bad { color:var(--warn); font-weight:600; }
+table.sum td.look { color:#8a5a00; font-weight:600; }
+table.sum tr.total td { background:#f2f2f5; font-weight:700; }
+ul.why { margin:0; padding-left:16px; font-size:13px; }
+ul.why li.look { color:#8a5a00; }
+h2.sec { font-size:18px; margin:28px 0 4px; }
 @media (max-width: 900px) { .cols { grid-template-columns:1fr; } .col + .col { border-left:0; border-top:1px solid var(--line); } }
 """
 
@@ -182,12 +195,133 @@ def summary_row(record: dict) -> str:
             f"<td>{hear}</td><td>{model}</td></tr>")
 
 
-def render_page(records: list[dict], clips: dict[str, dict], audio_href) -> str:
+def score_record(record: dict, case: dict) -> dict:
+    """Score the recipe shown for one clip with the eval scorer.
+
+    Cases: recipe None -> failed score (every label missed); the Riya rule is re-checked against
+    the clip's own heard segments, because the recipe cites Fish segment ids, not the case's."""
+    score = score_case(record.get("recipe"), record.get("failure"), case)
+    recipe = record.get("recipe")
+    if recipe:
+        other = {g.get("id") for g in record.get("segments") or [] if g.get("speaker") == "other"}
+        score["riya_violations"] = [x.get("id") for x in [*recipe.get("ingredients", []), *recipe.get("steps", [])]
+                                    if other & set(x.get("from_segments") or [])]
+    return score
+
+
+def check_counts(score: dict) -> dict:
+    """Pass / needs-a-look / fail counts and the list of what went wrong for one score.
+
+    Cases: a missed label flagged needs_judge counts as "look" (the rule scorer cannot compare
+    the Devanagari cue with the Roman answer key), not as a fail; unsaid expected amount (None)
+    shown as "unsaid"; no labels -> 0/0."""
+    labels = score["labels"]
+    passed = sum(l["caught"] for l in labels)
+    look = [l for l in labels if not l["caught"] and l["needs_judge"]]
+    fail = [l for l in labels if not l["caught"] and not l["needs_judge"]]
+    why = []
+    for l in fail:
+        why.append(("bad", f"{l['id']} {TYPE_NAMES.get(l['type'], l['type'])}: {l['detail']}"))
+    for l in look:
+        why.append(("look", f"{l['id']} {TYPE_NAMES.get(l['type'], l['type'])}: {l['detail']}"))
+    for r in score["ingredients"]["rows"]:
+        if not r["right"]:
+            got = "missing" if r["output"] is None else (r["got"] or "unknown")
+            why.append(("bad", f"amount of {r['truth']}: expected {r['expected'] or 'unsaid'}, got {got}"))
+    for q in score["questions"]["false_alarms"]:
+        why.append(("bad", f"false alarm question {q['id']}: {q['text']}"))
+    for v in score["riya_violations"]:
+        why.append(("bad", f"{v} uses something only Riya said"))
+    if score["failed"]:
+        why.insert(0, ("bad", f"pipeline failed: {score['failure']}"))
+    q = score["questions"]
+    ing = score["ingredients"]
+    o = score["order"]
+    return {"labels": len(labels), "passed": passed, "look": len(look), "fail": len(fail),
+            "q_expected": q["expected"], "q_asked": q["expected_asked"], "false_alarms": len(q["false_alarms"]),
+            "amounts": ing["truth"], "amounts_right": ing["amounts_right"],
+            "steps": o["truth_steps"], "steps_found": o["matched_steps"], "tau": o["kendall_tau"],
+            "riya": len(score["riya_violations"]), "why": why}
+
+
+def newest_run(runs_dir: Path = RUNS) -> dict | None:
+    """The newest real eval run (not a -fake run) as {case_id: (labels caught, labels)}, plus its file name.
+
+    Cases: no folder or no real run -> None; a result with no score -> skipped."""
+    files = sorted(f for f in runs_dir.glob("*.json") if not f.stem.endswith("-fake")) if runs_dir.exists() else []
+    if not files:
+        return None
+    data = json.loads(files[-1].read_text(encoding="utf-8"))
+    per = {}
+    for r in data.get("results", []):
+        sc = r.get("score")
+        if sc:
+            per[r["case_id"]] = (sum(l["caught"] for l in sc["labels"]), len(sc["labels"]))
+    return {"file": files[-1].name, "cases": per}
+
+
+def _cell(n: int, d: int) -> str:
+    """Cases: d 0 -> "–"; n == d -> green; else red."""
+    if d == 0:
+        return "<td>–</td>"
+    return f'<td class="{"ok" if n == d else "bad"}">{n}/{d}</td>'
+
+
+def render_checks(records: list[dict], scores: dict[str, dict], run: dict | None) -> str:
+    """The Checks section: one row per scored clip, a total row, and what failed.
+
+    Cases: no scores -> ""; clip without a case -> skipped; run None -> eval column "–"."""
+    rows, tot = [], {}
+    for r in records:
+        sc = scores.get(r["clip"])
+        if sc is None:
+            continue
+        c = check_counts(sc)
+        for k, v in c.items():
+            if k not in ("why", "tau"):
+                tot[k] = tot.get(k, 0) + v
+        ev = (run or {}).get("cases", {}).get(r["clip"])
+        ev_cell = _cell(*ev) if ev else "<td>–</td>"
+        why = "".join(f'<li class="{k}">{esc(t)}</li>' for k, t in c["why"]) or "<li>nothing</li>"
+        rows.append(
+            f'<tr><td><a href="#{esc(r["clip"])}">{esc(r["clip"])}</a></td><td>{esc(r.get("split"))}</td>'
+            f'{_cell(c["passed"], c["labels"])}<td class="{"look" if c["look"] else ""}">{c["look"] or ""}</td>'
+            f'<td class="{"bad" if c["fail"] else ""}">{c["fail"] or ""}</td>'
+            f'{_cell(c["q_asked"], c["q_expected"])}<td class="{"bad" if c["false_alarms"] else ""}">{c["false_alarms"]}</td>'
+            f'{_cell(c["amounts_right"], c["amounts"])}<td>{c["steps_found"]}/{c["steps"]}</td>'
+            f'<td>{"–" if c["tau"] is None else format(c["tau"], ".2f")}</td>'
+            f'<td class="{"bad" if c["riya"] else "ok"}">{c["riya"]}</td>{ev_cell}<td><ul class="why">{why}</ul></td></tr>')
+    if not rows:
+        return ""
+    ev_tot = [v for k, v in (run or {}).get("cases", {}).items() if k in scores]
+    ev_total = _cell(sum(a for a, _ in ev_tot), sum(b for _, b in ev_tot)) if ev_tot else "<td>–</td>"
+    rows.append(
+        f'<tr class="total"><td>Total</td><td></td>{_cell(tot["passed"], tot["labels"])}<td>{tot["look"]}</td>'
+        f'<td>{tot["fail"]}</td>{_cell(tot["q_asked"], tot["q_expected"])}<td>{tot["false_alarms"]}</td>'
+        f'{_cell(tot["amounts_right"], tot["amounts"])}<td>{tot["steps_found"]}/{tot["steps"]}</td><td></td>'
+        f'<td>{tot["riya"]}</td>{ev_total}<td></td></tr>')
+    run_note = (f"The <b>Eval run</b> column is the official recipe eval ({esc(run['file'])}), which feeds the "
+                "dataset's reference transcript instead of what Fish heard." if run else "")
+    return (
+        "<h2 class='sec'>Checks: what passed and what failed</h2>"
+        "<p class='sub'>Each recipe on this page scored by <code>evals/score.py</code> against the clip's answer key. "
+        "<b>Traps</b> = planted problems (unsaid amounts, feel cues, out-of-order, self-corrections, chatter, skipped steps). "
+        "<b>Look</b> = the cue is in the recipe in Devanagari but the rule scorer compares it with the Roman key, so a "
+        f"person should check it; it is not counted as a fail. {run_note}</p>"
+        "<table class='sum'><tr><th>Clip</th><th>Split</th><th>Traps passed</th><th>Look</th><th>Failed</th>"
+        "<th>Expected questions</th><th>False alarms</th><th>Amounts right</th><th>Steps found</th><th>Order τ</th>"
+        f"<th>Riya used</th><th>Eval run traps</th><th>What failed</th></tr>{''.join(rows)}</table>")
+
+
+def render_page(records: list[dict], clips: dict[str, dict], audio_href,
+                scores: dict[str, dict] | None = None, run: dict | None = None) -> str:
     """The whole page. audio_href(clip) -> relative URL or None.
 
-    Cases: no records -> page with an empty table; records in the given order.
+    Cases: no records -> page with an empty table; records in the given order; scores None ->
+    no Checks section.
     """
     rows = "".join(summary_row(r) for r in records)
+    checks = render_checks(records, scores or {}, run)
     cards = []
     for r in records:
         clip = clips.get(r["clip"])
@@ -206,13 +340,14 @@ def render_page(records: list[dict], clips: dict[str, dict], audio_href) -> str:
         "<p class='sub'>Each clip: the audio and what Fish Audio heard (left) → the recipe file the pipeline wrote (right). "
         "Orange = Dadi (main speaker), blue = Riya / other. Click ▶ on a step to hear that moment.</p></header><main>"
         "<table class='sum'><tr><th>Clip</th><th>Dish</th><th>Split</th><th>Title</th><th>Output</th>"
-        f"<th>Hear</th><th>Model</th></tr>{rows}</table>{''.join(cards)}</main><script>{JS}</script></body></html>")
+        f"<th>Hear</th><th>Model</th></tr>{rows}</table>{checks}<h2 class='sec'>Each clip</h2>{''.join(cards)}</main><script>{JS}</script></body></html>")
 
 
-def build(sample_dir: Path, clips_path: Path = CLIPS) -> Path:
+def build(sample_dir: Path, clips_path: Path = CLIPS, cases_dir: Path = CASES, runs_dir: Path = RUNS) -> Path:
     """Write sample_dir/index.html from sample_dir/C*.json. Returns its path.
 
-    Cases: no JSON files -> FileNotFoundError; audio file missing -> that clip has no player.
+    Cases: no JSON files -> FileNotFoundError; audio file missing -> that clip has no player;
+    clip without evals/cases/<clip>/ -> not in the Checks table.
     """
     files = sorted(sample_dir.glob("C*.json"))
     if not files:
@@ -226,8 +361,10 @@ def build(sample_dir: Path, clips_path: Path = CLIPS) -> Path:
         path = AUDIO_DIR / clip["audio"]["path"]
         return os.path.relpath(path, sample_dir) if path.exists() else None
 
+    scores = {r["clip"]: score_record(r, load_case(cases_dir / r["clip"]))
+              for r in records if (cases_dir / r["clip"] / "truth.json").is_file()}
     out = sample_dir / "index.html"
-    out.write_text(render_page(records, clips, audio_href), encoding="utf-8")
+    out.write_text(render_page(records, clips, audio_href, scores, newest_run(runs_dir)), encoding="utf-8")
     return out
 
 

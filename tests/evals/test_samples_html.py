@@ -13,6 +13,11 @@ REC = {"clip": "C01", "dish": "masala chai", "split": "dev", "timing": {"hear_pr
        "segments": [{"id": 1, "speaker": "main", "start": 0, "end": 5, "text": "पानी", "low_confidence_words": []},
                     {"id": 2, "speaker": "other", "start": 5, "end": 7, "text": "Dadi?", "low_confidence_words": ["Dadi"]}],
        "recipe": RECIPE}
+# a full v2 recipe (with ids), as evals/samples.py writes it, for the scoring tests
+FULL = {**RECIPE, "ingredients": [{**RECIPE["ingredients"][0], "id": "i1", "from_segments": [2]},
+                                  {**RECIPE["ingredients"][1], "id": "i2", "from_segments": [1]}],
+        "steps": [{**RECIPE["steps"][0], "id": "s1", "from_segments": [1]}],
+        "questions": [{**RECIPE["questions"][0], "id": "q1", "answer": None}]}
 CLIP = {"id": "C01", "audio": {"path": "audio/C01.wav"},
         "truth": {"ingredients": [{"item": "water 1.5 cups", "optional": False}, {"item": "tulsi", "optional": True}],
                   "steps": ["boil the water"]},
@@ -73,9 +78,72 @@ def test_build_writes_page(tmp_path):
     (tmp_path / "C01.json").write_text(json.dumps(REC, ensure_ascii=False), encoding="utf-8")
     clips = tmp_path / "clips.jsonl"
     clips.write_text(json.dumps(CLIP), encoding="utf-8")
-    out = sh.build(tmp_path, clips)
+    out = sh.build(tmp_path, clips, cases_dir=tmp_path / "no-cases", runs_dir=tmp_path / "no-runs")
     page = out.read_text(encoding="utf-8")
     assert page.startswith("<!DOCTYPE html>") and 'id="C01"' in page and "Answer key" in page
+    assert "Checks:" not in page  # no case folder -> no Checks table
+
+
+def test_build_scores_against_real_case(tmp_path):
+    # C01 has an answer key in evals/cases/; the page gets a Checks row and a total row
+    (tmp_path / "C01.json").write_text(json.dumps({**REC, "recipe": FULL}, ensure_ascii=False), encoding="utf-8")
+    page = sh.build(tmp_path, tmp_path / "none.jsonl", runs_dir=tmp_path / "no-runs").read_text(encoding="utf-8")
+    assert "Checks: what passed and what failed" in page and 'class="total"' in page
+
+
+def _score(labels=(), rows=(), false_alarms=(), riya=(), failed=False):
+    return {"failed": failed, "failure": "no_output" if failed else None, "labels": list(labels),
+            "questions": {"expected": 1, "expected_asked": 0, "false_alarms": list(false_alarms)},
+            "ingredients": {"truth": len(rows), "amounts_right": sum(r["right"] for r in rows), "rows": list(rows)},
+            "order": {"truth_steps": 3, "matched_steps": 2, "kendall_tau": None}, "riya_violations": list(riya)}
+
+
+def test_check_counts_splits_pass_look_fail():
+    labels = [{"id": "L1", "type": "U", "caught": True, "needs_judge": False, "detail": "asked"},
+              {"id": "L2", "type": "F", "caught": False, "needs_judge": True, "detail": "different cue"},
+              {"id": "L3", "type": "X", "caught": False, "needs_judge": False, "detail": "no question asked"}]
+    rows = [{"truth": "salt", "expected": None, "output": "salt", "got": "1 tsp", "right": False},
+            {"truth": "pepper", "expected": "1/4 tsp", "output": None, "got": None, "right": False}]
+    c = sh.check_counts(_score(labels, rows, [{"id": "q1", "text": "Why?"}], ["s2"]))
+    assert (c["labels"], c["passed"], c["look"], c["fail"]) == (3, 1, 1, 1)
+    text = [t for _, t in c["why"]]
+    assert ("look", "L2 Feel cue: different cue") in c["why"]
+    assert "amount of salt: expected unsaid, got 1 tsp" in text
+    assert "amount of pepper: expected 1/4 tsp, got missing" in text
+    assert "false alarm question q1: Why?" in text and "s2 uses something only Riya said" in text
+
+
+def test_check_counts_failed_pipeline_comes_first():
+    c = sh.check_counts(_score(failed=True))
+    assert c["why"][0] == ("bad", "pipeline failed: no_output") and c["labels"] == 0
+
+
+def test_score_record_riya_uses_heard_segments():
+    case = sh.load_case(sh.CASES / "C01")
+    rec = {**REC, "recipe": FULL}
+    assert sh.score_record(rec, case)["riya_violations"] == ["i1"]  # segment 2 is "other" in REC
+    assert sh.score_record({**rec, "recipe": None, "failure": "hear_failed"}, case)["failed"]
+
+
+def test_newest_run_skips_fake_and_missing(tmp_path):
+    assert sh.newest_run(tmp_path / "nope") is None
+    (tmp_path / "20260101T000000Z-fake.json").write_text("{}", encoding="utf-8")
+    assert sh.newest_run(tmp_path) is None
+    run = {"results": [{"case_id": "C01", "score": {"labels": [{"caught": True}, {"caught": False}]}},
+                       {"case_id": "C02", "score": None}]}
+    (tmp_path / "20260102T000000Z.json").write_text(json.dumps(run), encoding="utf-8")
+    assert sh.newest_run(tmp_path) == {"file": "20260102T000000Z.json", "cases": {"C01": (1, 2)}}
+
+
+def test_cell_colours():
+    assert sh._cell(0, 0) == "<td>–</td>" and 'class="ok">2/2' in sh._cell(2, 2) and 'class="bad">1/2' in sh._cell(1, 2)
+
+
+def test_render_checks_empty_and_escapes():
+    assert sh.render_checks([REC], {}, None) == ""
+    sc = _score([{"id": "L1", "type": "F", "caught": False, "needs_judge": False, "detail": "<b>x</b>"}])
+    out = sh.render_checks([REC], {"C01": sc}, {"file": "r.json", "cases": {"C01": (3, 4)}})
+    assert "&lt;b&gt;x&lt;/b&gt;" in out and 'class="bad">3/4' in out and "r.json" in out
 
 
 def test_build_without_samples_raises(tmp_path):
