@@ -236,5 +236,6 @@ def test_importing_model_needs_no_provider_package():
 
     code = ("import sys; sys.modules['strands'] = None; sys.modules['openai'] = None; "
             "import agent.model")
-    root = importlib.import_module("agent").__path__[0].rsplit("/", 1)[0]
+    from pathlib import Path
+    root = Path(importlib.import_module("agent").__path__[0]).parent
     subprocess.run([sys.executable, "-c", code], check=True, cwd=root)

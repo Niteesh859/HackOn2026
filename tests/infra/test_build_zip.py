@@ -52,7 +52,7 @@ def test_zip_with_fakes_adds_it_agent_and_dev_samples(fake_deps, tmp_path):
 def test_fake_clips_are_dev_split_only():
     import json
     for clip in build_zip.FAKE_CLIPS:
-        assert json.loads((build_zip.SAMPLES / f"{clip}.json").read_text())["split"] == "dev"
+        assert json.loads((build_zip.SAMPLES / f"{clip}.json").read_text(encoding="utf-8"))["split"] == "dev"
 
 
 def test_deps_are_installed_once_and_reused(fake_deps, tmp_path):

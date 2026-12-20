@@ -17,6 +17,7 @@ def package(result):
         require(isinstance(values, list) and len(values) <= 50)
         out[field] = [] if field in ("steps", "questions") else [text(v) for v in values]
     ids, targets, questions = set(), set(), set()
+    ingredient_targets = set()
     for step in result["steps"]:
         require(isinstance(step, dict))
         sid = text(step.get("id"), 40)
@@ -34,6 +35,12 @@ def package(result):
         questions.add(qid)
         out["questions"].append(dict(stepId=sid, questionId=qid, template=template,
                                      prompt=text(q.get("prompt")), status="OPEN"))
+        if "ingredientIndex" in q:
+            index = q["ingredientIndex"]
+            require(type(index) is int and 0 <= index < len(out["ingredients"])
+                    and index not in ingredient_targets)
+            ingredient_targets.add(index)
+            out["questions"][-1]["ingredientIndex"] = index
     for step in out["steps"]:
         step["uncertain"] = step["id"] in targets
     import json

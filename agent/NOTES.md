@@ -121,6 +121,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · Ingredient answer handoff
+- Did: pipeline.to_backend optional ingredientIndex for a single missing amount
+- Exposes: internal zero-based ingredient list position, omitted on merged prompts
+- Needs: A4 validation and A5 answer update
+- Affects: backend, no HTTP field change
+- Open: combined prompts remain step-only
+
 ### 2026-12-20 · Try-a-recording page
 - Did: `agent/try_page.py` + `try_page.html`: local page (stdlib http.server, port 8078) to run one recording through hear → prepare → extract → check and inspect raw Fish result, segments, recipe v2, backend shape, step timings; tests `tests/agent/test_try_page.py`
 - Exposes: `python -m agent.try_page`; `try_page.run(data, filename, transcript_only=False)`

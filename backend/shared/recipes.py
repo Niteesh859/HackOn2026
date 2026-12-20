@@ -54,7 +54,11 @@ def view(row, user, summary=False):
         keys += ["openQuestionCount", "errorCode"]
         if not summary:
             keys.append("questions")
-    return {k: row[k] for k in keys if k in row} | {"isOwner": row["ownerId"] == user}
+    result = {k: row[k] for k in keys if k in row} | {"isOwner": row["ownerId"] == user}
+    if "questions" in result:
+        result["questions"] = [{k: v for k, v in q.items() if k != "ingredientIndex"}
+                               for q in result["questions"]]
+    return result
 
 
 def answer(row, body):
@@ -74,6 +78,10 @@ def answer(row, body):
     else:
         require(body.get("action") == "answer")
         value = text(body.get("answer"), 160)
+        if "ingredientIndex" in q:
+            # DynamoDB reads numeric attributes as Decimal. A4 validated this index.
+            index = int(q["ingredientIndex"])
+            row["ingredients"][index] = text(f"{value} {row['ingredients'][index]}")
         q.update(status="ANSWERED", answer=value)
         line["text"] = q["template"].replace("{answer}", value)
         line["uncertain"] = False

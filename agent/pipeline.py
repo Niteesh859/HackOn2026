@@ -104,7 +104,7 @@ def to_backend(recipe: RecipeFile) -> dict:
     """
     steps = recipe.steps
     by_id = {s.id: s for s in steps}
-    ingredients = {i.id: i for i in recipe.ingredients}
+    ingredients = {i.id: (index, i) for index, i in enumerate(recipe.ingredients)}
 
     highlights = []
     for n, step in enumerate(steps, 1):
@@ -118,22 +118,27 @@ def to_backend(recipe: RecipeFile) -> dict:
     placed: dict[str, dict] = {}  # step id -> question
     general = []
 
-    def place(step, q, label: str | None) -> None:
+    def place(step, q, label: str | None, index: int | None = None) -> None:
         text = _template_text(step.text)
         if step.id in placed:
             merged = placed[step.id]
+            # One free-text answer to several prompts cannot be split safely.
+            merged.pop("ingredientIndex", None)
             merged["prompt"] = f"{merged['prompt']} {q.text}"
             merged["template"] = f"{text} ({{answer}})"
             return
         inner = f"{label}: {{answer}}" if label else "{answer}"
         placed[step.id] = dict(questionId=q.id, stepId=step.id, prompt=q.text, template=f"{text} ({inner})")
+        if index is not None:
+            placed[step.id]["ingredientIndex"] = index
 
     for q in recipe.questions:
         if q.about in by_id:
             place(by_id[q.about], q, None)
         elif q.about in ingredients and steps:
-            ing = ingredients[q.about]
-            place(_nearest_step(steps, ing.from_segments), q, ing.name)
+            index, ing = ingredients[q.about]
+            place(_nearest_step(steps, ing.from_segments), q, ing.name,
+                  index if not ing.amount else None)
         else:
             general.append(q)
     for q in general:
