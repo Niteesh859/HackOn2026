@@ -1,55 +1,45 @@
 # Andaaz Se Frontend — Implementation Status
 
-**Last updated:** Phases 1–10 complete (live backend/Cognito integration pending external contracts)  
+**Last updated:** 2026-12-20 — Backend A integration complete on `feature/frontend-backend-integration` (frontend-only changes)  
 **Scope:** Strictly inside `frontend/`
 
-## Completed Phases
+## Completed Integration Work
 
-- **Phase 1 — Repository Analysis & Plan**
-  - Read `frontend/NOTES.md`, `context/overview.md`, `context/NOTES.md`, `context/testing.md`, and `backend/NOTES.md`.
-  - Documented missing `frontend/package.json` and missing `context/api-contract.md` / `context/recipe-schema.md`.
-- **Phase 2 — Application Foundation, Auth, API Client & AppShell**
-  - Vite + React 19 + TypeScript scaffold, design tokens & responsive CSS, `// MOCK`-guarded `src/api/client.ts` + `mockAdapter.ts`, Cognito-ready `src/auth/`, `AppShell`, shared state views, routing, and `client.test.ts` + `authAndShell.test.tsx`.
-- **Phase 3 — My Recipes & Other Recipes**
-  - `src/features/my-recipes/MyRecipesPage.tsx` (cards, `StatusBadge`, auto-polling for `uploading`/`processing`, empty CTA, error + retry).
-  - `src/features/public-recipes/PublicRecipesPage.tsx` (newest first, author name, read-only link, empty/error retry).
-  - Tests in `src/__tests__/recipesLists.test.tsx`.
-- **Phase 4 — Audio Upload**
-  - `src/features/upload/validation.ts` and `UploadPage.tsx` (title/file validation, progress bar, `POST /recipes` + direct PUT via `uploadAudioToUrl`, smart retry reusing issued `uploadUrl`, redirect to `My Recipes` as `Processing`).
-  - Tests in `src/__tests__/uploadPage.test.tsx`.
-- **Phase 5 — Recipe Details & Timestamped Audio Playback**
-  - `src/utils/formatTimestamp.ts` and `src/features/recipe/RecipeDetailPage.tsx` (ingredients, sorted steps, separate **Warnings** & **Notes & tips**, uncertainty highlights, owner-only audio player + timestamp seek, 404/error retry, read-only protection).
-  - Tests in `src/__tests__/recipeDetail.test.tsx`.
-- **Phase 6 — Questions Panel & Finalisation**
-  - `src/features/recipe/QuestionsPanel.tsx` (one card per open gap, typed answer + **Not sure**, inline validation, retry, highlight clearing, **Finalise** with confirmation when questions remain).
-  - Tests in `src/__tests__/questionsPanel.test.tsx`.
-- **Phase 7 — Manual Editing, Visibility, Sharing, Printing & Deletion**
-  - `src/features/recipe/RecipeEditor.tsx` (edit title, ingredients, steps, notes/warnings with validation & retry).
-  - `src/features/recipe/RecipeActions.tsx` (public/private toggle, share with clipboard + manual fallback, print with `@media print`, delete with confirmation modal).
-  - Tests in `src/__tests__/recipeActions.test.tsx`.
-- **Phase 8 — Backend Integration Readiness Check**
-  - Re-checked `context/api-contract.md`, `context/recipe-schema.md`, and `backend/shared/responses.py`: none exist yet.
-  - Preserved `VITE_USE_MOCK=true` and `// MOCK` guards and documented every pending endpoint, status name, and env var without guessing final backend contracts.
-- **Phase 9 — Responsive, Accessibility & Regression Pass**
-  - Added skip-to-main-content link & `<main id="main-content">` landmark in `AppShell.tsx`.
-  - Moved initial focus to safe **Cancel** button in the delete dialog (`RecipeActions.tsx`).
-  - Fixed stale edit/feedback state when navigating directly between recipes (`RecipeDetailPage.tsx`).
-  - Fixed flash banner dismissal reset on route changes (`MyRecipesPage.tsx`).
-  - Excluded skip link, dialog, polling indicator, and inline alerts from print output (`global.css`).
-  - Added regression tests; full suite passes (**7/7 files, 37/37 tests**).
-- **Phase 10 — Final Documentation**
-  - Created `frontend/README.md`, `frontend/TECHNICAL_DOCUMENTATION.md`, `frontend/TESTING_REPORT.md`, and updated `frontend/IMPLEMENTATION_STATUS.md` and `frontend/NOTES.md` (zero secrets).
+- **Backend A types + mapping layer**
+  - `src/types/recipe.ts` matches the Backend A handoff contract: camelCase IDs/fields, six uppercase statuses, `private|public` visibility, version, `publishedAt`, owner-only `openQuestionCount`/`errorCode`/`questions`, string-list ingredients/highlights, `steps: { id, text, uncertain }[]`, question templates/status, request/response types, limits, `ApiError`, `VersionConflictError`.
+  - `src/api/mappers.ts` validates responses, drops malformed optional content, and throws `ApiError(502, 'INVALID_RESPONSE')` for contract drift.
+- **API client (`src/api/client.ts`)**
+  - Three modes with precedence: `VITE_DEMO=true` (demo at `http://127.0.0.1:5000`) → `VITE_USE_MOCK=false` (AWS + Cognito) → default mock.
+  - All endpoints implemented: `POST /recipes`, `POST /recipes/{id}/upload-url`, lists (`/recipes`, `/recipes/public`), `GET /recipes/{id}`, `POST /recipes/{id}/answers`, `PATCH /recipes/{id}`, `DELETE /recipes/{id}`, `GET /recipes/{id}/audio`, plus direct XHR `PUT` upload.
+  - `{"data": ...}` success envelopes, `{"error":{"code":"..."}}` error mapping, empty 204 handling, optional `title`, 25 MiB and MIME normalization/validation, upload `requiredHeaders` only (no API token to S3), demo-token scoping to local demo URLs, upload URL renewal, 412 handling, `VERSION_CONFLICT` refetch, 401 refresh-and-retry-once handler, blob URL playback for demo raw bytes.
+- **Auth (`src/auth/*`)**
+  - Mock mode: local email/password + mock-only self sign-up.
+  - Demo mode: `demo-a` / `demo-b` account buttons (no password, no sign-up).
+  - Cognito mode: public REST `InitiateAuth` (`USER_PASSWORD_AUTH`), `NEW_PASSWORD_REQUIRED` challenge with confirm/≥8-char check, `REFRESH_TOKEN_AUTH`, `ensureFreshSession`, AccessToken as Bearer; hides self sign-up; default region `ap-south-1`.
+  - `AuthContext` wires token/user providers and a 401 handler that refreshes and returns `true` for one retry or signs out on failure.
+- **Feature screens**
+  - `MyRecipesPage` / `PublicRecipesPage`: Backend A statuses, visibility pills, owner-only badges/error codes, published-date sorting, read-only route state, notices, error retry, visibility-aware polling that stops once idle.
+  - `UploadPage` + `validation.ts`: optional title, MIME/size validation, progress, pending-record reuse on retry, URL renewal, 412 refetch/navigation.
+  - `RecipeDetailPage`: lazy owner-only playback, polling while `AWAITING_UPLOAD`/`PROCESSING`, uncertain-step highlighting, status/error feedback, stale-detail reload on 4xx playback failure, blob revocation.
+  - `QuestionsPanel`: answer/skip with `{version, questionId, action, answer?}`, live template preview, per-question validation/error retry, conflict reload.
+  - `RecipeActions`: **Finalise** only on `READY` with `openQuestionCount === 0`; **Publish/Unpublish** only on `FINALISED`; **Edit** on `READY`/`FINALISED`; **Delete** with confirmation; **Share/Print**.
+  - `RecipeEditor`: title, string ingredients/highlights add/remove, existing-step text edits keyed by step ID only; resets FINALISED recipes to private READY per backend (message shown); no step insert/delete/reorder.
+  - Unsupported controls removed/hidden: timestamp audio seek, step insert/delete/reorder, public retry; unused `formatTimestamp.ts` removed.
+- **Mock adapter** mirrors Backend A A2/A5 semantics (versioning, templates, skip uncertainty, gating, owner-only questions/audio, tombstones).
+- **Styling** updated for the six Backend A status classes and new question template preview (print and focus rules preserved).
+- **Tests & docs**
+  - Rewrote/added 8 Vitest files (85 tests), final results: typecheck pass, 85/85 tests pass, production build passes.
+  - Updated `frontend/.env.example`, `README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`, `NOTES.md`, `IMPLEMENTATION_STATUS.md`; no secrets.
 
-## Current Blockers (External)
+## Current Blockers (External / Manual)
 
-- **`context/api-contract.md` missing:** Final request/response payloads for the 7 API routes are not published yet.
-- **`context/recipe-schema.md` missing:** Final recipe status names and JSON schema are not published yet.
-- **`backend/shared/responses.py` missing:** Final backend error envelope shape is not published yet.
-- **Cognito / API URL env outputs missing:** `infra/` outputs (`VITE_API_BASE_URL`, `VITE_COGNITO_REGION`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID`) are needed before switching `VITE_USE_MOCK=false`.
-- **Repo scope rule:** Tests live in `frontend/src/__tests__/` instead of `tests/frontend/` until teammates approve editing outside `frontend/`.
+- Live browser smoke against a running Backend A (`http://127.0.0.1:5000` demo or deployed HTTPS API) has not been executed in this environment.
+- Real Cognito sign-in/challenge/refresh requires the owner's public client ID and region configuration; not available in this workspace.
+- Manual phone layout and print-preview walkthrough still recommended before demo day.
+- Frontend tests remain in `frontend/src/__tests__/` until repo rules allow edits under `tests/frontend/`.
 
 ## Known Bugs / Limitations
 
-- No known functional bugs in the mock-backed frontend.
-- Manual physical-phone & print-preview walkthrough recommended before demo day.
-- `npm audit` noted 3 transitive dev-dependency vulnerabilities (not force-upgraded).
+- No known functional bugs under the mocked/contract test suite.
+- Demo playback raw bytes become a blob URL; AWS playback signed URLs are fetched on demand and are not auto-renewed while playing.
+- `npm audit` previously reported 3 transitive dev-dependency vulnerabilities; not force-upgraded.

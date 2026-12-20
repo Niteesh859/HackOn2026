@@ -7,15 +7,15 @@
 
 - Read `context/NOTES.md` first. It has the workflow every folder follows.
 - **Read `context/overview.md` before you build any screen.** It lists every screen and element, the common states, and the endpoints the frontend expects. Build what it describes. If you need to change it, ask the user first.
-- Read the **Frontend** part of `context/testing.md`. Keep testing light.
+- Backend A's contract is the source of truth for API shapes: camelCase recipe fields, uppercase statuses, `{ "data": ... }` success envelopes, `{ "error": { "code": "..." } }` errors, and `204` delete. Contract reference: `context/api-contract.md` on the backend handoff branch / `backend/shared/recipes.py` / `backend/functions/api/handler.py`.
 - Keep this file current while you work, not only at the end:
   - Replace `_TBD_` as soon as you know the answer. If you don't know, leave it. Never guess.
   - When you add a library, tool or version, add it to **Tech stack** in the same commit.
   - Anything the next agent would have to work out again goes in **Dev context**.
 - **Tech stack**, **Handoff** and **Dev context** show how things are now, so overwrite them. **Log** is the history: add entries at the top, keep the 10 newest and delete older ones.
 - Write fragments, not sentences. No more than 5 bullets per log entry. Use exact names: paths, functions, endpoints, env vars, fields. Never write secrets or real user data.
-- **Every error becomes a test.** If you hit an error (crash, wrong result, bad reply) and it can be tested, add a test that reproduces it to `tests/frontend/` with the fix, so it can never come back. Never fix a testable error without one.
-- **Before you open a PR to `dev`:** the type check and build must pass, and `tests/frontend/` must pass. If there are no tests yet, skip that part. Then update this file and the `frontend/` block in `context/NOTES.md`.
+- **Every error becomes a test.** Add a test reproducing the error with the fix so it cannot come back.
+- **Before opening a PR to `dev`:** type check, tests, and build must pass, and docs updated. Frontend tests live in `frontend/src/__tests__/` (repo rule keeps edits inside `frontend/`).
 
 ## Format
 
@@ -44,68 +44,82 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 |---|---|---|---|---|
 | UI library | React | ^19.0.0 | decided | |
 | Language | TypeScript | ^5.8.2 | decided | strict mode, `.tsx` |
-| Build tool | Vite | ^6.2.0 | decided | `@vitejs/plugin-react` ^4.3.4 |
+| Build tool | Vite | ^6.2.0 (resolved 6.4.6) | decided | `@vitejs/plugin-react` ^4.3.4 |
 | Node.js | 20.x | v20.19.6 | decided | npm 10.8.2 |
 | Routing | react-router-dom | ^7.5.0 | decided | `/login`, `/my-recipes`, `/other-recipes`, `/upload`, `/recipes/:id` |
-| Auth client | Mock adapter (`src/auth/authClient.ts`) | — | likely | Cognito SDK deferred until pool ID / client ID exist |
-| Data fetching | React hooks + `src/api/client.ts` | — | decided | `// MOCK` guard via `VITE_USE_MOCK` |
+| Auth client | REST adapter in `src/auth/authClient.ts` | — | decided | mock session, demo `demo-a`/`demo-b`, Cognito `InitiateAuth`/`RespondToAuthChallenge`/`REFRESH_TOKEN_AUTH` without SDK |
+| Data fetching | `src/api/client.ts` + `src/api/mappers.ts` | — | decided | modes via `VITE_DEMO` / `VITE_USE_MOCK`; in-memory mirror in `mockAdapter.ts` |
 | Styling | Plain CSS + design tokens | — | decided | `src/styles/tokens.css`, `src/styles/global.css`, mobile-first + print rules |
-| Tests | Vitest + React Testing Library + jsdom | ^3.0.9 | decided | in `frontend/src/__tests__/` (repo rule keeps edits inside `frontend/`) |
+| Tests | Vitest + React Testing Library + jsdom | ^3.0.9 (resolved 3.2.7) | decided | `src/__tests__/` (8 files, 85 tests), offline only |
 
 ## Testing
 
-Full plan: `context/testing.md`. Your part:
-
-- **Type check and build must pass.** This catches most breakages for free.
-- **`client.ts` tests** in `tests/frontend/`: 3 or 4, with the network faked. Check that each call sends the right request and handles an error reply.
-- **One render test for the recipe page:** given `tests/fixtures/sample-recipe.json`, the steps, highlights and questions appear.
-- **Nothing else.** No browser-driving tests and no visual snapshots.
-- **By hand:** try it on one phone.
+- Run from `frontend/`: `npm run typecheck`, `npm test`, `npm run build`.
+- Tests live in `frontend/src/__tests__/` (8 files, 85 tests) because repo rule keeps edits inside `frontend/`.
+- Network is faked (`fetch` / `XMLHttpRequest` mocks) or served by `src/api/mockAdapter.ts`; no live backend/AWS calls.
+- Coverage: mode precedence, mappers, API envelopes/errors/401 retry/conflict refetch/upload XHR mapping/demo URL safety/playback; mock/demo/Cognito auth flows; upload validation/renewal/412; lists + visible polling; detail + lazy playback; questions; actions gating; editor; share/print/delete; read-only.
+- By hand: one phone pass + print preview before demo; `TESTING_REPORT.md` has latest results.
 
 ## Handoff
+
 What other folders need to know about this one.
 
-- **Endpoints called** (placeholders from `context/overview.md`; real shapes come from `context/api-contract.md`):
-  - `POST /recipes` — endpoint — start an upload, returns an upload link — planned
-  - `GET /recipes` — endpoint — my recipes — planned
-  - `GET /recipes/public` — endpoint — public recipes, newest first — planned
-  - `GET /recipes/{id}` — endpoint — one recipe, with its status — planned
-  - `POST /recipes/{id}/answers` — endpoint — answer a question — planned
-  - `PATCH /recipes/{id}` — endpoint — edit, finalise, change visibility — planned
-  - `DELETE /recipes/{id}` — endpoint — delete — planned
-- **Status handling:** placeholder union `uploading | processing | needs_review | finalised | failed` in `src/types/recipe.ts` (`// MOCK`); final names come from backend
-- **Error shape expected:** `ApiError` accepts `{ error: string | { code, message } }` or `{ code, message }` in `src/api/client.ts`; must match `backend/shared/responses.py` once written
-- **Settings needed:** `VITE_USE_MOCK`, `VITE_API_BASE_URL`, `VITE_COGNITO_REGION`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID`, `VITE_POLL_INTERVAL_MS` (see `frontend/.env.example`)
-- **Build output:** `frontend/dist`
+- **Mode selection** (`getApiMode()` in `src/api/client.ts` and `getAuthMode()` in `src/auth/authClient.ts`, same precedence):
+  - `VITE_DEMO === 'true'` → demo mode; passes are `demo-a`/`demo-b` as `Authorization: Bearer`; API base defaults to `http://127.0.0.1:5000` (override `VITE_API_BASE_URL`); no password/sign-up.
+  - `VITE_USE_MOCK === 'false'` → AWS/Cognito mode; API base `VITE_API_BASE_URL`; Cognito `VITE_COGNITO_CLIENT_ID` (+ optional region, default `ap-south-1`); no self sign-up.
+  - otherwise → mock mode (default); in-memory `src/api/mockAdapter.ts` + local email/password/self sign-up; no live calls.
+- **Endpoints called** — all in `src/api/client.ts`, `{ "data": ... }` envelope:
+  - `createRecipeUpload` — `POST /recipes` — body `{ title?, fileName, contentType, fileSize }` → upload summary + `uploadMethod:"PUT"`, `uploadUrl`, `requiredHeaders` — working
+  - `renewUploadUrl` — `POST /recipes/{id}/upload-url` — no body, owner, `AWAITING_UPLOAD` → fresh upload details, same `recipeId` — working
+  - `uploadAudioToUrl` — direct `PUT uploadUrl` via `XMLHttpRequest` — raw bytes + exactly `requiredHeaders`; demo adds demo Bearer only for local `/local/audio/...`; never API token to S3 — working
+  - `listMyRecipes` / `listPublicRecipes` — `GET /recipes`, `GET /recipes/public` — summaries (`public` sorted newest `publishedAt` first in UI) — working
+  - `getRecipe` — `GET /recipes/{id}` — `RecipeDetail`; non-owner private → 404 — working
+  - `answerQuestion` — `POST /recipes/{id}/answers` — body `{ version, questionId, action: "answer" | "skip", answer? }` → updated `RecipeDetail` — working
+  - `updateRecipe` — `PATCH /recipes/{id}` — body `{ version, title?, ingredients?, highlights?, steps?: Record<stepId, text>, finalise?: true, visibility?: "public" | "private" }` → updated `RecipeDetail` — working
+  - `deleteRecipe` — `DELETE /recipes/{id}` — `204` empty body — working
+  - `getPlaybackSource` — `GET /recipes/{id}/audio` — owner-only; AWS `{data:{audioUrl}}`, demo raw bytes → blob URL — working
+- **Statuses:** `AWAITING_UPLOAD | PROCESSING | NEEDS_INPUT | READY | FINALISED | FAILED` (labels: Awaiting upload / Processing / Needs your answers / Ready to finalise / Finalised / Failed).
+- **Errors:** `ApiError { status, code, message }` parsed from `{ "error": { "code": "..." } }`; malformed success payloads → `502 INVALID_RESPONSE`; `409 VERSION_CONFLICT` refetches detail and throws `VersionConflictError` carrying `latest: RecipeDetail | null`; XHR 412→`UPLOAD_ALREADY_EXISTS`, 403/400→`UPLOAD_URL_EXPIRED`, 413→`FILE_TOO_LARGE`.
+- **Gating:** Finalise only when `status === 'READY'` and `openQuestionCount === 0`; Publish/Unpublish only when `FINALISED`; Edit on `READY`/`FINALISED` with content save resetting to private `READY` server-side; questions/audio/owner fields owner-only; public recipe links pass `state: { readOnly: true }`.
+- **Settings:** `VITE_DEMO`, `VITE_USE_MOCK`, `VITE_API_BASE_URL`, `VITE_COGNITO_REGION`, `VITE_COGNITO_CLIENT_ID`, `VITE_POLL_INTERVAL_MS` (see `frontend/.env.example`; no secrets).
+- **Build output:** `frontend/dist` (latest build: JS 341.80 kB / gzip 105.01 kB, CSS 23.28 kB / gzip 4.31 kB).
 
 ## Dev context
+
 What an agent with no prior context needs to start work here.
 
-- **Install / run / build:** from `frontend/`: `npm install`, `npm run dev`, `npm run typecheck`, `npm test`, `npm run build` (docs: `frontend/README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`, `IMPLEMENTATION_STATUS.md`)
-- **Backend during dev:** `src/api/mockAdapter.ts` (`// MOCK`, active while `VITE_USE_MOCK !== 'false'`)
-- **Login token:** mock session stored in `localStorage` (`andaaz_se_mock_session`), sent as `Authorization: Bearer <token>` by `src/api/client.ts`
-- **Screens** (from `context/overview.md`; mark each `not started | in progress | done`):
-  - App shell (top bar, three tabs, redirect when signed out, skip link): done
-  - My recipes → `features/my-recipes/`: done (auto-polls `uploading`/`processing`, empty CTA, error retry, upload/delete notices)
-  - Other recipes → `features/public-recipes/`: done (newest first, author name, read-only link)
-  - Upload → `features/upload/`: done (title/file validation, progress bar, `POST /recipes` + `uploadAudioToUrl`, retry reuses URL)
-  - Recipe page, questions panel, recipe actions → `features/recipe/`: done (details, timestamped owner-only audio playback, uncertainty highlights, separate warnings/notes, questions panel, finalise, manual edit, visibility toggle, share, print, delete confirmation)
-  - Common states (loading, empty, error with retry, phone layout): done (`src/components/StateViews.tsx`, `src/styles/global.css`)
-- **Overview facts:** audio goes straight to S3 through the upload link, not through the API. Cards that are still processing refresh on their own. Other users' recipes open read-only, without the recording.
+- **Install / run / build:** from `frontend/`: `npm install`, `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`. Docs: `README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`, `IMPLEMENTATION_STATUS.md`.
+- **Session storage keys:** `andaaz_se_mock_session`, `andaaz_se_demo_session`, `andaaz_se_cognito_session` (mode, user, accessToken, expiresAt, refreshToken in Cognito). `AuthContext` wires token/user providers and a 401 handler into `client.ts`.
+- **Cognito flow:** `InitiateAuth` `USER_PASSWORD_AUTH`; `RespondToAuthChallenge` for `NEW_PASSWORD_REQUIRED` (form validates confirm + ≥8 chars); `InitiateAuth` `REFRESH_TOKEN_AUTH` on refresh or expired token; AccessToken sent to Flask. Pending challenge stays visible after a failed new-password submit.
+- **Polling:** `src/utils/useVisiblePolling.ts` default 4000 ms (`VITE_POLL_INTERVAL_MS` override), pauses while `document.hidden`, polls promptly on visible, no overlapping requests, stops when no `AWAITING_UPLOAD`/`PROCESSING` recipes.
+- **Uploads:** `src/features/upload/validation.ts` normalizes MIME (strip params, `audio/x-m4a`→`audio/mp4`, `audio/x-wav`→`audio/wav`, extension fallback only if MIME empty), enforces >0 and ≤ 26,214,400 bytes (25 MiB), accepted `audio/mpeg|audio/wav|audio/mp4|audio/webm`. `UploadPage` keeps the pending record on direct-upload failure, renews `upload-url` once on expiry, refetches/navigates on 412, and omits blank title.
+- **Playback:** lazy `GET /recipes/{id}/audio` on owner request; demo blob URLs revoked on change/unmount; 4xx playback errors trigger detail reload; no timestamp seek UI.
+- **Screens:** AppShell (banner, 3 tabs, user, sign out, skip link), My recipes (cards, notices, pending polling, error retry), Other recipes (newest published first, Your recipe/Read-only), Upload, Recipe detail (questions panel, editor, actions, share/print/delete, read-only mode).
+- **Mock adapter:** `src/api/mockAdapter.ts` mirrors Backend A A2/A5 semantics; seeded owned recipes (`rec-halwa-needs-input`, `rec-chai-ready`, `rec-dal-finalised`) and public recipes (`rec-poha-public`, etc.). Exports `resetMockStore` for tests.
+- **Removed unsupported controls:** no timestamp audio seek, no step insert/delete/reorder, no public retry; `src/utils/formatTimestamp.ts` deleted; editor only edits text of existing steps by ID.
 
 Rules:
 - Every backend call lives in `src/api/client.ts`, nowhere else.
 - `src/components/` holds only UI used by two or more features. Everything else stays in its feature folder.
-- Cognito setup and sign-in screens live in `src/auth/`.
-- Until `context/api-contract.md` exists, use mock data in `src/api/client.ts` shaped like the overview, and mark it `// MOCK`.
+- Auth flows and sign-in screens live in `src/auth/`.
+- Never render fabricated quantities, author names, `updatedAt`, or audio timestamps; never log or display tokens/signed URLs.
+- Never send the API/demo token to S3; uploads use only backend `requiredHeaders`.
 
 ## Open
 
-- `context/api-contract.md`, `context/recipe-schema.md`, and `backend/shared/responses.py` missing — mock adapter active behind `VITE_USE_MOCK=true`
-- Cognito pool ID / client ID / API URL not provisioned yet — `src/auth/authClient.ts` uses local mock session
-- Move/link `frontend/src/__tests__/` to `tests/frontend/` later when edits outside `frontend/` are allowed
+- **Live smoke test pending:** run against Backend A at `http://127.0.0.1:5000` (`VITE_DEMO=true`) or deployed API + real Cognito pool/client (`VITE_USE_MOCK=false`, `VITE_API_BASE_URL`, `VITE_COGNITO_CLIENT_ID`); not possible in this workspace.
+- **Manual device check pending:** phone layout and print preview before demo.
+- **Tests location:** `frontend/src/__tests__/` until edits outside `frontend/` (e.g. `tests/frontend/`) are allowed.
+- **Signed playback URLs:** fetched on demand; no automatic renewal timer while an S3 URL expires.
 
 ## Log
+
+### 2026-12-20 · Backend A full integration, tests, and docs
+- Did: aligned `types/recipe.ts`, added `api/mappers.ts`, rewrote `api/client.ts` + `api/mockAdapter.ts` for Backend A envelopes/statuses/uploads/playback/polling; updated auth (demo buttons, Cognito REST challenge/refresh, sign-up gating) and all features; removed timestamp seek and step insert/delete/reorder; rewrote 8 test files (85 tests) and frontend docs (no secrets)
+- Exposes: `getApiMode()`, `getAuthMode()`, `isSelfSignUpEnabled()`, `VersionConflictError`, `useVisiblePolling`, `getPlaybackSource`, `renewUploadUrl`, `uploadAudioToUrl`; env `VITE_DEMO`, `VITE_USE_MOCK`, `VITE_API_BASE_URL`, `VITE_COGNITO_REGION`, `VITE_COGNITO_CLIENT_ID`, `VITE_POLL_INTERVAL_MS`
+- Needs: running Backend A (`http://127.0.0.1:5000` demo or deployed API + Cognito client config) for manual smoke
+- Affects: docs (`frontend/README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`, `IMPLEMENTATION_STATUS.md`, `.env.example`)
+- Open: live browser smoke + phone/print manual pass; signed playback URLs not auto-renewed
 
 ### 2026-12-20 · Phases 8–10 readiness check, a11y/regression fixes, and final docs
 - Did: re-checked backend/context contracts (still missing), kept `// MOCK` guards, added skip link + delete dialog focus + route-change state reset + print exclusions + regression tests (37/37 passing), created `README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`

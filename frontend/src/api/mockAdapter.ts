@@ -1,391 +1,378 @@
-// MOCK: In-memory mock data adapter used only while VITE_USE_MOCK !== 'false'
-// and before context/api-contract.md & the live backend exist.
-// Never treat mock data as a working backend integration.
+/**
+ * In-memory mock of Backend A, shaped exactly like `backend/shared/recipes.py`
+ * and `backend/functions/api/handler.py`.
+ *
+ * Active only while `VITE_USE_MOCK !== 'false'` and `VITE_DEMO !== 'true'`
+ * (see `getApiMode` in `client.ts`). It mirrors A2/A5 rules so mock mode can
+ * exercise the same UI states: statuses, versioning, templates, finalise and
+ * visibility gating, owner-only questions/audio, and permanent deletion.
+ */
 
 import {
   ApiError,
+  type AcceptedAudioContentType,
   type AnswerQuestionRequest,
   type CreateRecipeRequest,
-  type CreateRecipeResponse,
   type RecipeDetail,
+  type RecipeQuestion,
+  type RecipeStatus,
+  type RecipeStep,
   type RecipeSummary,
+  type RecipeUpload,
   type UpdateRecipeRequest,
 } from '../types/recipe';
+import { ACCEPTED_AUDIO_CONTENT_TYPES, MAX_AUDIO_FILE_SIZE_BYTES } from '../types/recipe';
 
-interface MockStoredRecipe {
+type MockRowStatus = RecipeStatus | 'DELETING';
+
+interface MockRow {
   ownerId: string;
-  detail: RecipeDetail;
+  recipeId: string;
+  title: string;
+  /** DELETING is hidden from every read, mirroring Backend A's delete tombstone. */
+  status: MockRowStatus;
+  visibility: 'private' | 'public';
+  version: number;
+  createdAt: string;
+  publishedAt?: string;
+  contentType: AcceptedAudioContentType;
+  fileSize: number;
+  ingredients?: string[];
+  highlights?: string[];
+  steps?: RecipeStep[];
+  questions?: RecipeQuestion[];
+  openQuestionCount: number;
+  errorCode?: string;
+  hasAudio: boolean;
   pollCount: number;
 }
 
-function createInitialMockRecipes(): MockStoredRecipe[] {
+function fixtureQuestions(): RecipeQuestion[] {
   return [
     {
-      ownerId: 'demo-user',
-      pollCount: 0,
-      detail: {
-        id: 'mock-dal-tadka',
-        title: "Nani's Yellow Dal Tadka",
-        createdAt: '2026-12-18T10:15:00Z',
-        updatedAt: '2026-12-18T10:22:00Z',
-        status: 'needs_review',
-        isPublic: false,
-        authorName: 'Demo Cook',
-        isOwner: true,
-        audioUrl: 'mock://audio/dal-tadka.m4a',
-        ingredients: [
-          { id: 'ing-1', name: 'Toor dal (split pigeon peas)', quantity: '1 cup' },
-          { id: 'ing-2', name: 'Turmeric powder', quantity: '1/2 tsp' },
-          { id: 'ing-3', name: 'Ghee', quantity: '2 tbsp', uncertain: true },
-          { id: 'ing-4', name: 'Cumin seeds', quantity: '1 tsp' },
-          { id: 'ing-5', name: 'Garlic cloves, sliced', quantity: '4 cloves' },
-          { id: 'ing-6', name: 'Salt', quantity: 'to taste', uncertain: true },
-        ],
-        steps: [
-          {
-            id: 'step-1',
-            order: 1,
-            text: 'Rinse the toor dal twice and soak it briefly before adding to the pressure cooker with water and turmeric.',
-            startSec: 4,
-          },
-          {
-            id: 'step-2',
-            order: 2,
-            text: 'Pressure cook until soft and creamy, then gently mash with the back of a ladle.',
-            startSec: 28,
-            uncertain: true,
-          },
-          {
-            id: 'step-3',
-            order: 3,
-            text: 'Heat ghee in a small tadka pan, splutter cumin seeds, then fry sliced garlic until golden.',
-            startSec: 65,
-          },
-          {
-            id: 'step-4',
-            order: 4,
-            text: 'Pour the hot tadka over the dal and cover immediately for two minutes so the aroma settles in.',
-            startSec: 94,
-          },
-        ],
-        notes: [
-          {
-            id: 'note-1',
-            kind: 'warning',
-            text: 'Do not let the garlic turn dark brown or the tadka will taste bitter.',
-          },
-          {
-            id: 'note-2',
-            kind: 'tip',
-            text: 'Add a splash of warm water if the dal thickens while resting.',
-          },
-        ],
-        questions: [
-          {
-            id: 'q-1',
-            targetId: 'ing-3',
-            targetType: 'ingredient',
-            prompt: 'How much ghee was used for the tadka — was it 2 tbsp or 3 tbsp?',
-            status: 'open',
-          },
-          {
-            id: 'q-2',
-            targetId: 'step-2',
-            targetType: 'step',
-            prompt: 'How many whistles did you cook the dal for on medium heat?',
-            status: 'open',
-          },
-        ],
-      },
-    },
-    {
-      ownerId: 'demo-user',
-      pollCount: 0,
-      detail: {
-        id: 'mock-masala-chai',
-        title: 'Ginger Cardamom Masala Chai',
-        createdAt: '2026-12-17T08:00:00Z',
-        updatedAt: '2026-12-17T08:15:00Z',
-        status: 'finalised',
-        isPublic: true,
-        authorName: 'Demo Cook',
-        isOwner: true,
-        audioUrl: 'mock://audio/masala-chai.mp3',
-        ingredients: [
-          { id: 'ing-c1', name: 'Water', quantity: '1 cup' },
-          { id: 'ing-c2', name: 'Whole milk', quantity: '1 cup' },
-          { id: 'ing-c3', name: 'Assam tea leaves', quantity: '2 tsp' },
-          { id: 'ing-c4', name: 'Fresh ginger, crushed', quantity: '1 inch piece' },
-          { id: 'ing-c5', name: 'Green cardamom pods', quantity: '2 pods' },
-        ],
-        steps: [
-          {
-            id: 'step-c1',
-            order: 1,
-            text: 'Boil water with crushed ginger and cardamom pods for 2 minutes.',
-            startSec: 5,
-          },
-          {
-            id: 'step-c2',
-            order: 2,
-            text: 'Add tea leaves and simmer until fragrant and amber-brown.',
-            startSec: 22,
-          },
-          {
-            id: 'step-c3',
-            order: 3,
-            text: 'Pour in milk, bring to a rolling boil twice, then strain into cups.',
-            startSec: 47,
-          },
-        ],
-        notes: [
-          {
-            id: 'note-c1',
-            kind: 'tip',
-            text: 'Crush the ginger right before boiling so the spice stays bright.',
-          },
-        ],
-        questions: [],
-      },
-    },
-    {
-      ownerId: 'other-user-meera',
-      pollCount: 0,
-      detail: {
-        id: 'mock-public-poha',
-        title: 'Quick Kanda Poha',
-        createdAt: '2026-12-19T07:30:00Z',
-        updatedAt: '2026-12-19T07:45:00Z',
-        status: 'finalised',
-        isPublic: true,
-        authorName: 'Meera Kulkarni',
-        isOwner: false,
-        ingredients: [
-          { id: 'ing-p1', name: 'Thick flattened rice (poha)', quantity: '2 cups' },
-          { id: 'ing-p2', name: 'Onion, finely chopped', quantity: '1 medium' },
-          { id: 'ing-p3', name: 'Peanuts', quantity: '1/4 cup' },
-          { id: 'ing-p4', name: 'Mustard seeds', quantity: '1 tsp' },
-          { id: 'ing-p5', name: 'Curry leaves', quantity: '8-10 leaves' },
-        ],
-        steps: [
-          {
-            id: 'step-p1',
-            order: 1,
-            text: 'Rinse poha in a colander and let it drain until soft but not mushy.',
-            startSec: 6,
-          },
-          {
-            id: 'step-p2',
-            order: 2,
-            text: 'Roast peanuts in oil, set aside, then temper mustard seeds, curry leaves, and onions.',
-            startSec: 34,
-          },
-          {
-            id: 'step-p3',
-            order: 3,
-            text: 'Fold in the drained poha with turmeric and salt, cover briefly, and top with peanuts and lemon juice.',
-            startSec: 70,
-          },
-        ],
-        notes: [
-          {
-            id: 'note-p1',
-            kind: 'tip',
-            text: 'Finish with fresh coriander and grated coconut if you have them on hand.',
-          },
-        ],
-        questions: [],
-      },
-    },
-    {
-      ownerId: 'other-user-arjun',
-      pollCount: 0,
-      detail: {
-        id: 'mock-public-rasam',
-        title: 'Pepper Tomato Rasam',
-        createdAt: '2026-12-16T18:10:00Z',
-        updatedAt: '2026-12-16T18:25:00Z',
-        status: 'finalised',
-        isPublic: true,
-        authorName: 'Arjun Nair',
-        isOwner: false,
-        ingredients: [
-          { id: 'ing-r1', name: 'Ripe tomatoes', quantity: '2 medium' },
-          { id: 'ing-r2', name: 'Black peppercorns', quantity: '1 tsp' },
-          { id: 'ing-r3', name: 'Tamarind water', quantity: '1/2 cup' },
-          { id: 'ing-r4', name: 'Garlic cloves', quantity: '3 cloves' },
-        ],
-        steps: [
-          {
-            id: 'step-r1',
-            order: 1,
-            text: 'Coarsely crush pepper, cumin, and garlic together.',
-            startSec: 8,
-          },
-          {
-            id: 'step-r2',
-            order: 2,
-            text: 'Simmer mashed tomatoes with tamarind water and turmeric until the raw aroma fades.',
-            startSec: 32,
-          },
-          {
-            id: 'step-r3',
-            order: 3,
-            text: 'Turn off heat just as the rasam begins to froth and add ghee tadka.',
-            startSec: 68,
-          },
-        ],
-        notes: [
-          {
-            id: 'note-r1',
-            kind: 'warning',
-            text: 'Do not boil hard after it turns frothy or the aroma escapes.',
-          },
-        ],
-        questions: [],
-      },
+      questionId: 'ghee',
+      stepId: 'roast',
+      prompt: 'How much ghee did you use?',
+      template: 'Cook the grated carrots with {answer} of ghee.',
+      status: 'OPEN',
     },
   ];
 }
 
-let store: MockStoredRecipe[] = createInitialMockRecipes();
+function createInitialRows(): MockRow[] {
+  return [
+    {
+      ownerId: 'demo-user',
+      recipeId: 'rec-halwa-needs-input',
+      title: 'Gajar ka halwa',
+      status: 'NEEDS_INPUT',
+      visibility: 'private',
+      version: 4,
+      createdAt: '2026-12-18T10:15:00Z',
+      contentType: 'audio/mpeg',
+      fileSize: 1024,
+      ingredients: ['Grated carrots', 'Ghee', 'Milk'],
+      highlights: ['Look for the water to evaporate before adding milk.'],
+      steps: [
+        { id: 'roast', text: 'Cook the grated carrots with a little ghee.', uncertain: true },
+        {
+          id: 'milk',
+          text: 'When the carrots soften and the pan has no watery puddles, add milk.',
+          uncertain: false,
+        },
+      ],
+      questions: fixtureQuestions(),
+      openQuestionCount: 1,
+      hasAudio: true,
+      pollCount: 0,
+    },
+    {
+      ownerId: 'demo-user',
+      recipeId: 'rec-chai-ready',
+      title: 'Ginger Cardamom Masala Chai',
+      status: 'READY',
+      visibility: 'private',
+      version: 5,
+      createdAt: '2026-12-17T08:00:00Z',
+      contentType: 'audio/mp4',
+      fileSize: 2048,
+      ingredients: ['Water', 'Whole milk', 'Assam tea leaves', 'Crushed ginger', 'Cardamom pods'],
+      highlights: ['Crush the ginger right before boiling so the spice stays bright.'],
+      steps: [
+        { id: 'c1', text: 'Boil water with crushed ginger and cardamom pods for 2 minutes.', uncertain: false },
+        { id: 'c2', text: 'Add tea leaves and simmer until fragrant and amber-brown.', uncertain: false },
+        { id: 'c3', text: 'Pour in milk, bring to a rolling boil twice, then strain into cups.', uncertain: false },
+      ],
+      questions: [],
+      openQuestionCount: 0,
+      hasAudio: true,
+      pollCount: 0,
+    },
+    {
+      ownerId: 'demo-user',
+      recipeId: 'rec-dal-finalised',
+      title: "Nani's Yellow Dal Tadka",
+      status: 'FINALISED',
+      visibility: 'public',
+      version: 7,
+      createdAt: '2026-12-16T10:15:00Z',
+      publishedAt: '2026-12-19T09:00:00Z',
+      contentType: 'audio/mpeg',
+      fileSize: 3072,
+      ingredients: ['Toor dal', 'Turmeric powder', 'Ghee', 'Cumin seeds', 'Garlic cloves', 'Salt'],
+      highlights: ['Do not let the garlic turn dark brown or the tadka will taste bitter.'],
+      steps: [
+        { id: 'step-1', text: 'Rinse the toor dal twice and soak it briefly.', uncertain: false },
+        { id: 'step-2', text: 'Pressure cook until soft and creamy, then mash gently.', uncertain: false },
+        { id: 'step-3', text: 'Heat ghee, splutter cumin seeds, and fry sliced garlic until golden.', uncertain: false },
+      ],
+      questions: [],
+      openQuestionCount: 0,
+      hasAudio: true,
+      pollCount: 0,
+    },
+    {
+      ownerId: 'other-user-meera',
+      recipeId: 'rec-poha-public',
+      title: 'Quick Kanda Poha',
+      status: 'FINALISED',
+      visibility: 'public',
+      version: 3,
+      createdAt: '2026-12-19T07:30:00Z',
+      publishedAt: '2026-12-19T07:45:00Z',
+      contentType: 'audio/webm',
+      fileSize: 4096,
+      ingredients: ['Thick flattened rice (poha)', 'Onion, finely chopped', 'Peanuts', 'Mustard seeds'],
+      highlights: ['Finish with fresh coriander and grated coconut if you have them on hand.'],
+      steps: [
+        { id: 'p1', text: 'Rinse poha in a colander and let it drain until soft but not mushy.', uncertain: false },
+        { id: 'p2', text: 'Roast peanuts in oil, set aside, then temper mustard seeds, curry leaves, and onions.', uncertain: false },
+        { id: 'p3', text: 'Fold in the drained poha with turmeric and salt, then top with peanuts.', uncertain: false },
+      ],
+      questions: [],
+      openQuestionCount: 0,
+      hasAudio: true,
+      pollCount: 0,
+    },
+    {
+      ownerId: 'other-user-arjun',
+      recipeId: 'rec-rasam-public',
+      title: 'Pepper Tomato Rasam',
+      status: 'FINALISED',
+      visibility: 'public',
+      version: 2,
+      createdAt: '2026-12-16T18:10:00Z',
+      publishedAt: '2026-12-16T18:25:00Z',
+      contentType: 'audio/wav',
+      fileSize: 5120,
+      ingredients: ['Ripe tomatoes', 'Black peppercorns', 'Tamarind water', 'Garlic cloves'],
+      highlights: ['Do not boil hard after it turns frothy or the aroma escapes.'],
+      steps: [
+        { id: 'r1', text: 'Coarsely crush pepper, cumin, and garlic together.', uncertain: false },
+        { id: 'r2', text: 'Simmer mashed tomatoes with tamarind water and turmeric.', uncertain: false },
+        { id: 'r3', text: 'Turn off heat just as the rasam begins to froth and add ghee tadka.', uncertain: false },
+      ],
+      questions: [],
+      openQuestionCount: 0,
+      hasAudio: true,
+      pollCount: 0,
+    },
+  ];
+}
 
-/** Resets mock store state (useful in tests). */
+let rows: MockRow[] = createInitialRows();
+
 export function resetMockStore(): void {
-  store = createInitialMockRecipes();
+  rows = createInitialRows();
 }
 
-function toSummary(detail: RecipeDetail): RecipeSummary {
-  return {
-    id: detail.id,
-    title: detail.title,
-    createdAt: detail.createdAt,
-    updatedAt: detail.updatedAt,
-    status: detail.status,
-    isPublic: detail.isPublic,
-    authorName: detail.authorName,
-  };
+function nowIso(): string {
+  return new Date().toISOString();
 }
 
-function cloneDetail(entry: MockStoredRecipe, viewerId: string): RecipeDetail {
-  const isOwner = entry.ownerId === viewerId;
-  return {
-    ...entry.detail,
+function problem(code: string, status = 422): never {
+  throw new ApiError(status, code, code);
+}
+
+function requireCondition(condition: unknown, code = 'INVALID_INPUT', status = 422): asserts condition {
+  if (!condition) problem(code, status);
+}
+
+function findRow(recipeId: string): MockRow | undefined {
+  return rows.find((row) => row.recipeId === recipeId);
+}
+
+function authorize(row: MockRow | undefined, viewerId: string, write = false): MockRow {
+  requireCondition(row && row.status !== 'DELETING', 'RECIPE_NOT_FOUND', 404);
+  if (row.ownerId !== viewerId) {
+    requireCondition(row.visibility === 'public', 'RECIPE_NOT_FOUND', 404);
+    requireCondition(!write, 'ACCESS_DENIED', 403);
+  }
+  return row;
+}
+
+function view(row: MockRow, viewerId: string, summary = false): RecipeDetail {
+  const isOwner = row.ownerId === viewerId;
+  const base: RecipeSummary = {
+    recipeId: row.recipeId,
+    title: row.title,
+    status: row.status as RecipeStatus,
+    visibility: row.visibility,
+    version: row.version,
+    createdAt: row.createdAt,
+    ...(row.publishedAt ? { publishedAt: row.publishedAt } : {}),
     isOwner,
-    // Enforce owner-only rule: never expose original recording to non-owners
-    audioUrl: isOwner ? entry.detail.audioUrl : undefined,
-    ingredients: entry.detail.ingredients.map((item) => ({ ...item })),
-    steps: entry.detail.steps.map((step) => ({ ...step })),
-    notes: entry.detail.notes.map((note) => ({ ...note })),
-    questions: isOwner ? entry.detail.questions.map((q) => ({ ...q })) : [],
+  };
+  const detail: RecipeDetail = summary
+    ? { ...base }
+    : {
+        ...base,
+        ingredients: row.ingredients ? [...row.ingredients] : undefined,
+        highlights: row.highlights ? [...row.highlights] : undefined,
+        steps: row.steps ? row.steps.map((step) => ({ ...step })) : undefined,
+      };
+  if (isOwner) {
+    detail.openQuestionCount = row.openQuestionCount;
+    if (row.errorCode) detail.errorCode = row.errorCode;
+    if (!summary) {
+      detail.questions = row.questions ? row.questions.map((q) => ({ ...q })) : [];
+    }
+  }
+  return detail;
+}
+
+/** Mirrors A4 finishing a job on later polls: PROCESSING becomes NEEDS_INPUT. */
+function advanceProcessing(row: MockRow): void {
+  if (row.status !== 'PROCESSING') return;
+  row.pollCount += 1;
+  if (row.pollCount < 2) return;
+  row.status = 'NEEDS_INPUT';
+  row.ingredients = ['Main ingredient', 'Ghee'];
+  row.highlights = ['Wait for the water to evaporate before adding the next ingredient.'];
+  row.steps = [
+    { id: 's1', text: 'Heat the pan and add the main ingredient.', uncertain: true },
+    { id: 's2', text: 'Cook until the raw aroma disappears.', uncertain: false },
+  ];
+  row.questions = [
+    {
+      questionId: 'q1',
+      stepId: 's1',
+      prompt: 'How much of the main ingredient did you use?',
+      template: 'Heat the pan and add {answer} of the main ingredient.',
+      status: 'OPEN',
+    },
+  ];
+  row.openQuestionCount = 1;
+}
+
+function uploadView(row: MockRow, viewerId: string): RecipeUpload {
+  return {
+    ...view(row, viewerId, false),
+    uploadMethod: 'PUT',
+    uploadUrl: `mock://upload/${row.recipeId}`,
+    requiredHeaders: { 'Content-Type': row.contentType },
   };
 }
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function requireVersion(row: MockRow, version: unknown): void {
+  requireCondition(typeof version === 'number' && version === row.version, 'VERSION_CONFLICT', 409);
+}
+
+function readText(value: unknown, limit: number): string {
+  requireCondition(typeof value === 'string');
+  const trimmed = value.trim();
+  requireCondition(trimmed.length > 0 && trimmed.length <= limit);
+  return trimmed;
+}
+
+function readTextList(value: unknown): string[] {
+  requireCondition(Array.isArray(value) && value.length <= 50);
+  return value.map((entry) => readText(entry, 500));
 }
 
 export async function mockListMyRecipes(viewerId: string): Promise<RecipeSummary[]> {
-  await delay(120);
-  // Advance any mock processing recipes after 2 polls so auto-refresh can be demonstrated
-  for (const entry of store) {
-    if (entry.ownerId === viewerId && entry.detail.status === 'processing') {
-      entry.pollCount += 1;
-      if (entry.pollCount >= 2) {
-        entry.detail.status = 'needs_review';
-        entry.detail.updatedAt = new Date().toISOString();
-      }
-    }
-  }
-  return store
-    .filter((entry) => entry.ownerId === viewerId)
-    .sort((a, b) => b.detail.createdAt.localeCompare(a.detail.createdAt))
-    .map((entry) => toSummary(entry.detail));
+  rows.filter((row) => row.ownerId === viewerId && row.status !== 'DELETING').forEach(advanceProcessing);
+  return rows
+    .filter((row) => row.ownerId === viewerId && row.status !== 'DELETING')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((row) => view(row, viewerId, true) as RecipeSummary);
 }
 
-export async function mockListPublicRecipes(): Promise<RecipeSummary[]> {
-  await delay(120);
-  return store
-    .filter((entry) => entry.detail.isPublic)
-    .sort((a, b) => b.detail.createdAt.localeCompare(a.detail.createdAt))
-    .map((entry) => toSummary(entry.detail));
+export async function mockListPublicRecipes(viewerId: string): Promise<RecipeSummary[]> {
+  return rows
+    .filter((row) => row.visibility === 'public' && row.status !== 'DELETING')
+    .sort((a, b) => (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt))
+    .map((row) => view(row, viewerId, true) as RecipeSummary);
 }
 
 export async function mockGetRecipe(recipeId: string, viewerId: string): Promise<RecipeDetail> {
-  await delay(100);
-  const entry = store.find((item) => item.detail.id === recipeId);
-  if (!entry) {
-    throw new ApiError(404, 'NOT_FOUND', 'Recipe not found.');
-  }
-  const isOwner = entry.ownerId === viewerId;
-  if (!isOwner && !entry.detail.isPublic) {
-    throw new ApiError(403, 'FORBIDDEN', 'You do not have permission to view this recipe.');
-  }
-  return cloneDetail(entry, viewerId);
+  const row = authorize(findRow(recipeId), viewerId, false);
+  if (row.ownerId === viewerId) advanceProcessing(row);
+  return view(row, viewerId, false);
 }
 
 export async function mockCreateRecipeUpload(
   input: CreateRecipeRequest,
   viewerId: string,
-  viewerName: string,
-): Promise<CreateRecipeResponse> {
-  await delay(120);
-  const trimmedTitle = input.title.trim();
-  if (!trimmedTitle) {
-    throw new ApiError(400, 'VALIDATION_ERROR', 'Recipe title is required.');
-  }
-  const now = new Date().toISOString();
-  const recipeId = `mock-${Date.now()}`;
-  const detail: RecipeDetail = {
-    id: recipeId,
-    title: trimmedTitle,
-    createdAt: now,
-    updatedAt: now,
-    status: 'processing',
-    isPublic: false,
-    authorName: viewerName,
-    isOwner: true,
-    audioUrl: `mock://audio/${recipeId}-${input.fileName}`,
-    ingredients: [
-      { id: `${recipeId}-ing-1`, name: 'Ingredient (from recording)', quantity: 'about 1 cup', uncertain: true },
-    ],
-    steps: [
-      {
-        id: `${recipeId}-step-1`,
-        order: 1,
-        text: 'Mock draft generated from uploaded audio. Replace mockAdapter once backend is connected.',
-        startSec: 0,
-        uncertain: true,
-      },
-    ],
-    notes: [],
-    questions: [
-      {
-        id: `${recipeId}-q-1`,
-        targetId: `${recipeId}-ing-1`,
-        targetType: 'ingredient',
-        prompt: 'What is the exact measurement for the main ingredient?',
-        status: 'open',
-      },
-    ],
+): Promise<RecipeUpload> {
+  requireCondition(
+    ACCEPTED_AUDIO_CONTENT_TYPES.includes(input.contentType as AcceptedAudioContentType),
+    'INVALID_FILE_TYPE',
+    415,
+  );
+  requireCondition(
+    typeof input.fileSize === 'number' &&
+      Number.isInteger(input.fileSize) &&
+      input.fileSize > 0,
+  );
+  requireCondition(input.fileSize <= MAX_AUDIO_FILE_SIZE_BYTES, 'FILE_TOO_LARGE', 413);
+  const title = input.title === undefined ? 'Untitled recipe' : readText(input.title, 120);
+
+  const row: MockRow = {
+    ownerId: viewerId,
+    recipeId: `mock-${Date.now().toString(16)}-${rows.length}`,
+    title,
+    status: 'AWAITING_UPLOAD',
+    visibility: 'private',
+    version: 1,
+    createdAt: nowIso(),
+    contentType: input.contentType as AcceptedAudioContentType,
+    fileSize: input.fileSize,
+    openQuestionCount: 0,
+    hasAudio: false,
+    pollCount: 0,
   };
-  store.unshift({ ownerId: viewerId, detail, pollCount: 0 });
-  return {
-    recipeId,
-    uploadUrl: `mock://upload/${recipeId}`,
-    status: 'processing',
-    recipe: toSummary(detail),
-  };
+  rows.unshift(row);
+  return uploadView(row, viewerId);
 }
 
-export async function mockUploadAudioToUrl(
+export async function mockRenewUploadUrl(recipeId: string, viewerId: string): Promise<RecipeUpload> {
+  const row = authorize(findRow(recipeId), viewerId, true);
+  requireCondition(row.status === 'AWAITING_UPLOAD', 'INVALID_STATE', 409);
+  return uploadView(row, viewerId);
+}
+
+export async function mockUploadAudio(
+  upload: RecipeUpload,
+  file: File,
+  viewerId: string,
   onProgress?: (percent: number) => void,
 ): Promise<void> {
-  const steps = [20, 45, 70, 90, 100];
-  for (const percent of steps) {
-    await delay(120);
+  const row = authorize(findRow(upload.recipeId), viewerId, true);
+  requireCondition(row.status === 'AWAITING_UPLOAD', 'INVALID_STATE', 409);
+  requireCondition(file.size === row.fileSize, 'INVALID_UPLOAD');
+  row.hasAudio = true;
+  row.status = 'PROCESSING';
+  row.pollCount = 0;
+  for (const percent of [25, 50, 75, 100]) {
     onProgress?.(percent);
   }
+}
+
+export async function mockGetPlaybackUrl(recipeId: string, viewerId: string): Promise<string> {
+  const row = authorize(findRow(recipeId), viewerId, true);
+  requireCondition(row.status !== 'AWAITING_UPLOAD' && row.hasAudio, 'AUDIO_NOT_READY', 409);
+  return `mock://audio/${row.recipeId}.${row.contentType.split('/')[1]}`;
 }
 
 export async function mockAnswerQuestion(
@@ -393,62 +380,37 @@ export async function mockAnswerQuestion(
   payload: AnswerQuestionRequest,
   viewerId: string,
 ): Promise<RecipeDetail> {
-  await delay(100);
-  const entry = store.find((item) => item.detail.id === recipeId);
-  if (!entry) {
-    throw new ApiError(404, 'NOT_FOUND', 'Recipe not found.');
-  }
-  if (entry.ownerId !== viewerId) {
-    throw new ApiError(403, 'FORBIDDEN', 'Only the recipe owner can answer questions.');
-  }
-  const question = entry.detail.questions.find((q) => q.id === payload.questionId);
-  if (!question) {
-    throw new ApiError(404, 'QUESTION_NOT_FOUND', 'Question not found.');
-  }
-  if (question.status !== 'open') {
-    throw new ApiError(409, 'ALREADY_ANSWERED', 'This question has already been answered.');
-  }
+  const row = authorize(findRow(recipeId), viewerId, true);
+  requireVersion(row, payload.version);
+  const question = row.questions?.find((q) => q.questionId === payload.questionId);
+  requireCondition(question, 'QUESTION_NOT_FOUND', 404);
+  requireCondition(question.status === 'OPEN', 'QUESTION_ALREADY_RESOLVED', 409);
+  requireCondition(row.status === 'NEEDS_INPUT', 'INVALID_STATE', 409);
+  const step = row.steps?.find((s) => s.id === question.stepId);
+  requireCondition(step, 'INVALID_STATE', 409);
 
-  if (payload.skipped) {
-    question.status = 'skipped';
+  if (payload.action === 'skip') {
+    requireCondition(
+      payload.answer === undefined || payload.answer === null || typeof payload.answer === 'string',
+    );
+    question.status = 'SKIPPED';
+    step.uncertain = true;
   } else {
-    const trimmed = payload.answer?.trim() ?? '';
-    if (!trimmed) {
-      throw new ApiError(400, 'VALIDATION_ERROR', 'Please enter an answer or choose Not sure.');
-    }
-    question.status = 'answered';
-    question.answer = trimmed;
+    requireCondition(payload.action === 'answer');
+    const value = readText(payload.answer, 160);
+    question.status = 'ANSWERED';
+    question.answer = value;
+    step.text = question.template.replace('{answer}', value);
+    step.uncertain = false;
   }
 
-  // Clear uncertainty highlight on the targeted item
-  if (question.targetType === 'ingredient') {
-    const ing = entry.detail.ingredients.find((item) => item.id === question.targetId);
-    if (ing) {
-      ing.uncertain = false;
-      if (question.answer) {
-        ing.quantity = `${ing.quantity} (${question.answer})`;
-      }
-    }
-  } else if (question.targetType === 'step') {
-    const step = entry.detail.steps.find((item) => item.id === question.targetId);
-    if (step) {
-      step.uncertain = false;
-      if (question.answer) {
-        step.text = `${step.text} (${question.answer})`;
-      }
-    }
-  } else if (question.targetType === 'note') {
-    const note = entry.detail.notes.find((item) => item.id === question.targetId);
-    if (note) {
-      note.uncertain = false;
-      if (question.answer) {
-        note.text = `${note.text} (${question.answer})`;
-      }
-    }
+  row.openQuestionCount -= 1;
+  if (row.openQuestionCount <= 0) {
+    row.openQuestionCount = 0;
+    row.status = 'READY';
   }
-
-  entry.detail.updatedAt = new Date().toISOString();
-  return cloneDetail(entry, viewerId);
+  row.version += 1;
+  return view(row, viewerId, false);
 }
 
 export async function mockUpdateRecipe(
@@ -456,55 +418,60 @@ export async function mockUpdateRecipe(
   payload: UpdateRecipeRequest,
   viewerId: string,
 ): Promise<RecipeDetail> {
-  await delay(100);
-  const entry = store.find((item) => item.detail.id === recipeId);
-  if (!entry) {
-    throw new ApiError(404, 'NOT_FOUND', 'Recipe not found.');
-  }
-  if (entry.ownerId !== viewerId) {
-    throw new ApiError(403, 'FORBIDDEN', 'Only the recipe owner can edit this recipe.');
-  }
+  const row = authorize(findRow(recipeId), viewerId, true);
+  requireVersion(row, payload.version);
 
-  if (payload.title !== undefined) {
-    const trimmed = payload.title.trim();
-    if (!trimmed) {
-      throw new ApiError(400, 'VALIDATION_ERROR', 'Recipe title cannot be empty.');
+  const fields = new Set(
+    Object.keys(payload).filter((key) => key !== 'version' && payload[key as keyof UpdateRecipeRequest] !== undefined),
+  );
+
+  if (fields.size === 1 && fields.has('visibility')) {
+    requireCondition(row.status === 'FINALISED', 'INVALID_STATE', 409);
+    requireCondition(payload.visibility === 'private' || payload.visibility === 'public');
+    row.visibility = payload.visibility;
+    if (payload.visibility === 'public') {
+      row.publishedAt = row.publishedAt ?? nowIso();
+    } else {
+      delete row.publishedAt;
     }
-    entry.detail.title = trimmed;
-  }
-  if (payload.ingredients) {
-    entry.detail.ingredients = payload.ingredients.map((item) => ({ ...item }));
-  }
-  if (payload.steps) {
-    entry.detail.steps = payload.steps.map((step) => ({ ...step }));
-  }
-  if (payload.notes) {
-    entry.detail.notes = payload.notes.map((note) => ({ ...note }));
-  }
-  if (payload.isPublic !== undefined) {
-    entry.detail.isPublic = payload.isPublic;
-  }
-  if (payload.finalise) {
-    entry.detail.status = 'finalised';
-  }
-  if (payload.retry) {
-    entry.detail.status = 'processing';
-    entry.detail.errorReason = undefined;
-    entry.pollCount = 0;
+  } else if (fields.size === 1 && fields.has('finalise') && payload.finalise === true) {
+    requireCondition(row.status === 'READY', 'INVALID_STATE', 409);
+    row.status = 'FINALISED';
+  } else {
+    requireCondition(row.status === 'READY' || row.status === 'FINALISED', 'INVALID_STATE', 409);
+    requireCondition(
+      fields.size > 0 &&
+        [...fields].every((key) =>
+          ['title', 'ingredients', 'highlights', 'steps'].includes(key),
+        ),
+      'INVALID_INPUT',
+      422,
+    );
+    if (payload.title !== undefined) row.title = readText(payload.title, 120);
+    if (payload.ingredients !== undefined) row.ingredients = readTextList(payload.ingredients);
+    if (payload.highlights !== undefined) row.highlights = readTextList(payload.highlights);
+    if (payload.steps !== undefined) {
+      requireCondition(payload.steps && typeof payload.steps === 'object' && !Array.isArray(payload.steps));
+      const ids = Object.keys(payload.steps);
+      requireCondition(ids.length > 0 && ids.every((id) => row.steps?.some((s) => s.id === id)));
+      for (const step of row.steps ?? []) {
+        if (ids.includes(step.id)) {
+          step.text = readText(payload.steps[step.id], 500);
+        }
+      }
+    }
+    row.status = 'READY';
+    row.visibility = 'private';
+    delete row.publishedAt;
   }
 
-  entry.detail.updatedAt = new Date().toISOString();
-  return cloneDetail(entry, viewerId);
+  row.version += 1;
+  return view(row, viewerId, false);
 }
 
 export async function mockDeleteRecipe(recipeId: string, viewerId: string): Promise<void> {
-  await delay(100);
-  const index = store.findIndex((item) => item.detail.id === recipeId);
-  if (index === -1) {
-    throw new ApiError(404, 'NOT_FOUND', 'Recipe not found.');
-  }
-  if (store[index].ownerId !== viewerId) {
-    throw new ApiError(403, 'FORBIDDEN', 'Only the recipe owner can delete this recipe.');
-  }
-  store.splice(index, 1);
+  const row = authorize(findRow(recipeId), viewerId, true);
+  row.status = 'DELETING';
+  row.visibility = 'private';
+  rows = rows.filter((item) => item !== row);
 }

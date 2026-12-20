@@ -2,7 +2,7 @@
 
 React + TypeScript + Vite web app for **Andaaz Se**, turning cooking audio recordings into clear, step-by-step written recipes.
 
-> **Mock mode notice:** `context/api-contract.md`, `context/recipe-schema.md`, and `backend/shared/responses.py` do not exist in this repo yet. The frontend therefore defaults to `VITE_USE_MOCK=true` and routes API calls to `src/api/mockAdapter.ts` (clearly marked `// MOCK` and flagged by an amber banner in the UI). Do not treat mock mode as a live backend connection.
+The frontend is integrated with **Backend A** (`backend/shared/recipes.py`, `backend/functions/api/handler.py`): camelCase recipe fields, uppercase statuses, `{"data": ...}` success envelopes, `{"error": {"code": "..."}}` errors, `204` delete responses, owner-only questions/audio, versioned PATCH, and direct-to-storage uploads.
 
 ## Prerequisites
 
@@ -11,25 +11,35 @@ React + TypeScript + Vite web app for **Andaaz Se**, turning cooking audio recor
 
 ## Installation
 
-From the repository root:
-
 ```bash
 cd frontend
 npm install
 ```
 
+## Modes
+
+The mode is chosen in this order (see `getApiMode()` in `src/api/client.ts` and `getAuthMode()` in `src/auth/authClient.ts`):
+
+| Mode | How to select | Auth | Backend |
+|---|---|---|---|
+| **Mock** (default) | No env, or `VITE_USE_MOCK` is anything other than `false`, and `VITE_DEMO` is not `true` | Local email/password + **Create an account** (mock session only, no server) | In-memory `src/api/mockAdapter.ts` mirroring Backend A rules (amber "Mock data mode" banner) |
+| **Demo** | `VITE_DEMO=true` | Two buttons: **Continue as Demo Cook A** (`demo-a`) and **Continue as Demo Cook B** (`demo-b`); no password, no sign-up | Local Flask demo backend at `http://127.0.0.1:5000` (override with `VITE_API_BASE_URL`) |
+| **AWS / Cognito** | `VITE_USE_MOCK=false` and `VITE_DEMO` is not `true` | Amazon Cognito with `VITE_COGNITO_CLIENT_ID` (region defaults to `ap-south-1`), AccessToken Bearer, refresh, `NEW_PASSWORD_REQUIRED`; no self sign-up | Deployed Backend A via `VITE_API_BASE_URL` |
+
 ## Environment Variables
 
-Copy `.env.example` to `.env.local` if you want to override defaults. Never commit `.env.local`, secrets, API keys, or tokens.
+Copy `.env.example` to `.env.local` for local overrides. Never commit `.env.local`, secrets, tokens, or private keys.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_USE_MOCK` | `true` | Keep `true` while backend contracts/API are unavailable. Set `false` to call the real API. |
-| `VITE_API_BASE_URL` | *(empty)* | Base URL of the Flask/API Gateway backend (used when `VITE_USE_MOCK=false`). |
-| `VITE_COGNITO_REGION` | *(empty)* | AWS region for Amazon Cognito (optional while mock auth is enabled). |
-| `VITE_COGNITO_USER_POOL_ID` | *(empty)* | Cognito User Pool ID. |
-| `VITE_COGNITO_CLIENT_ID` | *(empty)* | Cognito App Client ID. |
-| `VITE_POLL_INTERVAL_MS` | `4000` | Polling interval (ms) for recipes in `uploading` or `processing` status. |
+| `VITE_DEMO` | *(empty)* | `true` selects demo mode against the local Flask backend and shows the demo account buttons. |
+| `VITE_USE_MOCK` | `true` | `false` selects AWS/Cognito mode. Any other value keeps mock mode (unless `VITE_DEMO=true`). |
+| `VITE_API_BASE_URL` | *(empty)* | Backend base URL. Required for AWS mode; optional for demo mode (defaults to `http://127.0.0.1:5000`). |
+| `VITE_COGNITO_REGION` | `ap-south-1` | Cognito region used to build `https://cognito-idp.<region>.amazonaws.com/`. |
+| `VITE_COGNITO_CLIENT_ID` | *(empty)* | Public Cognito app client ID for sign-in, refresh, and new-password challenge calls. |
+| `VITE_POLL_INTERVAL_MS` | `4000` | Polling interval (ms) while recipes are `AWAITING_UPLOAD` or `PROCESSING`. Polling pauses on hidden tabs. |
+
+No AWS secret keys or private credentials belong in frontend env vars.
 
 ## Running Locally
 
@@ -38,11 +48,38 @@ cd frontend
 npm run dev
 ```
 
-Open the local URL shown by Vite (default `http://localhost:5173`).
+Open the URL Vite prints (default `http://localhost:5173`).
 
-In mock auth mode (when Cognito env vars are empty):
-- Sign in with any valid email (pre-filled with `demo@andaazse.app`) and any password of **6+ characters**.
-- You'll start with seeded sample recipes (`Nani's Yellow Dal Tadka` in `Needs review` with 2 open questions, `Ginger Cardamom Masala Chai` in `Finalised`, plus 2 read-only public recipes under **Other recipes**).
+### Default mock mode
+
+- Sign in with any valid email (pre-filled with `demo@andaazse.app`) and any password of **6+ characters**, or use **Create an account**.
+- Seeded sample data includes owned recipes in `NEEDS_INPUT`, `READY`, and `FINALISED` states plus public recipes from another cook under **Other recipes**.
+
+### Local Backend A demo (`VITE_DEMO=true`)
+
+1. Start Backend A's local Flask demo server on `http://127.0.0.1:5000`.
+2. Set `VITE_DEMO=true` in `.env.local` and restart `npm run dev`.
+3. Use **Demo Cook B** to check access against recipes owned by another account (private recipes from another owner appear as not found; public ones open read-only).
+4. Uploads create a record with `POST /recipes`, PUT bytes straight to the returned URL, then poll `GET /recipes/{id}` every 4 seconds until the status leaves `AWAITING_UPLOAD`/`PROCESSING`.
+5. Demo mode uses the demo token as `Authorization: Bearer demo-a` (or `demo-b`) for Flask requests and for the local upload URL (`/local/audio/...` on `http://127.0.0.1:5000`). The same token is **never** attached to S3 URLs.
+
+### AWS / Cognito mode (`VITE_USE_MOCK=false`)
+
+1. Set `VITE_API_BASE_URL`, `VITE_COGNITO_CLIENT_ID`, and optionally `VITE_COGNITO_REGION` in `.env.local` (or deployment config).
+2. Accounts are created by an administrator in the shared Cognito user pool; self sign-up is hidden in this mode.
+3. Sign in with the temporary password. If Cognito returns `NEW_PASSWORD_REQUIRED`, the app asks for a new password (minimum 8 characters, entered twice) before continuing.
+4. Access tokens are sent as `Authorization: Bearer <accessToken>`. A 401 triggers one refresh (`REFRESH_TOKEN_AUTH`) and one request retry; a failed refresh signs the user out.
+5. Upload URLs are S3 presigned `PUT` URLs: send exactly the backend's `requiredHeaders` (`Content-Type`, `If-None-Match: *`), never the API token.
+
+## What the Screens Support
+
+- **AppShell:** signed-out redirect, 3 tabs (**My recipes**, **Other recipes**, **Upload**), user name, sign out, mode banner, skip link, focus management.
+- **My recipes / Other recipes:** Backend A statuses with badges, `Private`/`Public` visibility pill, owner-only open-question count and safe error code, dates from `createdAt` (no invented author names, quantities, `updatedAt`, or audio timestamps), newest published first on Other recipes, loading/empty/error+retry, background polling with a retryable error notice.
+- **Upload:** optional title (≤ 120 chars), audio file validation (25 MiB max; MP3/M4A/MP4/WAV/WebM with alias normalization), XHR progress, pending-record reuse on direct-upload retry, `POST /recipes/{id}/upload-url` renewal when the upload link expires, refetch-and-open when the object already exists (412).
+- **Recipe page:** owner-only lazy playback (`GET /recipes/{id}/audio`: JSON `audioUrl` on AWS, raw bytes → revoked blob URL on demo), uncertain-step `Needs check` markers, owner-only questions panel, gated actions. No unsupported timestamp seek, step reorder/insert/delete, or public retry controls.
+- **Questions:** answer or **Not sure** (skip), live `{answer}` template preview, per-question validation (≤ 160 chars), error retry, and `VERSION_CONFLICT` handling that reloads the latest detail.
+- **Actions:** **Finalise** only on `READY` with `openQuestionCount === 0`; **Publish/Unpublish** only on `FINALISED`; **Edit** on `READY`/`FINALISED` (saving content on a `FINALISED` recipe resets it to private `READY`); **Delete** with confirmation dialog; **Share** (Web Share → clipboard → manual copy fallback) and **Print**.
+- **Editor:** title, string ingredient/highlight lists (add/remove), and text edits to existing steps by step `id` (no insert/delete/reorder).
 
 ## Scripts
 
@@ -50,15 +87,17 @@ In mock auth mode (when Cognito env vars are empty):
 |---|---|
 | `npm run dev` | Starts the Vite dev server |
 | `npm run typecheck` | Runs strict TypeScript checks (`tsc --noEmit`) |
-| `npm test` | Runs all Vitest unit and component tests once |
+| `npm test` | Runs the Vitest suite once |
 | `npm run test:watch` | Runs Vitest in watch mode |
-| `npm run build` | Type-checks and builds production bundle into `frontend/dist/` |
+| `npm run build` | Type-checks and builds the production bundle into `frontend/dist/` |
 | `npm run preview` | Serves the built `frontend/dist/` bundle locally |
 
-## Switching to the Live Backend (Phase 8 Checklist)
+## Verification
 
-1. Confirm `context/api-contract.md`, `context/recipe-schema.md`, and `backend/shared/responses.py` exist.
-2. Reconcile any field/status/error shape differences in `src/types/recipe.ts` and `src/api/client.ts`.
-3. Connect the Amazon Cognito SDK inside `src/auth/authClient.ts` only.
-4. Set `VITE_USE_MOCK=false`, `VITE_API_BASE_URL`, and the `VITE_COGNITO_*` vars in `.env.local` (or deployment config).
-5. Ensure S3 upload bucket CORS allows `PUT` from the frontend origin and S3 playback URLs are issued for owners only.
+Latest local results and coverage notes are in `frontend/TESTING_REPORT.md`; architecture and API details are in `frontend/TECHNICAL_DOCUMENTATION.md`.
+
+## Known Limitations
+
+- No automated browser E2E suite or physical-phone walkthrough is included; run one manual pass on a phone before a demo.
+- Demo audio playback returns raw bytes from `/recipes/{id}/audio`; S3 playback returns a signed URL at load time (reloading the recipe page requests a fresh link if it has expired).
+- `GET /recipes/{id}/audio` is owner-only and lazily loaded on request; signed URLs and API tokens are never logged or rendered as text.
