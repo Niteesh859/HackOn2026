@@ -126,7 +126,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-For the agent and evaluation suites, use **a separate Python 3.14 environment** as in CI.
+For the agent and evaluation suites, use **Python 3.14 on x86-64 Ubuntu** as in CI. The [pinned transliteration package](https://pypi.org/project/indic-transliteration/2.7.4/#files) ships a Linux wheel only. On Windows, use an x86-64 Ubuntu environment in WSL for these suites. The Flask demo does not require this package.
 
 ```bash
 python -m pip install -r agent/requirements.txt -r evals/requirements.txt pytest
