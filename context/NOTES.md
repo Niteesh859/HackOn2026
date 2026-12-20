@@ -124,16 +124,16 @@ Status: `not started | in progress | blocked | working | stable | off`
 - Open work: shared API hosting, alignment with Agent B on audio keys and callable signature
 
 ### agent/
-- **Does:** audio in, recipe file (with questions) out, once per recording. v0 design: `context/extraction-pipeline.md` (hear → prepare → extract → check, one model call).
-- **Exposes:** `agent.contracts.build_recipe_from_segments` (working); `build_recipe(AudioRef, recipe_id) -> PipelineResult` (planned); shapes in `agent/schema.py`, sample `tests/fixtures/recipe_file.json`.
-- **Needs:** Bedrock model id + Transcribe access (infra).
-- **Open:** see Open decisions (transcription owner, `apply_answer()`)
+- **Does:** audio in, recipe file v2 (with questions) out, once per recording: hear (Fish Audio ASR) → prepare → extract (one OpenRouter free-model call) → check. Design `context/extraction-pipeline.md`.
+- **Exposes:** `agent.contracts.build_recipe(AudioRef, recipe_id) -> PipelineResult`, `build_recipe_from_segments`; shapes `agent/schema.py`; sample `tests/fixtures/recipe_file.json`.
+- **Needs:** `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY` (env/secret); Lambda ~5 min timeout, 512 MB+ (infra/backend).
+- **Open:** backend wants `generate(recipeId, audioKey)` returning `tests/fixtures/sample-recipe.json`'s shape (`context/recipe-schema.md`, draft); adapter not written yet (Open decisions).
 
 ### evals/
-- **Does:** measures recipe quality (extraction) and transcription quality (hearing) by hand, on the 12-clip dataset v1 (`evals/dataset/`).
-- **Exposes:** `python -m evals.run` (extraction score table); `python -m evals.hearing.run --mode identify|multi` (term recall, evidence, speakers, confidence flags, timing).
-- **Needs:** `agent.contracts` (`build_recipe_from_segments`, `transcribe_for_eval`); Bedrock model id; an eval S3 bucket + Transcribe access.
-- **Open:** no real run yet (baseline and Transcribe comparison waiting on AWS setup)
+- **Does:** measures recipe quality (extraction) and transcription quality (hearing) on the 12-clip dataset v1 (`evals/dataset/`); end-to-end samples page with pass/fail checks.
+- **Exposes:** `python -m evals.run --workers N`; `python -m evals.hearing.run --provider fish_audio`; `python -m evals.samples` + `python -m evals.samples_html` (`evals/samples/<date>/index.html`).
+- **Needs:** `agent.contracts`; `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY` for real runs (unit tests need none).
+- **Open:** latest: recipe eval 43/45 traps (reference transcript), end-to-end 42/45; report `evals/reports/2026-12-19-tech-report.md`.
 
 ### infra/
 - **Does:** CDK app that creates and wires every AWS resource.
@@ -159,6 +159,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Who owns transcription:** the overview puts it in B1 (agent), but the folder plan has `backend/functions/start_transcription/`
 - **Who owns `apply_answer()`:** the overview says answers are A5 (backend) and nothing in B runs on answers, but the folder plan has it in `agent/contracts.py`
 - **Agent input:** the raw audio location, or a transcript
+- **Agent result shape:** `context/recipe-schema.md` (draft, backend) asks for `generate(recipeId, audioKey)` returning the `sample-recipe.json` shape (string ingredients, highlights, `{answer}` templates); the agent produces recipe file v2 (`agent/schema.py`). Plan: an adapter in `agent/`, unless the backend takes v2
 - API Gateway type: REST or HTTP API (depends on Flask hosting)
 
 ## Requests

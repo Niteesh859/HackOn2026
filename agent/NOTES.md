@@ -121,6 +121,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · Merged dev, PR to dev
+- Did: merged `dev` (frontend PR #2, backend PR #4) into `feature/agent-pipeline-v0`, no conflicts; whole suite 968 passed (agent 449, evals 446, backend 73 with `backend/requirements-dev.txt`)
+- Did: `ci.yml` agent job also installs `evals/requirements.txt` (hearing tests import `indic_transliteration`)
+- Exposes: unchanged (`build_recipe`, RecipeFile v2)
+- Affects: backend (its draft `context/recipe-schema.md` wants `generate(recipeId, audioKey)` and the `sample-recipe.json` shape; adapter still to write)
+- Open: the adapter; Lambda timeout/memory and secrets for the Fish and OpenRouter keys
+
 ### 2026-12-19 · Recipe file v2
 - Did: `schema.py` v2 (`schema_version` 2): dropped `optional`, `certain`, step `order`, `Note` objects, question `fills`/`reason`/`state`; added `note` on ingredients and steps, recipe `notes` is one free text; fixture updated
 - Did: `check.py` drops the order 1..N, certain-forcing, fills and note-from_segments rules; keeps ids unique, `about` exists, exactly one question about each null-amount ingredient, from_segments exist and are `main`; lists kept in draft order (no sort)
