@@ -195,13 +195,63 @@ def summary_row(record: dict) -> str:
             f"<td>{hear}</td><td>{model}</td></tr>")
 
 
+OVERLAP_MIN = 0.3
+
+
+def map_segments(heard: list[dict], key: list[dict]) -> dict[int, list[int]]:
+    """Heard (Fish) segment id -> the answer-key segment ids it overlaps in time.
+
+    A key segment counts when the shared time is >= OVERLAP_MIN of the shorter of the two
+    (so a Fish turn that runs a word into the next key turn does not pick that turn up).
+    Cases: no overlap at all -> the key segment with the closest midpoint; zero-length segment
+    -> closest midpoint; empty key -> {} ; ids kept in key order."""
+    out = {}
+    if not key:
+        return out
+    for h in heard:
+        hs, he = float(h.get("start", 0)), float(h.get("end", 0))
+        ids = []
+        for k in key:
+            ks, ke = float(k["start"]), float(k["end"])
+            shared = min(he, ke) - max(hs, ks)
+            shorter = min(he - hs, ke - ks)
+            if shared > 0 and shorter > 0 and shared >= OVERLAP_MIN * shorter:
+                ids.append(k["id"])
+        if not ids:
+            mid = (hs + he) / 2
+            ids = [min(key, key=lambda k: abs((float(k["start"]) + float(k["end"])) / 2 - mid))["id"]]
+        out[h["id"]] = ids
+    return out
+
+
+def remap_recipe(recipe: dict, mapping: dict[int, list[int]]) -> dict:
+    """A copy of the recipe with every from_segments rewritten from heard ids to key ids.
+
+    Cases: id not in mapping -> dropped; duplicates removed, order kept; missing or None
+    from_segments -> []; the input recipe is not changed."""
+    def conv(ids):
+        seen = []
+        for i in ids or []:
+            for k in mapping.get(i, []):
+                if k not in seen:
+                    seen.append(k)
+        return seen
+    return {**recipe,
+            "ingredients": [{**x, "from_segments": conv(x.get("from_segments"))} for x in recipe.get("ingredients") or []],
+            "steps": [{**x, "from_segments": conv(x.get("from_segments"))} for x in recipe.get("steps") or []]}
+
+
 def score_record(record: dict, case: dict) -> dict:
     """Score the recipe shown for one clip with the eval scorer.
 
-    Cases: recipe None -> failed score (every label missed); the Riya rule is re-checked against
-    the clip's own heard segments, because the recipe cites Fish segment ids, not the case's."""
-    score = score_case(record.get("recipe"), record.get("failure"), case)
+    The recipe cites Fish segment ids; the answer key has its own segments. from_segments are
+    mapped to key ids by time (map_segments) before scoring, and the Riya rule is checked
+    against the clip's own heard segments (who Fish said was speaking).
+    Cases: recipe None -> failed score (every label missed); heard segments missing -> ids
+    unmapped (dropped)."""
     recipe = record.get("recipe")
+    mapped = remap_recipe(recipe, map_segments(record.get("segments") or [], case["segments"])) if recipe else None
+    score = score_case(mapped, record.get("failure"), case)
     if recipe:
         other = {g.get("id") for g in record.get("segments") or [] if g.get("speaker") == "other"}
         score["riya_violations"] = [x.get("id") for x in [*recipe.get("ingredients", []), *recipe.get("steps", [])]

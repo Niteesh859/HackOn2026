@@ -150,3 +150,24 @@ def test_build_without_samples_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         sh.build(tmp_path)
     assert sh.main([str(tmp_path)]) == 2
+
+
+KEY = [{"id": 1, "start": 0.0, "end": 9.0}, {"id": 2, "start": 9.3, "end": 11.6}, {"id": 3, "start": 12.0, "end": 20.0}]
+
+
+def test_map_segments_by_time():
+    heard = [{"id": 1, "start": 0.0, "end": 9.6},     # runs 0.3 s into key 2: not enough to count
+             {"id": 2, "start": 9.6, "end": 20.0},    # covers most of key 2 and key 3
+             {"id": 3, "start": 30.0, "end": 31.0},   # after everything -> closest midpoint
+             {"id": 4, "start": 5.0, "end": 5.0}]     # zero length -> closest midpoint
+    assert sh.map_segments(heard, KEY) == {1: [1], 2: [2, 3], 3: [3], 4: [1]}
+    assert sh.map_segments(heard, []) == {}
+
+
+def test_remap_recipe_rewrites_and_keeps_input():
+    rec = {"title": "t", "ingredients": [{"id": "i1", "from_segments": [2, 1, 9]}],
+           "steps": [{"id": "s1", "from_segments": None}, {"id": "s2", "from_segments": [2, 2]}]}
+    out = sh.remap_recipe(rec, {1: [1], 2: [2, 3]})
+    assert out["ingredients"][0]["from_segments"] == [2, 3, 1]   # 9 unknown -> dropped
+    assert out["steps"][0]["from_segments"] == [] and out["steps"][1]["from_segments"] == [2, 3]
+    assert rec["ingredients"][0]["from_segments"] == [2, 1, 9]    # input untouched
