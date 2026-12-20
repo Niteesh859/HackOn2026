@@ -3,6 +3,10 @@ from datetime import datetime, timedelta, timezone
 from .recipes import require, text, Problem, now
 from . import storage
 
+# Codes an agent may raise as `exc.error_code` (agent.pipeline.AgentError); any other failure
+# is PROCESSING_FAILED. NO_SPEECH and NOT_A_RECIPE added 2026-12-20 (context/decisions.md).
+AGENT_ERROR_CODES = ("NO_SPEECH", "NOT_A_RECIPE", "INVALID_AGENT_OUTPUT")
+
 
 def package(result):
     """Cases: no gaps, mapped gaps, malformed or duplicate targets."""
@@ -56,7 +60,11 @@ def recover_timeout(db, row):
 
 
 def process(db, rid, agent, bucket=None, retry=False, expected_version=None):
-    """Cases: duplicate event, deleted record, conditional claim, bad output, success."""
+    """Cases: duplicate event, deleted record, conditional claim, bad output, success.
+
+    Failure codes: invalid upload -> INVALID_UPLOAD; result fails package() -> INVALID_AGENT_OUTPUT;
+    agent raises with error_code in AGENT_ERROR_CODES -> that code; any other exception -> PROCESSING_FAILED.
+    """
     row = db.get(rid)
     if not row or row["status"] != ("FAILED" if retry else "AWAITING_UPLOAD"):
         return
@@ -79,8 +87,10 @@ def process(db, rid, agent, bucket=None, retry=False, expected_version=None):
     except Problem as exc:
         row.update(status="FAILED", errorCode=(
             "INVALID_UPLOAD" if exc.code == "INVALID_UPLOAD" else "INVALID_AGENT_OUTPUT"))
-    except Exception:
-        row.update(status="FAILED", errorCode="PROCESSING_FAILED")
+    except Exception as exc:
+        code = getattr(exc, "error_code", None)
+        row.update(status="FAILED",
+                   errorCode=code if code in AGENT_ERROR_CODES else "PROCESSING_FAILED")
     try:
         db.save(row)
     except Problem:
