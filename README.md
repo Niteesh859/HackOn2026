@@ -2,7 +2,7 @@
 
 **Turn a family cooking recording into a recipe a first-time cook can follow.**
 
-[Try the live app](https://dev.d32b0r4c6g99zd.amplifyapp.com/) · [Run the local demo](#run-the-local-demo) · [Architecture](#architecture) · [API contract](context/api-contract.md)
+[Try the live app](https://dev.d32b0r4c6g99zd.amplifyapp.com/) · [Run the local demo](#run-the-local-demo) · [Architecture](#architecture) · [API contract](context/api-contract.md) · [Submission writeup](context/submission.md)
 
 Team Arise · [Winter Hacks 2026](https://www.wemakedevs.org/aws/winter) · Bharat Builds Tour
 
@@ -134,6 +134,13 @@ python -m pytest tests/agent tests/evals -q
 ```
 
 The [CI workflow](.github/workflows/ci.yml) also runs [integration tests](tests/integration/) using Docker, Moto and replayed provider responses. See the [testing plan](context/testing.md), [recipe schema](context/recipe-schema.md) and [evaluation guide](evals/README.md) for more detail.
+
+## Submission writeup
+
+The Winter Hacks submission is in `context/`:
+
+- Full writeup: [Markdown](context/submission.md) · [PDF](context/submission.pdf)
+- Short summary (about 230 words): [Markdown](context/submission-short.md) · [PDF](context/submission-short.pdf)
 
 ## Team and credits
 
