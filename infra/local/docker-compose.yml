@@ -1,0 +1,27 @@
+# Local AWS for the backend + agent integration tests (tests/integration/). No real AWS, no cost.
+#
+#   docker compose -f infra/local/docker-compose.yml up -d
+#   python -m pytest tests/integration -m integration
+#   docker compose -f infra/local/docker-compose.yml down
+#
+# moto server emulates S3, DynamoDB, Lambda, Cognito, IAM and CloudWatch Logs on :4566.
+# It runs each Lambda invocation in a ghcr.io/shogo82148/lambda-python:3.12 container through the
+# Docker socket, and calls the Lambda inline when an object lands in a bucket with a notification.
+# LocalStack was the first choice; since 2026 its image needs an account token (context/decisions.md).
+services:
+  moto:
+    image: motoserver/moto:5.2.7
+    container_name: andaaz-moto
+    ports:
+      - "127.0.0.1:4566:5000"
+    environment:
+      MOTO_PORT: "5000"
+      MOTO_DOCKER_LAMBDA_IMAGE: ghcr.io/shogo82148/lambda-python:3.12
+      MOTO_DOCKER_NETWORK_NAME: andaaz-local
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [andaaz-local]
+
+networks:
+  andaaz-local:
+    name: andaaz-local
