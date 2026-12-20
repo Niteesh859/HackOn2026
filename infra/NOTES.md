@@ -80,6 +80,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · Dual-mode worker ZIP
+- Did: include sample_agent.py as test_agent.py plus sample-recipe.json in worker ZIP
+- Exposes: test_agent:generate and agent.pipeline:generate in the same package
+- Needs: AGENT_SSM_PREFIX and constrained ssm:GetParameters for live mode
+- Affects: Mumbai worker only, keep test_agent:generate until explicitly switched
+- Open: live provider test after activation
+
 ### 2026-12-20 · Windows worker build and API smoke
 - Did: Linux dependency resolution on Windows, avoid pywin32 in Lambda
 - Exposes: same build_zip.py commands, Python 3.12 x86_64

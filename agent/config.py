@@ -192,11 +192,40 @@ def _base_url(raw: str | None) -> str:
     return raw.rstrip("/")
 
 
+def _provider_values() -> dict[str, str | None]:
+    """Local builds use env. With SSM, require a complete typed set before any paid call."""
+    names = ("FISH_AUDIO_API_KEY", "OPENROUTER_API_KEY", "OPENROUTER_MODEL")
+    prefix = _clean("AGENT_SSM_PREFIX")
+    if not prefix:
+        return {name: _clean(name) for name in names}
+
+    import boto3
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    paths = {prefix.rstrip("/") + "/" + name: name for name in names}
+    try:
+        response = boto3.client("ssm").get_parameters(Names=list(paths), WithDecryption=True)
+    except (ClientError, BotoCoreError):
+        raise ConfigError("Cannot read agent parameters from SSM") from None
+    values = {}
+    for item in response["Parameters"]:
+        name = paths[item["Name"]]
+        allowed = ("String", "SecureString") if name == "OPENROUTER_MODEL" else ("SecureString",)
+        value = item["Value"].strip()
+        if item["Type"] not in allowed or not value:
+            raise ConfigError(f"Invalid SSM type or empty value for {name}")
+        values[name] = value
+    if len(values) != len(names):
+        raise ConfigError("Incomplete agent parameters in SSM")
+    return values
+
+
 def load() -> Settings:
     """Read the settings from the environment now (not cached, so tests can monkeypatch env).
 
     Cases: see the module docstring.
     """
+    providers = _provider_values()
     return Settings(
         bedrock_model_id=_clean("BEDROCK_MODEL_ID"),
         aws_region=_clean("AWS_REGION") or _clean("AWS_DEFAULT_REGION"),
@@ -207,11 +236,11 @@ def load() -> Settings:
         transcribe_poll_seconds=_positive_seconds("TRANSCRIBE_POLL_SECONDS", _clean("TRANSCRIBE_POLL_SECONDS"), 5.0),
         transcribe_timeout_seconds=_positive_seconds("TRANSCRIBE_TIMEOUT_SECONDS", _clean("TRANSCRIBE_TIMEOUT_SECONDS"), 840.0),
         model_provider=_choice("MODEL_PROVIDER", _clean("MODEL_PROVIDER"), MODEL_PROVIDERS),
-        openrouter_api_key=_clean("OPENROUTER_API_KEY"),
-        openrouter_model=_clean("OPENROUTER_MODEL"),
+        openrouter_api_key=providers["OPENROUTER_API_KEY"],
+        openrouter_model=providers["OPENROUTER_MODEL"],
         openrouter_base_url=_base_url(_clean("OPENROUTER_BASE_URL")),
         hear_provider=_choice("HEAR_PROVIDER", _clean("HEAR_PROVIDER"), HEAR_PROVIDERS),
-        fish_audio_api_key=_clean("FISH_AUDIO_API_KEY"),
+        fish_audio_api_key=providers["FISH_AUDIO_API_KEY"],
         fish_asr_language=_clean("FISH_ASR_LANGUAGE"),
         fish_asr_model=_clean("FISH_ASR_MODEL") or DEFAULT_FISH_ASR_MODEL,
         fish_timeout_seconds=_positive_seconds("FISH_TIMEOUT_SECONDS", _clean("FISH_TIMEOUT_SECONDS"), 900.0),

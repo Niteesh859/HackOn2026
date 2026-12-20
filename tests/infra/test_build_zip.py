@@ -78,3 +78,27 @@ def test_worker_resolves_linux_dependencies_on_windows(monkeypatch, tmp_path, pl
         assert "--no-deps" in install and install[-1] == resolve[resolve.index("--output-file") + 1]
     else:
         assert len(calls) == 1 and calls[0][-1] == str(req) and "--no-deps" not in calls[0]
+
+
+def test_sample_mode_runs_with_missing_ssm_and_real_agent_packaged(fake_deps, tmp_path, monkeypatch):
+    import boto3
+    import importlib
+    from backend.shared.config import agent_handler
+    from backend.shared.jobs import package
+
+    path = build_zip.build(out=tmp_path / "worker.zip")
+    with zipfile.ZipFile(path) as z:
+        assert "agent/pipeline.py" in z.namelist()
+        z.extract("test_agent.py", tmp_path)
+        z.extract("sample-recipe.json", tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setenv("AGENT_HANDLER", "test_agent:generate")
+    monkeypatch.setenv("AGENT_SSM_PREFIX", "/andaaz-se/dev")
+    monkeypatch.setattr(boto3, "client", lambda *a, **kw: pytest.fail("sample called AWS"))
+    try:
+        result = agent_handler()(recipeId="sample", audioKey="audio/sample")
+        assert package(result)["status"] == "NEEDS_INPUT"
+        monkeypatch.setenv("AGENT_HANDLER", "agent.pipeline:generate")
+        assert agent_handler() is importlib.import_module("agent.pipeline").generate
+    finally:
+        sys.modules.pop("test_agent", None)
