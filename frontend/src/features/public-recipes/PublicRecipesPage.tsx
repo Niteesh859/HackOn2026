@@ -5,8 +5,10 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/StateView
 import type { RecipeSummary } from '../../types/recipe';
 import { formatRecipeDate } from '../../utils/formatDate';
 
-function sortNewestFirst(recipes: RecipeSummary[]): RecipeSummary[] {
-  return [...recipes].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+function sortNewestPublishedFirst(recipes: RecipeSummary[]): RecipeSummary[] {
+  return [...recipes].sort((a, b) =>
+    (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt),
+  );
 }
 
 export function PublicRecipesPage() {
@@ -28,7 +30,7 @@ export function PublicRecipesPage() {
     try {
       const data = await listPublicRecipes();
       if (!isMountedRef.current) return;
-      setRecipes(sortNewestFirst(data));
+      setRecipes(sortNewestPublishedFirst(data));
     } catch (err) {
       if (!isMountedRef.current) return;
       const message = err instanceof Error ? err.message : 'Unable to load public recipes.';
@@ -50,7 +52,7 @@ export function PublicRecipesPage() {
         <div className="page-header">
           <div className="page-header-text">
             <h1 className="page-title">Other recipes</h1>
-            <p className="page-subtitle">Public recipes shared by other cooks, newest first.</p>
+            <p className="page-subtitle">Public recipes shared by cooks, newest published first.</p>
           </div>
         </div>
         <LoadingState message="Loading public recipes…" />
@@ -64,7 +66,7 @@ export function PublicRecipesPage() {
         <div className="page-header">
           <div className="page-header-text">
             <h1 className="page-title">Other recipes</h1>
-            <p className="page-subtitle">Public recipes shared by other cooks, newest first.</p>
+            <p className="page-subtitle">Public recipes shared by cooks, newest published first.</p>
           </div>
         </div>
         <ErrorState
@@ -81,31 +83,41 @@ export function PublicRecipesPage() {
       <div className="page-header">
         <div className="page-header-text">
           <h1 className="page-title">Other recipes</h1>
-          <p className="page-subtitle">Public recipes shared by other cooks, newest first.</p>
+          <p className="page-subtitle">Public recipes shared by cooks, newest published first.</p>
         </div>
       </div>
 
       {recipes.length === 0 ? (
         <EmptyState
           title="No public recipes yet"
-          description="When cooks share a recipe publicly, it will appear here in read-only mode."
+          description="When cooks publish a recipe publicly, it will appear here."
         />
       ) : (
         <ul className="recipe-grid" aria-label="Other recipes list">
           {recipes.map((recipe) => (
-            <li key={recipe.id}>
+            <li key={recipe.recipeId}>
               <Link
-                to={`/recipes/${encodeURIComponent(recipe.id)}`}
-                state={{ readOnly: true }}
+                to={`/recipes/${encodeURIComponent(recipe.recipeId)}`}
+                state={{ readOnly: !recipe.isOwner }}
                 className="recipe-card"
               >
                 <div className="recipe-card-top">
                   <h2 className="recipe-card-title">{recipe.title}</h2>
-                  <span className="readonly-pill">Read-only</span>
+                  {recipe.isOwner ? (
+                    <span className="readonly-pill">Your recipe</span>
+                  ) : (
+                    <span className="readonly-pill">Read-only</span>
+                  )}
                 </div>
                 <div className="recipe-card-meta">
-                  <span className="recipe-card-author">By {recipe.authorName}</span>
-                  <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>
+                  {recipe.publishedAt && (
+                    <time dateTime={recipe.publishedAt}>
+                      Published {formatRecipeDate(recipe.publishedAt)}
+                    </time>
+                  )}
+                  {!recipe.publishedAt && (
+                    <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>
+                  )}
                 </div>
               </Link>
             </li>

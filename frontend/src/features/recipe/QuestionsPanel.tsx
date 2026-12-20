@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { answerQuestion, updateRecipe } from '../../api/client';
-import type { AnswerQuestionRequest, OpenQuestion, RecipeDetail } from '../../types/recipe';
+import { answerQuestion } from '../../api/client';
+import {
+  MAX_ANSWER_LENGTH,
+  VersionConflictError,
+  canAnswerQuestions,
+  type AnswerQuestionRequest,
+  type RecipeDetail,
+  type RecipeQuestion,
+} from '../../types/recipe';
 
 interface QuestionErrorState {
   message: string;
@@ -10,22 +17,14 @@ interface QuestionErrorState {
 interface QuestionsPanelProps {
   recipe: RecipeDetail;
   onRecipeUpdated: (updated: RecipeDetail) => void;
-  onFinalised: (updated: RecipeDetail) => void;
+  onStale: (latest: RecipeDetail | null, message: string) => void;
 }
 
-export function QuestionsPanel({
-  recipe,
-  onRecipeUpdated,
-  onFinalised,
-}: QuestionsPanelProps) {
+export function QuestionsPanel({ recipe, onRecipeUpdated, onStale }: QuestionsPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [submitErrors, setSubmitErrors] = useState<Record<string, QuestionErrorState>>({});
   const [submittingId, setSubmittingId] = useState<string | null>(null);
-
-  const [isFinalising, setIsFinalising] = useState(false);
-  const [finaliseError, setFinaliseError] = useState<string | null>(null);
-  const [confirmingEarlyFinalise, setConfirmingEarlyFinalise] = useState(false);
 
   const isMountedRef = useRef(true);
   useEffect(() => {
@@ -35,14 +34,12 @@ export function QuestionsPanel({
     };
   }, []);
 
-  const openQuestions = recipe.questions.filter((q) => q.status === 'open');
-  const resolvedCount = recipe.questions.filter((q) => q.status !== 'open').length;
-  const canFinalise = recipe.status !== 'finalised' && recipe.status !== 'failed';
+  if (!canAnswerQuestions(recipe)) return null;
 
-  // Hide panel completely once finalised with no open questions left
-  if (openQuestions.length === 0 && !canFinalise) {
-    return null;
-  }
+  const questions = recipe.questions ?? [];
+  const openQuestions = questions.filter((q) => q.status === 'OPEN');
+  const resolvedCount = questions.filter((q) => q.status !== 'OPEN').length;
+  if (openQuestions.length === 0) return null;
 
   const submitAnswer = async (questionId: string, payload: AnswerQuestionRequest) => {
     setSubmittingId(questionId);
@@ -58,16 +55,25 @@ export function QuestionsPanel({
     });
 
     try {
-      const updated = await answerQuestion(recipe.id, payload);
+      const updated = await answerQuestion(recipe.recipeId, payload);
       if (!isMountedRef.current) return;
-      onRecipeUpdated(updated);
       setDrafts((prev) => {
         const next = { ...prev };
         delete next[questionId];
         return next;
       });
+      onRecipeUpdated(updated);
     } catch (err) {
       if (!isMountedRef.current) return;
+      if (err instanceof VersionConflictError) {
+        setDrafts((prev) => {
+          const next = { ...prev };
+          delete next[questionId];
+          return next;
+        });
+        onStale(err.latest, err.message);
+        return;
+      }
       const message =
         err instanceof Error ? err.message : 'Could not save your answer. Please try again.';
       setSubmitErrors((prev) => ({
@@ -81,54 +87,55 @@ export function QuestionsPanel({
     }
   };
 
-  const handleSaveTyped = (question: OpenQuestion) => {
-    const trimmed = (drafts[question.id] ?? '').trim();
+  const handleSaveTyped = (question: RecipeQuestion) => {
+    const trimmed = (drafts[question.questionId] ?? '').trim();
     if (!trimmed) {
       setValidationErrors((prev) => ({
         ...prev,
-        [question.id]: 'Please type an answer or choose Not sure.',
+        [question.questionId]: 'Please type an answer or choose Not sure.',
       }));
       return;
     }
-    void submitAnswer(question.id, { questionId: question.id, answer: trimmed });
+    if (trimmed.length > MAX_ANSWER_LENGTH) {
+      setValidationErrors((prev) => ({
+        ...prev,
+        [question.questionId]: `Answers must be ${MAX_ANSWER_LENGTH} characters or fewer.`,
+      }));
+      return;
+    }
+    void submitAnswer(question.questionId, {
+      version: recipe.version,
+      questionId: question.questionId,
+      action: 'answer',
+      answer: trimmed,
+    });
   };
 
-  const handleNotSure = (question: OpenQuestion) => {
-    void submitAnswer(question.id, { questionId: question.id, skipped: true });
+  const handleNotSure = (question: RecipeQuestion) => {
+    void submitAnswer(question.questionId, {
+      version: recipe.version,
+      questionId: question.questionId,
+      action: 'skip',
+    });
   };
 
   const handleRetryQuestion = (questionId: string) => {
     const failed = submitErrors[questionId];
     if (!failed) return;
-    void submitAnswer(questionId, failed.lastPayload);
-  };
-
-  const executeFinalise = async () => {
-    setIsFinalising(true);
-    setFinaliseError(null);
-    setConfirmingEarlyFinalise(false);
-    try {
-      const updated = await updateRecipe(recipe.id, { finalise: true });
-      if (!isMountedRef.current) return;
-      onFinalised(updated);
-    } catch (err) {
-      if (!isMountedRef.current) return;
-      const message =
-        err instanceof Error ? err.message : 'Could not finalise this recipe. Please try again.';
-      setFinaliseError(message);
-    } finally {
-      if (isMountedRef.current) {
-        setIsFinalising(false);
-      }
-    }
-  };
-
-  const handleFinaliseClick = () => {
-    if (openQuestions.length > 0 && !confirmingEarlyFinalise) {
-      setConfirmingEarlyFinalise(true);
-      return;
-    }
-    void executeFinalise();
+    const payload: AnswerQuestionRequest =
+      failed.lastPayload.action === 'skip'
+        ? {
+            version: recipe.version,
+            questionId: failed.lastPayload.questionId,
+            action: 'skip',
+          }
+        : {
+            version: recipe.version,
+            questionId: failed.lastPayload.questionId,
+            action: 'answer',
+            answer: failed.lastPayload.answer,
+          };
+    void submitAnswer(questionId, payload);
   };
 
   return (
@@ -136,167 +143,108 @@ export function QuestionsPanel({
       <div className="questions-header">
         <div>
           <h2 id="questions-heading" className="questions-title">
-            {openQuestions.length > 0
-              ? `Open questions (${openQuestions.length})`
-              : 'Ready to finalise'}
+            Open questions ({openQuestions.length})
           </h2>
           <p className="questions-subtitle">
-            {openQuestions.length > 0
-              ? 'Answer each gap below (or choose Not sure) to clear uncertainty highlights.'
-              : resolvedCount > 0
-                ? 'All questions have been answered. Finalise to lock in this version.'
-                : 'Review the recipe below and finalise when it looks ready.'}
+            Answer each gap below, or choose Not sure to keep the step flagged for checking. The last
+            answer moves the recipe to ready.
           </p>
         </div>
         {resolvedCount > 0 && (
-          <span className="readonly-pill">
-            {resolvedCount} resolved
-          </span>
+          <span className="readonly-pill">{resolvedCount} resolved</span>
         )}
       </div>
 
-      {openQuestions.length > 0 && (
-        <ul className="questions-list">
-          {openQuestions.map((question, index) => {
-            const draft = drafts[question.id] ?? '';
-            const validationError = validationErrors[question.id];
-            const submitError = submitErrors[question.id];
-            const isBusy = submittingId === question.id;
+      <ul className="questions-list">
+        {openQuestions.map((question, index) => {
+          const draft = drafts[question.questionId] ?? '';
+          const validationError = validationErrors[question.questionId];
+          const submitError = submitErrors[question.questionId];
+          const isBusy = submittingId === question.questionId;
+          const preview = question.template.replace('{answer}', draft.trim() || '…');
 
-            return (
-              <li key={question.id} className="question-card">
-                <div className="question-card-meta">
-                  <span className="question-target-pill">
-                    Question {index + 1} · {question.targetType}
-                  </span>
-                </div>
+          return (
+            <li key={question.questionId} className="question-card">
+              <div className="question-card-meta">
+                <span className="question-target-pill">Question {index + 1}</span>
+              </div>
 
-                <p id={`question-prompt-${question.id}`} className="question-prompt">
-                  {question.prompt}
-                </p>
+              <p id={`question-prompt-${question.questionId}`} className="question-prompt">
+                {question.prompt}
+              </p>
 
-                <form
-                  className="question-controls"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSaveTyped(question);
+              <p className="question-template-preview">
+                Step becomes: <span>{preview}</span>
+              </p>
+
+              <form
+                className="question-controls"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveTyped(question);
+                }}
+                noValidate
+              >
+                <input
+                  type="text"
+                  className="field-input"
+                  aria-labelledby={`question-prompt-${question.questionId}`}
+                  placeholder="Type your answer…"
+                  value={draft}
+                  maxLength={MAX_ANSWER_LENGTH}
+                  disabled={isBusy}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDrafts((prev) => ({ ...prev, [question.questionId]: val }));
+                    if (validationError) {
+                      setValidationErrors((prev) => {
+                        const next = { ...prev };
+                        delete next[question.questionId];
+                        return next;
+                      });
+                    }
                   }}
-                  noValidate
+                />
+                <button type="submit" className="btn btn-primary btn-sm" disabled={isBusy}>
+                  {isBusy ? 'Saving…' : 'Save answer'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={isBusy}
+                  onClick={() => handleNotSure(question)}
                 >
-                  <input
-                    type="text"
-                    className="field-input"
-                    aria-labelledby={`question-prompt-${question.id}`}
-                    placeholder="Type your answer…"
-                    value={draft}
-                    disabled={isBusy}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDrafts((prev) => ({ ...prev, [question.id]: val }));
-                      if (validationError) {
-                        setValidationErrors((prev) => {
-                          const next = { ...prev };
-                          delete next[question.id];
-                          return next;
-                        });
-                      }
-                    }}
-                  />
-                  <button type="submit" className="btn btn-primary btn-sm" disabled={isBusy}>
-                    {isBusy ? 'Saving…' : 'Save answer'}
-                  </button>
+                  Not sure
+                </button>
+              </form>
+
+              {validationError && (
+                <span className="field-error" role="alert">
+                  {validationError}
+                </span>
+              )}
+
+              {submitError && (
+                <div
+                  className="alert alert-error inline-error"
+                  role="alert"
+                  style={{ marginBottom: 0 }}
+                >
+                  <span>{submitError.message}</span>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
                     disabled={isBusy}
-                    onClick={() => handleNotSure(question)}
+                    onClick={() => handleRetryQuestion(question.questionId)}
                   >
-                    Not sure
+                    Retry
                   </button>
-                </form>
-
-                {validationError && (
-                  <span className="field-error" role="alert">
-                    {validationError}
-                  </span>
-                )}
-
-                {submitError && (
-                  <div className="alert alert-error inline-error" role="alert" style={{ marginBottom: 0 }}>
-                    <span>{submitError.message}</span>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      disabled={isBusy}
-                      onClick={() => handleRetryQuestion(question.id)}
-                    >
-                      Retry
-                    </button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {canFinalise && (
-        <div className="finalise-bar">
-          <p className="finalise-copy">
-            {confirmingEarlyFinalise
-              ? `${openQuestions.length} ${openQuestions.length === 1 ? 'question is' : 'questions are'} still open. Finalise anyway?`
-              : openQuestions.length > 0
-                ? 'You can finalise now or finish answering questions first.'
-                : 'Everything looks good? Mark this recipe as finalised.'}
-          </p>
-
-          <div className="finalise-actions">
-            {confirmingEarlyFinalise ? (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={isFinalising}
-                  onClick={() => void executeFinalise()}
-                >
-                  {isFinalising ? 'Finalising…' : 'Confirm finalise'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isFinalising}
-                  onClick={() => setConfirmingEarlyFinalise(false)}
-                >
-                  Keep answering
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={isFinalising}
-                onClick={handleFinaliseClick}
-              >
-                {isFinalising ? 'Finalising…' : 'Finalise'}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {finaliseError && (
-        <div className="alert alert-error inline-error" role="alert" style={{ marginBottom: 0 }}>
-          <span>{finaliseError}</span>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={isFinalising}
-            onClick={() => void executeFinalise()}
-          >
-            Retry
-          </button>
-        </div>
-      )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

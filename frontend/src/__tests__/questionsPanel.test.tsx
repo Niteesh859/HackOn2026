@@ -1,14 +1,82 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as apiClient from '../api/client';
-import { resetMockStore } from '../api/mockAdapter';
 import { RecipeDetailPage } from '../features/recipe';
-import type { RecipeDetail } from '../types/recipe';
+import { VersionConflictError, type RecipeDetail } from '../types/recipe';
+
+const needsInputRecipe: RecipeDetail = {
+  recipeId: 'rec-halwa',
+  title: 'Gajar ka Halwa',
+  status: 'NEEDS_INPUT',
+  visibility: 'private',
+  version: 4,
+  createdAt: '2026-12-18T10:15:00Z',
+  isOwner: true,
+  openQuestionCount: 2,
+  ingredients: ['Grated carrots', 'Ghee', 'Milk'],
+  highlights: ['Wait for the water to evaporate before adding milk.'],
+  steps: [
+    { id: 'roast', text: 'Cook the grated carrots with a little ghee.', uncertain: true },
+    {
+      id: 'milk',
+      text: 'Add a splash of milk once the water from the carrots has evaporated.',
+      uncertain: true,
+    },
+  ],
+  questions: [
+    {
+      questionId: 'ghee',
+      stepId: 'roast',
+      prompt: 'How much ghee did you use?',
+      template: 'Cook the grated carrots with {answer} of ghee.',
+      status: 'OPEN',
+    },
+    {
+      questionId: 'milk',
+      stepId: 'milk',
+      prompt: 'How much milk did you add?',
+      template: 'Add {answer} of milk once the water from the carrots has evaporated.',
+      status: 'OPEN',
+    },
+  ],
+};
+
+const firstAnswered: RecipeDetail = {
+  ...needsInputRecipe,
+  version: 5,
+  openQuestionCount: 1,
+  questions: [
+    {
+      ...needsInputRecipe.questions![0],
+      status: 'ANSWERED',
+      answer: '2 tbsp',
+    },
+    needsInputRecipe.questions![1],
+  ],
+  steps: [
+    { id: 'roast', text: 'Cook the grated carrots with 2 tbsp of ghee.', uncertain: false },
+    needsInputRecipe.steps![1],
+  ],
+};
+
+const allResolved: RecipeDetail = {
+  ...firstAnswered,
+  version: 6,
+  status: 'READY',
+  openQuestionCount: 0,
+  questions: [
+    firstAnswered.questions![0],
+    {
+      ...firstAnswered.questions![1],
+      status: 'SKIPPED',
+    },
+  ],
+};
 
 function renderDetail(
-  entry: string | { pathname: string; state?: { readOnly?: boolean } } = '/recipes/mock-dal-tadka',
+  entry: string | { pathname: string; state?: { readOnly?: boolean } } = '/recipes/rec-halwa',
 ) {
   return render(
     <MemoryRouter initialEntries={[entry]}>
@@ -21,70 +89,100 @@ function renderDetail(
   );
 }
 
-describe('QuestionsPanel & finalisation', () => {
+describe('QuestionsPanel & finalisation hand-off', () => {
   beforeEach(() => {
-    resetMockStore();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    apiClient.setUserContextProvider(() => ({ id: 'demo-user', name: 'Demo Cook' }));
   });
 
-  it('answers a question, supports "Not sure", clears uncertainty highlights, and finalises', async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('answers one question with version/action, shows template preview, then skips and keeps uncertainty', async () => {
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(needsInputRecipe);
+    const answerSpy = vi
+      .spyOn(apiClient, 'answerQuestion')
+      .mockResolvedValueOnce(firstAnswered)
+      .mockResolvedValueOnce(allResolved);
+
     const user = userEvent.setup();
-    const answerSpy = vi.spyOn(apiClient, 'answerQuestion');
-    const updateSpy = vi.spyOn(apiClient, 'updateRecipe');
+    renderDetail();
 
-    renderDetail('/recipes/mock-dal-tadka');
-
-    expect(await screen.findByRole('heading', { name: 'Open questions (2)' })).toBeInTheDocument();
-
-    // Initially ghee ingredient and step 2 are highlighted as uncertain
-    expect(screen.getByText('Ghee').closest('li')).toHaveAttribute('data-uncertain', 'true');
     expect(
-      screen.getByText(/Pressure cook until soft and creamy/i).closest('li'),
+      await screen.findByRole('heading', { name: 'Open questions (2)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Needs your answers')).toBeInTheDocument();
+    expect(screen.getByText('How much ghee did you use?')).toBeInTheDocument();
+    expect(screen.getByText('Cook the grated carrots with … of ghee.')).toBeInTheDocument();
+
+    // Initially both target steps are highlighted as uncertain.
+    expect(
+      screen.getByText('Cook the grated carrots with a little ghee.').closest('li'),
     ).toHaveAttribute('data-uncertain', 'true');
 
-    // 1. Typed answer for question 1 (ghee)
     const inputs = screen.getAllByPlaceholderText('Type your answer…');
-    await user.type(inputs[0], '3 tbsp');
+    await user.type(inputs[0], '2 tbsp');
+    // Live preview substitutes the typed answer into the backend template.
+    expect(await screen.findByText('Cook the grated carrots with 2 tbsp of ghee.')).toBeInTheDocument();
+
     await user.click(screen.getAllByRole('button', { name: 'Save answer' })[0]);
 
-    expect(await screen.findByRole('heading', { name: 'Open questions (1)' })).toBeInTheDocument();
-    expect(answerSpy).toHaveBeenNthCalledWith(1, 'mock-dal-tadka', {
-      questionId: 'q-1',
-      answer: '3 tbsp',
+    expect(
+      await screen.findByRole('heading', { name: 'Open questions (1)' }),
+    ).toBeInTheDocument();
+    expect(answerSpy).toHaveBeenNthCalledWith(1, 'rec-halwa', {
+      version: 4,
+      questionId: 'ghee',
+      action: 'answer',
+      answer: '2 tbsp',
     });
-    expect(screen.getByText('Ghee').closest('li')).not.toHaveAttribute('data-uncertain');
-    expect(screen.getByText(/3 tbsp/)).toBeInTheDocument();
 
-    // 2. "Not sure" for question 2 (pressure cooker whistles)
+    // The answered step was replaced by the template result and is no longer uncertain.
+    const roastStep = screen
+      .getByText('Cook the grated carrots with 2 tbsp of ghee.')
+      .closest('li');
+    expect(roastStep).not.toHaveAttribute('data-uncertain');
+    expect(within(roastStep as HTMLElement).queryByText('Needs check')).not.toBeInTheDocument();
+    // The other step is still flagged.
+    expect(
+      screen
+        .getByText('Add a splash of milk once the water from the carrots has evaporated.')
+        .closest('li'),
+    ).toHaveAttribute('data-uncertain', 'true');
+
+    // Second question: "Not sure" sends action=skip with the latest version and no answer.
     await user.click(screen.getByRole('button', { name: 'Not sure' }));
 
-    expect(await screen.findByRole('heading', { name: 'Ready to finalise' })).toBeInTheDocument();
-    expect(answerSpy).toHaveBeenNthCalledWith(2, 'mock-dal-tadka', {
-      questionId: 'q-2',
-      skipped: true,
+    expect(await screen.findByText('Ready to finalise')).toBeInTheDocument();
+    expect(answerSpy).toHaveBeenNthCalledWith(2, 'rec-halwa', {
+      version: 5,
+      questionId: 'milk',
+      action: 'skip',
     });
-    expect(
-      screen.getByText(/Pressure cook until soft and creamy/i).closest('li'),
-    ).not.toHaveAttribute('data-uncertain');
+    expect(answerSpy.mock.calls[1][1]).not.toHaveProperty('answer');
+    expect(screen.getByText(/the recipe is ready to finalise/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Open questions/i })).not.toBeInTheDocument();
 
-    // 3. Finalise (no open questions left -> immediate PATCH)
-    await user.click(screen.getByRole('button', { name: 'Finalise' }));
-
-    expect(await screen.findByText('Recipe finalised!')).toBeInTheDocument();
-    expect(screen.getByText('Finalised')).toBeInTheDocument();
-    expect(updateSpy).toHaveBeenCalledWith('mock-dal-tadka', { finalise: true });
-    expect(screen.queryByRole('heading', { name: 'Ready to finalise' })).not.toBeInTheDocument();
+    // Skipping leaves the original step text and uncertainty visible.
+    const milkStep = screen
+      .getByText('Add a splash of milk once the water from the carrots has evaporated.')
+      .closest('li');
+    expect(milkStep).toHaveAttribute('data-uncertain', 'true');
+    expect(within(milkStep as HTMLElement).getByText('Needs check')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finalise' })).toBeEnabled();
   });
 
-  it('validates empty typed answer before calling API', async () => {
-    const user = userEvent.setup();
+  it('validates an empty or whitespace-only typed answer before calling the API', async () => {
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(needsInputRecipe);
     const answerSpy = vi.spyOn(apiClient, 'answerQuestion');
 
-    renderDetail('/recipes/mock-dal-tadka');
+    const user = userEvent.setup();
+    renderDetail();
     await screen.findByRole('heading', { name: 'Open questions (2)' });
 
+    await user.type(screen.getAllByPlaceholderText('Type your answer…')[0], '   ');
     await user.click(screen.getAllByRole('button', { name: 'Save answer' })[0]);
 
     expect(
@@ -93,66 +191,116 @@ describe('QuestionsPanel & finalisation', () => {
     expect(answerSpy).not.toHaveBeenCalled();
   });
 
-  it('shows error and retries when submitting an answer fails', async () => {
-    const user = userEvent.setup();
-    const updatedRecipe: RecipeDetail = {
-      id: 'mock-dal-tadka',
-      title: "Nani's Yellow Dal Tadka",
-      createdAt: '2026-12-18T10:15:00Z',
-      updatedAt: '2026-12-18T10:25:00Z',
-      status: 'needs_review',
-      isPublic: false,
-      authorName: 'Demo Cook',
-      isOwner: true,
-      ingredients: [{ id: 'ing-3', name: 'Ghee', quantity: '3 tbsp', uncertain: false }],
-      steps: [],
-      notes: [],
-      questions: [{ id: 'q-1', targetId: 'ing-3', targetType: 'ingredient', prompt: 'How much ghee?', status: 'answered', answer: '3 tbsp' }],
-    };
-
+  it('shows an error for a failed submission and retries the same answer payload', async () => {
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(needsInputRecipe);
     const answerSpy = vi
       .spyOn(apiClient, 'answerQuestion')
       .mockRejectedValueOnce(new Error('Save failed'))
-      .mockResolvedValueOnce(updatedRecipe);
+      .mockResolvedValueOnce(allResolved);
 
-    renderDetail('/recipes/mock-dal-tadka');
+    const user = userEvent.setup();
+    renderDetail();
     await screen.findByRole('heading', { name: 'Open questions (2)' });
 
-    await user.type(screen.getAllByPlaceholderText('Type your answer…')[0], '3 tbsp');
+    await user.type(screen.getAllByPlaceholderText('Type your answer…')[0], '2 tbsp');
     await user.click(screen.getAllByRole('button', { name: 'Save answer' })[0]);
 
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Retry' }));
 
-    expect(await screen.findByRole('heading', { name: 'Ready to finalise' })).toBeInTheDocument();
+    expect(await screen.findByText('Ready to finalise')).toBeInTheDocument();
     expect(answerSpy).toHaveBeenCalledTimes(2);
+    expect(answerSpy.mock.calls[1][1]).toEqual({
+      version: 4,
+      questionId: 'ghee',
+      action: 'answer',
+      answer: '2 tbsp',
+    });
+    // The typed draft is cleared once the submission succeeds.
+    expect(screen.queryByDisplayValue('2 tbsp')).not.toBeInTheDocument();
   });
 
-  it('asks confirmation before finalising when open questions remain', async () => {
-    const user = userEvent.setup();
-    const updateSpy = vi.spyOn(apiClient, 'updateRecipe');
+  it('reloads the latest detail on VERSION_CONFLICT and drops the stale draft', async () => {
+    const latest: RecipeDetail = {
+      ...needsInputRecipe,
+      version: 7,
+      openQuestionCount: 1,
+      questions: [
+        {
+          ...needsInputRecipe.questions![0],
+          status: 'ANSWERED',
+          answer: '1 tbsp',
+        },
+        {
+          ...needsInputRecipe.questions![1],
+          prompt: 'How much milk did you add in total?',
+        },
+      ],
+      steps: [
+        { id: 'roast', text: 'Cook the grated carrots with 1 tbsp of ghee.', uncertain: false },
+        needsInputRecipe.steps![1],
+      ],
+    };
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(needsInputRecipe);
+    vi.spyOn(apiClient, 'answerQuestion').mockRejectedValueOnce(new VersionConflictError(latest));
 
-    renderDetail('/recipes/mock-dal-tadka');
+    const user = userEvent.setup();
+    renderDetail();
     await screen.findByRole('heading', { name: 'Open questions (2)' });
 
-    await user.click(screen.getByRole('button', { name: 'Finalise' }));
-    expect(screen.getByText(/2 questions are still open/i)).toBeInTheDocument();
-    expect(updateSpy).not.toHaveBeenCalled();
+    await user.type(screen.getAllByPlaceholderText('Type your answer…')[0], '2 tbsp');
+    await user.click(screen.getAllByRole('button', { name: 'Save answer' })[0]);
 
-    await user.click(screen.getByRole('button', { name: 'Confirm finalise' }));
-    expect(await screen.findByText('Recipe finalised!')).toBeInTheDocument();
-    expect(updateSpy).toHaveBeenCalledWith('mock-dal-tadka', { finalise: true });
+    expect(
+      await screen.findByText('This recipe changed since you loaded it. The latest version has been loaded.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Open questions (1)' })).toBeInTheDocument();
+    expect(screen.getByText('How much milk did you add in total?')).toBeInTheDocument();
+    expect(screen.queryByText('How much ghee did you use?')).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('2 tbsp')).not.toBeInTheDocument();
+    expect(screen.getByText('Cook the grated carrots with 1 tbsp of ghee.')).toBeInTheDocument();
   });
 
-  it('hides QuestionsPanel and Finalise in read-only mode', async () => {
-    renderDetail({
-      pathname: '/recipes/mock-dal-tadka',
-      state: { readOnly: true },
-    });
+  it('reloads detail when there is no latest version to show', async () => {
+    const getSpy = vi
+      .spyOn(apiClient, 'getRecipe')
+      .mockResolvedValueOnce(needsInputRecipe)
+      .mockResolvedValueOnce(allResolved);
+    vi.spyOn(apiClient, 'answerQuestion').mockRejectedValueOnce(new VersionConflictError(null));
 
-    expect(await screen.findByRole('heading', { name: "Nani's Yellow Dal Tadka" })).toBeInTheDocument();
+    const user = userEvent.setup();
+    renderDetail();
+    await screen.findByRole('heading', { name: 'Open questions (2)' });
+
+    await user.type(screen.getAllByPlaceholderText('Type your answer…')[0], '2 tbsp');
+    await user.click(screen.getAllByRole('button', { name: 'Save answer' })[0]);
+
+    expect(await screen.findByText('Ready to finalise')).toBeInTheDocument();
+    expect(
+      screen.getByText('This recipe changed since you loaded it. The latest version has been loaded.'),
+    ).toBeInTheDocument();
+    expect(getSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('hides questions and finalisation controls in read-only mode', async () => {
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(needsInputRecipe);
+
+    renderDetail({ pathname: '/recipes/rec-halwa', state: { readOnly: true } });
+
+    expect(await screen.findByRole('heading', { name: 'Gajar ka Halwa' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Open questions/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Finalise' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Not sure' })).not.toBeInTheDocument();
+    expect(screen.getByText('Read-only')).toBeInTheDocument();
+  });
+
+  it('hides questions once the recipe is no longer NEEDS_INPUT', async () => {
+    vi.spyOn(apiClient, 'getRecipe').mockResolvedValue(allResolved);
+
+    renderDetail();
+
+    expect(await screen.findByRole('heading', { name: 'Gajar ka Halwa' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Open questions/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Finalise' })).toBeEnabled();
   });
 });

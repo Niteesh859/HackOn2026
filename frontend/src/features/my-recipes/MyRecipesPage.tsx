@@ -3,15 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { listMyRecipes } from '../../api/client';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { StatusBadge } from '../../components/StatusBadge';
-import { isProcessingStatus, type RecipeSummary } from '../../types/recipe';
+import { isPendingStatus, type RecipeSummary } from '../../types/recipe';
 import { formatRecipeDate } from '../../utils/formatDate';
-
-const DEFAULT_POLL_INTERVAL_MS = 4000;
-
-function getPollIntervalMs(): number {
-  const raw = Number(import.meta.env.VITE_POLL_INTERVAL_MS);
-  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_POLL_INTERVAL_MS;
-}
+import { getPollIntervalMs, useVisiblePolling } from '../../utils/useVisiblePolling';
 
 interface UploadRedirectState {
   uploadedTitle?: string;
@@ -57,7 +51,6 @@ export function MyRecipesPage() {
       if (!isMountedRef.current) return;
       const message = err instanceof Error ? err.message : 'Unable to load your recipes.';
       if (isBackgroundRefresh) {
-        // Keep existing cards visible if a background refresh fails
         setPollError(message);
       } else {
         setError(message);
@@ -73,23 +66,14 @@ export function MyRecipesPage() {
     void loadRecipes(false);
   }, [loadRecipes]);
 
-  const hasProcessingRecipes = recipes.some((recipe) => isProcessingStatus(recipe.status));
+  const hasPendingRecipes = recipes.some((recipe) => isPendingStatus(recipe.status));
 
-  // Auto-refresh while any recipe is still uploading/processing.
-  // Automatically stops once no recipe is processing or on unmount.
-  useEffect(() => {
-    if (!hasProcessingRecipes) {
-      return;
-    }
+  const pollRecipes = useCallback(async () => {
+    await loadRecipes(true);
+  }, [loadRecipes]);
 
-    const timerId = window.setInterval(() => {
-      void loadRecipes(true);
-    }, getPollIntervalMs());
-
-    return () => {
-      window.clearInterval(timerId);
-    };
-  }, [hasProcessingRecipes, loadRecipes]);
+  // Poll only while a recipe is AWAITING_UPLOAD or PROCESSING; paused when the tab is hidden.
+  useVisiblePolling(pollRecipes, getPollIntervalMs(), hasPendingRecipes);
 
   if (isLoading) {
     return (
@@ -130,7 +114,7 @@ export function MyRecipesPage() {
           <h1 className="page-title">My recipes</h1>
           <p className="page-subtitle">Your uploaded cooking recordings and generated recipes.</p>
         </div>
-        {hasProcessingRecipes && (
+        {hasPendingRecipes && (
           <span className="polling-indicator" role="status" aria-live="polite">
             <span className="polling-dot" aria-hidden="true" />
             Refreshing status…
@@ -141,7 +125,7 @@ export function MyRecipesPage() {
       {uploadedTitle && !dismissedNotice && (
         <div className="alert alert-success inline-error" role="status">
           <span>
-            <strong>{uploadedTitle}</strong> was uploaded and is now processing.
+            <strong>{uploadedTitle}</strong> was uploaded.
           </span>
           <button
             type="button"
@@ -194,16 +178,34 @@ export function MyRecipesPage() {
       ) : (
         <ul className="recipe-grid" aria-label="My recipes list">
           {recipes.map((recipe) => (
-            <li key={recipe.id}>
-              <Link to={`/recipes/${encodeURIComponent(recipe.id)}`} className="recipe-card">
+            <li key={recipe.recipeId}>
+              <Link
+                to={`/recipes/${encodeURIComponent(recipe.recipeId)}`}
+                className="recipe-card"
+              >
                 <div className="recipe-card-top">
                   <h2 className="recipe-card-title">{recipe.title}</h2>
                   <StatusBadge status={recipe.status} />
                 </div>
                 <div className="recipe-card-meta">
                   <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>
-                  <span className="visibility-pill">{recipe.isPublic ? 'Public' : 'Private'}</span>
+                  <span className="visibility-pill">
+                    {recipe.visibility === 'public' ? 'Public' : 'Private'}
+                  </span>
                 </div>
+                {(recipe.openQuestionCount ?? 0) > 0 && (
+                  <div className="recipe-card-meta">
+                    <span className="uncertain-badge">
+                      {recipe.openQuestionCount}{' '}
+                      {recipe.openQuestionCount === 1 ? 'open question' : 'open questions'}
+                    </span>
+                  </div>
+                )}
+                {recipe.status === 'FAILED' && recipe.errorCode && (
+                  <div className="recipe-card-meta">
+                    <span className="readonly-pill">Error: {recipe.errorCode}</span>
+                  </div>
+                )}
               </Link>
             </li>
           ))}

@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { isMockMode } from '../api/client';
+import { DEMO_BASE_URL, getApiMode } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { BookIcon, BrandIcon, GlobeIcon, LogOutIcon, UploadIcon } from './Icons';
 
@@ -12,6 +12,7 @@ const NAV_TABS = [
 export function AppShell() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const apiMode = getApiMode();
 
   const handleSignOut = async () => {
     await signOut();
@@ -24,10 +25,17 @@ export function AppShell() {
         Skip to main content
       </a>
 
-      {isMockMode() && (
+      {apiMode === 'mock' && (
         <div className="mock-banner" role="note">
-          Mock data mode — <code>context/api-contract.md</code> and live backend are not connected
-          yet.
+          Mock data mode — in-memory backend only. Set <code>VITE_DEMO=true</code> for the local
+          demo Flask or <code>VITE_USE_MOCK=false</code> with <code>VITE_API_BASE_URL</code> for
+          AWS.
+        </div>
+      )}
+      {apiMode === 'demo' && (
+        <div className="mock-banner" role="note">
+          Demo mode — local Flask demo backend at <code>{DEMO_BASE_URL}</code> using accounts{' '}
+          <code>demo-a</code> / <code>demo-b</code>.
         </div>
       )}
 

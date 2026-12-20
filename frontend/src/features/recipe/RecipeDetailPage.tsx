@@ -1,45 +1,54 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getRecipe } from '../../api/client';
-import { PlayIcon } from '../../components/Icons';
+import { getPlaybackSource, getRecipe } from '../../api/client';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { StatusBadge } from '../../components/StatusBadge';
-import { ApiError, isProcessingStatus, type RecipeDetail } from '../../types/recipe';
+import {
+  ApiError,
+  canAnswerQuestions,
+  isPendingStatus,
+  type RecipeDetail,
+} from '../../types/recipe';
 import { formatRecipeDate } from '../../utils/formatDate';
-import { formatTimestamp } from '../../utils/formatTimestamp';
+import { getPollIntervalMs, useVisiblePolling } from '../../utils/useVisiblePolling';
 import { QuestionsPanel } from './QuestionsPanel';
 import { RecipeActions } from './RecipeActions';
 import { RecipeEditor } from './RecipeEditor';
 
 interface RecipeRouteState {
   readOnly?: boolean;
+  uploaded?: boolean;
+  uploadedTitle?: string;
 }
 
-const DEFAULT_POLL_INTERVAL_MS = 4000;
-
-function getPollIntervalMs(): number {
-  const raw = Number(import.meta.env.VITE_POLL_INTERVAL_MS);
-  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_POLL_INTERVAL_MS;
+interface LoadedAudio {
+  url: string;
+  revoke: boolean;
 }
 
 export function RecipeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const forcedReadOnly = Boolean((location.state as RecipeRouteState | null)?.readOnly);
+  const routeState = location.state as RecipeRouteState | null;
+  const forcedReadOnly = Boolean(routeState?.readOnly);
+  const uploadedNotice = Boolean(routeState?.uploaded);
+  const uploadedTitle = routeState?.uploadedTitle;
 
   const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<string | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
 
-  const [activeStepId, setActiveStepId] = useState<string | null>(null);
-  const [lastSeekLabel, setLastSeekLabel] = useState<string | null>(null);
-  const [audioPlaybackError, setAudioPlaybackError] = useState<string | null>(null);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audio, setAudio] = useState<LoadedAudio | null>(null);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -48,6 +57,15 @@ export function RecipeDetailPage() {
       isMountedRef.current = false;
     };
   }, []);
+
+  // Revoke any object URL created for demo playback when replaced or unmounted.
+  useEffect(() => {
+    return () => {
+      if (audio?.revoke) {
+        URL.revokeObjectURL(audio.url);
+      }
+    };
+  }, [audio]);
 
   const loadRecipe = useCallback(
     async (isBackgroundRefresh = false) => {
@@ -66,17 +84,17 @@ export function RecipeDetailPage() {
         if (!isMountedRef.current) return;
         setRecipe(data);
         setError(null);
+        setPollError(null);
         setIsNotFound(false);
       } catch (err) {
         if (!isMountedRef.current) return;
         if (err instanceof ApiError && err.status === 404) {
           setIsNotFound(true);
           setRecipe(null);
+        } else if (isBackgroundRefresh) {
+          setPollError(err instanceof Error ? err.message : 'Unable to refresh this recipe.');
         } else {
-          const message = err instanceof Error ? err.message : 'Unable to load this recipe.';
-          if (!isBackgroundRefresh) {
-            setError(message);
-          }
+          setError(err instanceof Error ? err.message : 'Unable to load this recipe.');
         }
       } finally {
         if (isMountedRef.current && !isBackgroundRefresh) {
@@ -89,69 +107,58 @@ export function RecipeDetailPage() {
 
   useEffect(() => {
     setIsEditing(false);
-    setActiveStepId(null);
-    setLastSeekLabel(null);
-    setAudioPlaybackError(null);
+    setAudio(null);
+    setAudioError(null);
+    setAudioLoading(false);
     setStatusFeedback(null);
+    setPollError(null);
+    setNoticeDismissed(false);
     void loadRecipe(false);
   }, [id, loadRecipe]);
 
-  const isProcessing = recipe ? isProcessingStatus(recipe.status) : false;
+  const isPending = recipe ? isPendingStatus(recipe.status) : false;
 
-  // Poll gently while the opened recipe is still processing
-  useEffect(() => {
-    if (!isProcessing) return;
-    const timerId = window.setInterval(() => {
-      void loadRecipe(true);
-    }, getPollIntervalMs());
-    return () => window.clearInterval(timerId);
-  }, [isProcessing, loadRecipe]);
+  const pollRecipe = useCallback(async () => {
+    await loadRecipe(true);
+  }, [loadRecipe]);
 
-  const orderedSteps = useMemo(() => {
-    if (!recipe) return [];
-    return [...recipe.steps].sort((a, b) => a.order - b.order);
-  }, [recipe]);
+  // Poll every 3–5 s while AWAITING_UPLOAD/PROCESSING; stops on any other status,
+  // pauses on hidden tabs and avoids overlapping requests.
+  useVisiblePolling(pollRecipe, getPollIntervalMs(), isPending);
 
-  const warnings = useMemo(() => {
-    if (!recipe) return [];
-    return recipe.notes.filter((note) => note.kind === 'warning');
-  }, [recipe]);
-
-  const tipsAndNotes = useMemo(() => {
-    if (!recipe) return [];
-    return recipe.notes.filter((note) => note.kind !== 'warning');
-  }, [recipe]);
-
-  // Owner-only access check: never expose audioUrl or playback controls in read-only/non-owner view
-  const isReadOnly = Boolean(forcedReadOnly || !recipe?.isOwner);
-  const ownerAudioUrl = !isReadOnly && recipe?.audioUrl ? recipe.audioUrl : undefined;
-  const isMockAudioUrl = Boolean(ownerAudioUrl?.startsWith('mock://'));
-
-  const handleJumpToTimestamp = (stepId: string, startSec: number) => {
-    setActiveStepId(stepId);
-    setAudioPlaybackError(null);
-    const label = formatTimestamp(startSec);
-    setLastSeekLabel(isMockAudioUrl ? `Jumped to ${label} (mock audio preview)` : `Playing from ${label}`);
-
-    const audio = audioRef.current;
-    if (!audio) return;
-
+  const handleLoadAudio = async () => {
+    if (!id) return;
+    setAudioLoading(true);
+    setAudioError(null);
     try {
-      audio.currentTime = startSec;
-      if (!isMockAudioUrl && typeof audio.play === 'function') {
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            if (isMountedRef.current) {
-              setAudioPlaybackError(
-                'Audio jumped to this step. Press play in the audio bar to listen.',
-              );
-            }
-          });
-        }
+      const source = await getPlaybackSource(id);
+      if (!isMountedRef.current) {
+        if (source.kind === 'blob') URL.revokeObjectURL(source.url);
+        return;
       }
-    } catch {
-      setAudioPlaybackError('Could not jump to that timestamp in this browser.');
+      setAudio({ url: source.url, revoke: source.kind === 'blob' });
+    } catch (err) {
+      if (!isMountedRef.current) return;
+      setAudioError(
+        err instanceof Error ? err.message : 'Could not load the original recording.',
+      );
+      // A 409/403/404 means the detail we rendered is stale: refresh valid actions.
+      if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+        void loadRecipe(true);
+      }
+    } finally {
+      if (isMountedRef.current) setAudioLoading(false);
+    }
+  };
+
+  const handleStale = (latest: RecipeDetail | null, message: string) => {
+    setIsEditing(false);
+    if (latest) {
+      setRecipe(latest);
+      setStatusFeedback(message);
+    } else {
+      setStatusFeedback(message);
+      void loadRecipe(true);
     }
   };
 
@@ -177,7 +184,7 @@ export function RecipeDetailPage() {
         </Link>
         <EmptyState
           title="Recipe not found"
-          description="This recipe may have been deleted or you may not have access to it."
+          description="This recipe may have been deleted, or you may not have access to it."
           action={
             <Link to="/my-recipes" className="btn btn-primary">
               Go to My recipes
@@ -203,10 +210,12 @@ export function RecipeDetailPage() {
     );
   }
 
-  const uncertainCount =
-    recipe.ingredients.filter((i) => i.uncertain).length +
-    recipe.steps.filter((s) => s.uncertain).length +
-    recipe.notes.filter((n) => n.uncertain).length;
+  const isReadOnly = Boolean(forcedReadOnly || !recipe.isOwner);
+  const ingredients = recipe.ingredients;
+  const highlights = recipe.highlights;
+  const steps = recipe.steps;
+  const uncertainCount = (steps ?? []).filter((step) => step.uncertain).length;
+  const isOwner = !isReadOnly;
 
   return (
     <article>
@@ -222,7 +231,9 @@ export function RecipeDetailPage() {
             {isReadOnly ? (
               <span className="readonly-pill">Read-only</span>
             ) : (
-              <span className="readonly-pill">{recipe.isPublic ? 'Public' : 'Private'}</span>
+              <span className="readonly-pill">
+                {recipe.visibility === 'public' ? 'Public' : 'Private'}
+              </span>
             )}
           </div>
         </div>
@@ -231,10 +242,15 @@ export function RecipeDetailPage() {
           <span>
             Created <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>
           </span>
-          <span>By {recipe.authorName}</span>
-          {uncertainCount > 0 && !isReadOnly && (
+          {recipe.publishedAt && (
+            <span>
+              Published{' '}
+              <time dateTime={recipe.publishedAt}>{formatRecipeDate(recipe.publishedAt)}</time>
+            </span>
+          )}
+          {uncertainCount > 0 && isOwner && (
             <span className="uncertain-badge">
-              {uncertainCount} uncertain {uncertainCount === 1 ? 'item' : 'items'}
+              {uncertainCount} uncertain {uncertainCount === 1 ? 'step' : 'steps'}
             </span>
           )}
         </div>
@@ -251,6 +267,7 @@ export function RecipeDetailPage() {
             setRecipe(updated);
             setStatusFeedback(message);
           }}
+          onStale={handleStale}
           onDeleted={(deletedTitle) => {
             navigate('/my-recipes', {
               replace: true,
@@ -260,17 +277,81 @@ export function RecipeDetailPage() {
         />
       </header>
 
-      {isProcessing && (
-        <div className="alert alert-info inline-error" role="status">
-          <span>This recipe is still being processed. Details will refresh automatically.</span>
+      {uploadedNotice && !noticeDismissed && (
+        <div className="alert alert-success inline-error" role="status">
+          <span>
+            {uploadedTitle ? (
+              <>
+                <strong>{uploadedTitle}</strong> was uploaded.
+              </>
+            ) : (
+              'Upload complete.'
+            )}
+          </span>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setNoticeDismissed(true)}
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
-      {recipe.status === 'failed' && (
+      {isPending && (
+        <div className="alert alert-info inline-error" role="status">
+          <span>
+            {recipe.status === 'AWAITING_UPLOAD'
+              ? 'Waiting for the audio upload to finish. If it stalled, retry the upload from the Upload page.'
+              : 'Processing the recording. This page refreshes automatically.'}
+          </span>
+        </div>
+      )}
+
+      {recipe.status === 'NEEDS_INPUT' && isOwner && (
+        <div className="alert alert-info inline-error" role="status">
+          <span>
+            The recipe needs your answers before it can be finalised. Answer or skip every open
+            question below.
+          </span>
+        </div>
+      )}
+
+      {recipe.status === 'READY' && isOwner && (
+        <div className="alert alert-info inline-error" role="status">
+          <span>All gaps are resolved. Review the recipe and finalise it when it looks right.</span>
+        </div>
+      )}
+
+      {recipe.status === 'FINALISED' && isOwner && (
+        <div className="alert alert-info inline-error" role="status">
+          <span>
+            {recipe.visibility === 'public'
+              ? 'This recipe is finalised and published for other signed-in cooks.'
+              : 'This recipe is finalised and private. Publish it when you want others to see it.'}
+          </span>
+        </div>
+      )}
+
+      {recipe.status === 'FAILED' && (
         <div className="alert alert-error inline-error" role="alert">
           <span>
-            Processing failed{recipe.errorReason ? `: ${recipe.errorReason}` : '.'}
+            Processing failed{recipe.errorCode ? ` (${recipe.errorCode})` : ''}. This recipe cannot be
+            retried from the app; contact the project operator with the recipe ID.
           </span>
+        </div>
+      )}
+
+      {pollError && (
+        <div className="alert alert-error inline-error" role="alert">
+          <span>Couldn&apos;t refresh this recipe: {pollError}</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => void loadRecipe(true)}
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -287,60 +368,66 @@ export function RecipeDetailPage() {
         </div>
       )}
 
-      {!isReadOnly && isEditing && (
+      {isOwner && isEditing && (
         <RecipeEditor
           recipe={recipe}
-          onSaved={(updated) => {
+          onSaved={(updated, message) => {
             setRecipe(updated);
             setIsEditing(false);
-            setStatusFeedback('Changes saved!');
+            setStatusFeedback(message);
           }}
+          onStale={handleStale}
           onCancel={() => setIsEditing(false)}
         />
       )}
 
-      {!isReadOnly && !isEditing && !isProcessing && recipe.status !== 'failed' && (
+      {isOwner && !isEditing && canAnswerQuestions(recipe) && (
         <QuestionsPanel
           recipe={recipe}
           onRecipeUpdated={(updated) => {
             setRecipe(updated);
-            setStatusFeedback('Answer saved and recipe updated.');
+            setStatusFeedback(
+              updated.status === 'READY'
+                ? 'Answer saved. No open questions remain — the recipe is ready to finalise.'
+                : 'Answer saved and recipe updated.',
+            );
           }}
-          onFinalised={(updated) => {
-            setRecipe(updated);
-            setStatusFeedback('Recipe finalised!');
-          }}
+          onStale={handleStale}
         />
       )}
 
-      {ownerAudioUrl && (
+      {isOwner && (audio || audioError || audioLoading || recipe.status !== 'AWAITING_UPLOAD') && (
         <section className="audio-panel no-print" aria-label="Original recording">
           <div className="audio-panel-header">
             <h2 className="audio-panel-title">Original recording (owner only)</h2>
-            {lastSeekLabel && (
-              <span className="audio-panel-status" role="status" aria-live="polite">
-                {lastSeekLabel}
-              </span>
-            )}
           </div>
-          <audio
-            ref={audioRef}
-            className="audio-element"
-            controls
-            preload="metadata"
-            src={isMockAudioUrl ? undefined : ownerAudioUrl}
-            aria-label={`Audio recording for ${recipe.title}`}
-          />
-          {isMockAudioUrl && (
-            <p className="audio-mock-note">
-              Mock recording placeholder — real audio playback will connect when S3 playback links
-              are enabled. Step buttons still demonstrate timestamp jumping.
-            </p>
-          )}
-          {audioPlaybackError && (
-            <p className="audio-mock-note" role="status">
-              {audioPlaybackError}
-            </p>
+          {audio ? (
+            <audio
+              className="audio-element"
+              controls
+              preload="metadata"
+              src={audio.url}
+              aria-label={`Audio recording for ${recipe.title}`}
+            />
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={audioLoading || recipe.status === 'AWAITING_UPLOAD'}
+                onClick={() => void handleLoadAudio()}
+              >
+                {audioLoading ? 'Loading recording…' : 'Load original recording'}
+              </button>
+              {recipe.status === 'AWAITING_UPLOAD' && (
+                <p className="field-hint">Available once the upload has finished.</p>
+              )}
+              {audioError && (
+                <p className="audio-mock-note" role="alert">
+                  {audioError}
+                </p>
+              )}
+            </>
           )}
         </section>
       )}
@@ -350,26 +437,17 @@ export function RecipeDetailPage() {
           <h2 id="ingredients-heading" className="section-heading">
             Ingredients
           </h2>
-          {recipe.ingredients.length === 0 ? (
-            <p className="empty-inline">No ingredients extracted yet.</p>
+          {ingredients === undefined ? (
+            <p className="empty-inline">
+              {isPending ? 'Ingredients appear once processing finishes.' : 'No ingredients listed.'}
+            </p>
+          ) : ingredients.length === 0 ? (
+            <p className="empty-inline">No ingredients listed.</p>
           ) : (
             <ul className="ingredient-list">
-              {recipe.ingredients.map((item) => (
-                <li
-                  key={item.id}
-                  className={`ingredient-item${item.uncertain ? ' uncertain-highlight' : ''}`}
-                  data-uncertain={item.uncertain ? 'true' : undefined}
-                >
-                  <div>
-                    <span className="ingredient-name">{item.name}</span>
-                    {item.uncertain && (
-                      <>
-                        {' '}
-                        <span className="uncertain-badge">Needs check</span>
-                      </>
-                    )}
-                  </div>
-                  <span className="ingredient-qty">{item.quantity}</span>
+              {ingredients.map((item, index) => (
+                <li key={`${index}-${item}`} className="ingredient-item">
+                  <span className="ingredient-name">{item}</span>
                 </li>
               ))}
             </ul>
@@ -381,88 +459,46 @@ export function RecipeDetailPage() {
             <h2 id="steps-heading" className="section-heading">
               Steps
             </h2>
-            {orderedSteps.length === 0 ? (
-              <p className="empty-inline">No cooking steps extracted yet.</p>
+            {steps === undefined ? (
+              <p className="empty-inline">
+                {isPending ? 'Steps appear once processing finishes.' : 'No steps listed.'}
+              </p>
+            ) : steps.length === 0 ? (
+              <p className="empty-inline">No steps listed.</p>
             ) : (
               <ol className="step-list">
-                {orderedSteps.map((step, index) => {
-                  const hasTimestamp =
-                    typeof step.startSec === 'number' && Number.isFinite(step.startSec);
-                  const isActive = activeStepId === step.id;
-                  return (
-                    <li
-                      key={step.id}
-                      className={`step-item${step.uncertain ? ' uncertain-highlight' : ''}${isActive ? ' active-step' : ''}`}
-                      data-uncertain={step.uncertain ? 'true' : undefined}
-                    >
-                      <span className="step-number" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <div className="step-body">
-                        <p className="step-text">{step.text}</p>
+                {steps.map((step, index) => (
+                  <li
+                    key={step.id}
+                    className={`step-item${step.uncertain ? ' uncertain-highlight' : ''}`}
+                    data-uncertain={step.uncertain ? 'true' : undefined}
+                  >
+                    <span className="step-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div className="step-body">
+                      <p className="step-text">{step.text}</p>
+                      {step.uncertain && (
                         <div className="step-footer">
-                          {hasTimestamp && (
-                            <span className="timestamp-pill">
-                              {formatTimestamp(step.startSec!)}
-                            </span>
-                          )}
-                          {ownerAudioUrl && hasTimestamp && (
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm no-print"
-                              onClick={() => handleJumpToTimestamp(step.id, step.startSec!)}
-                              aria-label={`Play step ${index + 1} from ${formatTimestamp(step.startSec!)}`}
-                            >
-                              <PlayIcon size={12} />
-                              <span>Play from {formatTimestamp(step.startSec!)}</span>
-                            </button>
-                          )}
-                          {step.uncertain && <span className="uncertain-badge">Needs check</span>}
+                          <span className="uncertain-badge">Needs check</span>
                         </div>
-                      </div>
-                    </li>
-                  );
-                })}
+                      )}
+                    </div>
+                  </li>
+                ))}
               </ol>
             )}
           </section>
 
-          {warnings.length > 0 && (
-            <section className="recipe-section-card" aria-labelledby="warnings-heading">
-              <h2 id="warnings-heading" className="section-heading">
-                Warnings
+          {highlights !== undefined && highlights.length > 0 && (
+            <section className="recipe-section-card" aria-labelledby="highlights-heading">
+              <h2 id="highlights-heading" className="section-heading">
+                Highlights
               </h2>
               <ul className="note-list">
-                {warnings.map((warning) => (
-                  <li
-                    key={warning.id}
-                    className={`note-item note-warning${warning.uncertain ? ' uncertain-highlight' : ''}`}
-                    data-uncertain={warning.uncertain ? 'true' : undefined}
-                  >
-                    <span className="note-kind">Warning</span>
-                    <p className="note-text">{warning.text}</p>
-                    {warning.uncertain && <span className="uncertain-badge">Needs check</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {tipsAndNotes.length > 0 && (
-            <section className="recipe-section-card" aria-labelledby="notes-heading">
-              <h2 id="notes-heading" className="section-heading">
-                Notes &amp; tips
-              </h2>
-              <ul className="note-list">
-                {tipsAndNotes.map((note) => (
-                  <li
-                    key={note.id}
-                    className={`note-item note-${note.kind}${note.uncertain ? ' uncertain-highlight' : ''}`}
-                    data-uncertain={note.uncertain ? 'true' : undefined}
-                  >
-                    <span className="note-kind">{note.kind === 'tip' ? 'Tip' : 'Note'}</span>
-                    <p className="note-text">{note.text}</p>
-                    {note.uncertain && <span className="uncertain-badge">Needs check</span>}
+                {highlights.map((item, index) => (
+                  <li key={`${index}-${item}`} className="note-item note-tip">
+                    <p className="note-text">{item}</p>
                   </li>
                 ))}
               </ul>
