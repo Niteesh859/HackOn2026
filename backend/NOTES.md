@@ -87,6 +87,14 @@ Full plan: `context/testing.md`. Your part:
 - **Fakes only:** no real AWS, no real agent, no LLM.
 
 ## Handoff
+
+**Current integration** — [frontend quick start](../context/api-contract.md) · [worker settings](../context/recipe-schema.md)
+- Local demo: from repo root, python -m pip install -r backend/requirements-dev.txt then python demo.py
+- Tests: python -m pytest -q tests/backend
+- AWS API factory: backend.functions.api.handler:create_app
+- Worker: backend.functions.audio_received.lambda_handler, S3 ObjectCreated audio/ prefix
+- A5: backend/shared/recipes.py answer, no model call
+
 What other folders need to know about this one.
 
 - **Routes:** _TBD_ (method, path, auth, request, response, errors; must match `context/api-contract.md`)
@@ -116,4 +124,9 @@ _None yet._
 
 ## Log
 
-_No entries yet._
+### 2026-12-20 · Backend A handoff
+- Did: Flask API, storage, processing worker, questions and 73 offline tests
+- Exposes: [nine routes](../context/api-contract.md) and [agent interface](../context/recipe-schema.md)
+- Needs: Agent B adapter and shared API host
+- Affects: frontend, agent, infra
+- Open: real recording acceptance test

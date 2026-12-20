@@ -51,8 +51,8 @@ The user signs in (A1) → `POST /recipes` returns an upload link (A2, A3) → t
 |---|---|---|---|
 | `overview.md` | Problem, frontend screens, expected endpoints, backend tree (A1–A5, B1–B5) | all; **must-read for frontend, backend, agent** | written |
 | `testing.md` | Test plan: rules, design for every case, what to test where | all | written |
-| `api-contract.md` | Endpoints, with request and response shapes | frontend, backend, tests | not written |
-| `recipe-schema.md` | Recipe JSON and status values | frontend, backend, agent, evals, tests | not written |
+| `api-contract.md` | Endpoints, with request and response shapes | frontend, backend, tests | draft |
+| `recipe-schema.md` | Recipe JSON and status values | frontend, backend, agent, evals, tests | draft |
 | `labels.md` | The nine segment labels and their values | agent, evals | not written |
 | `decisions.md` | Settled choices (audio only, no custom vocabulary, providers, …) | all | written |
 
@@ -118,10 +118,10 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** none
 
 ### backend/
-- **Does:** clerical side A1–A5: permissions, recipe records, files, jobs, questions and answers. Flask API.
-- **Exposes:** HTTP routes _TBD_; status names and allowed changes _TBD_; hosting, env vars and IAM needs for `infra/` _TBD_.
-- **Needs:** the agent's entry point (A4 is the only caller); infra resources and triggers.
-- **Open:** see Open decisions (transcription owner, `apply_answer()`, Flask hosting)
+- Flask A1–A5, Cognito, DynamoDB, S3 and Lambda fixture worker
+- Nine routes and frontend quick start in [api-contract.md](api-contract.md)
+- Worker contract and validation in [recipe-schema.md](recipe-schema.md)
+- Open work: shared API hosting, alignment with Agent B on audio keys and callable signature
 
 ### agent/
 - **Does:** audio in, recipe file (with questions) out, once per recording. v0 design: `context/extraction-pipeline.md` (hear → prepare → extract → check, one model call).
