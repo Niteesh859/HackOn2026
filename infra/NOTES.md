@@ -64,7 +64,6 @@ What an agent with no prior context needs to start work here.
 - **First-time setup:** _TBD_ (bootstrap command, AWS profile name)
 - **Stages:** _TBD_ (e.g. dev, prod)
 - **Packaging:** worker = one ZIP: `python infra/local/build_zip.py` → `infra/local/build/worker.zip` (backend + agent + `agent/requirements.txt` deps for manylinux x86_64 CPython 3.12; ~40 MB zipped, 150 MB unzipped, so upload through S3, not direct). Handler `backend.functions.audio_received.lambda_handler`, `AGENT_HANDLER=agent.pipeline:generate`. `--with-fakes` adds the test agent, local stack only
-- **Live demo page:** `python infra/local/live_demo.py` → http://127.0.0.1:8077: record or pick audio, watch API → S3 → worker Lambda, see the recipe, answer questions. Real Fish + OpenRouter (keys from env/.env, only into the local Lambda); `--replay` plays saved clip C01 (or `--clip C04`), no outside calls. Recordings up to ~3 min (moto waits 300 s for a Lambda). Stop moto after: `docker compose -f infra/local/docker-compose.yml down`
 - **Local stack:** `docker compose -f infra/local/docker-compose.yml up -d`, then `RUN_INTEGRATION=1 python -m pytest tests/integration` (~2 min; `IT_KEEP_STACK=1` keeps moto running; `RUN_LIVE=1` adds the real model, ~3 min)
 - **Deployed now:** _TBD_ (stage, date, smoke check pass or fail)
 - **Idle cost:** _TBD_ (resources that cost money while unused)
@@ -79,13 +78,6 @@ Rules:
 _None yet._
 
 ## Log
-
-### 2026-12-20 · Live demo page
-- Did: `infra/local/stack.py` (stack setup shared with tests/integration), `live_demo.py` + `live_demo.html`; tests `tests/infra/test_live_demo.py`
-- Exposes: `python infra/local/live_demo.py [--replay] [--clip C01|C04] [--port 8077]`
-- Needs: Docker; for live mode FISH_AUDIO_API_KEY, OPENROUTER_API_KEY, OPENROUTER_MODEL
-- Affects: none
-- Open: agent INFO step lines don't show in the worker log (Lambda root logger is WARNING)
 
 ### 2026-12-20 · Local stack and worker ZIP
 - Did: `infra/local/docker-compose.yml` (moto on 127.0.0.1:4566 with the Docker socket), `infra/local/build_zip.py`; tests `tests/infra/`, `tests/integration/`; CI jobs `backend`, `integration`
