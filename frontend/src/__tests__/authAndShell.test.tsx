@@ -218,7 +218,7 @@ describe('Cognito-mode auth', () => {
 
     await screen.findByRole('button', { name: 'Sign in' });
     expect(screen.queryByRole('button', { name: 'Create an account' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Self sign-up is disabled/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ask the team for an invitation/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Email address'), 'cook@example.com');
     await user.type(screen.getByLabelText('Password'), 'temp-password');

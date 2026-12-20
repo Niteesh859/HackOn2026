@@ -114,6 +114,13 @@ Rules:
 
 ## Log
 
+### 2026-12-20 · Recipe title search and sign-in guidance
+- Did: shared RecipeSearch and useRecipeSearch for My recipes and Other recipes
+- Exposes: title filter on loaded cards, clear button, result count and no-match state
+- Needs: existing summary titles only, no extra API requests
+- Affects: Cognito sign-in guidance for invite-only accounts and temporary passwords
+- Open: none
+
 ### 2026-12-20 · Backend A full integration, tests, and docs
 - Did: aligned `types/recipe.ts`, added `api/mappers.ts`, rewrote `api/client.ts` + `api/mockAdapter.ts` for Backend A envelopes/statuses/uploads/playback/polling; updated auth (demo buttons, Cognito REST challenge/refresh, sign-up gating) and all features; removed timestamp seek and step insert/delete/reorder; rewrote 8 test files (85 tests) and frontend docs (no secrets)
 - Exposes: `getApiMode()`, `getAuthMode()`, `isSelfSignUpEnabled()`, `VersionConflictError`, `useVisiblePolling`, `getPlaybackSource`, `renewUploadUrl`, `uploadAudioToUrl`; env `VITE_DEMO`, `VITE_USE_MOCK`, `VITE_API_BASE_URL`, `VITE_COGNITO_REGION`, `VITE_COGNITO_CLIENT_ID`, `VITE_POLL_INTERVAL_MS`

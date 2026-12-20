@@ -397,3 +397,28 @@ describe('PublicRecipesPage', () => {
     expect(spy).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('Recipe title search', () => {
+  it.each([
+    [MyRecipesPage, 'listMyRecipes'],
+    [PublicRecipesPage, 'listPublicRecipes'],
+  ] as const)('filters and clears the loaded cards in %s without a network request', async (Page, method) => {
+    const list = vi.spyOn(apiClient, method).mockResolvedValue([
+      makeSummary({ title: 'Ginger Chai' }),
+      makeSummary({ recipeId: 'rec-2', title: 'Masala Dosa' }),
+    ]);
+    const user = userEvent.setup();
+    render(<MemoryRouter><Page /></MemoryRouter>);
+    const input = await screen.findByRole('searchbox');
+    await user.type(input, '  gER  ch  ');
+    expect(screen.getByText('Ginger Chai')).toBeInTheDocument();
+    expect(screen.queryByText('Masala Dosa')).not.toBeInTheDocument();
+    await user.type(input, 'xyz');
+    expect(screen.getByText(/No matching recipes/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(input).toHaveFocus();
+    expect(screen.getByText('Masala Dosa')).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(1);
+    list.mockRestore();
+  });
+});
