@@ -190,21 +190,9 @@ def test_s3_test_event_is_accepted(stack):
 
 # opt-in: the real free model
 def openrouter_keys():
-    """OPENROUTER_API_KEY and OPENROUTER_MODEL from the real env (saved before the stack) or the repo .env.
-
-    Only these two names are read, so no AWS setting from .env can reach this process.
-    """
-    from pathlib import Path
-    names = ("OPENROUTER_API_KEY", "OPENROUTER_MODEL")
-    found = {}
-    env_file = Path(__file__).resolve().parents[2] / ".env"
-    if env_file.exists():
-        for line in env_file.read_text().splitlines():
-            key, _, value = line.partition("=")
-            if key.strip() in names and value.strip():
-                found[key.strip()] = value.strip().strip("'\"")
-    return found
-
+    """OPENROUTER_API_KEY and OPENROUTER_MODEL from the repo .env (only these two names are read)."""
+    from itstack import stack
+    return stack.read_keys(("OPENROUTER_API_KEY", "OPENROUTER_MODEL"))
 
 
 @pytest.mark.live

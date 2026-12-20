@@ -5,10 +5,9 @@ Opt in:  RUN_INTEGRATION=1 python -m pytest tests/integration
 
 The session fixture
 - starts infra/local/docker-compose.yml if moto is not already on 127.0.0.1:4566 (and stops it after),
-- resets moto, builds the worker ZIP with the test fakes, and creates the stack: versioned audio
-  bucket, recipes table (same keys and indexes as AndaazSeRecipesDev), Cognito pool with two users,
-  the worker Lambda (backend.functions.audio_received.lambda_handler, AGENT_HANDLER=it_agent:generate),
-- delivers the S3 ObjectCreated event to the Lambda after each upload (deliver(); see stack()),
+- resets moto and creates the stack with infra/local/stack.py (worker ZIP with the test fakes,
+  AGENT_HANDLER=it_agent:generate; cook-a and cook-b in Cognito),
+- delivers the S3 ObjectCreated event to the Lambda after each upload (stack.deliver),
 - runs the real Flask API in process (create_app()), pointed at moto.
 
 Every boto3 call in this process and in the Lambda goes to moto (AWS_ENDPOINT_URL); real AWS
@@ -17,22 +16,16 @@ profiles and keys are removed from the environment first.
 
 from __future__ import annotations
 
-import json
 import os
-import subprocess
 import sys
-import time
-import urllib.error
 import urllib.request
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE = ROOT / "infra/local/docker-compose.yml"
 sys.path.insert(0, str(Path(__file__).parent))
-from itstack import (BUCKET, CODE_BUCKET, ENDPOINT, FUNCTION, ORIGIN, PASSWORD, REGION, TABLE,  # noqa: E402
-                     deliver, scenario)
+from itstack import FUNCTION, ORIGIN, deliver, scenario, stack as local  # noqa: E402
 sys.path.pop(0)
 
 
@@ -50,108 +43,28 @@ def pytest_collection_modifyitems(config, items):
                 item.add_marker(pytest.mark.skip(reason="set RUN_INTEGRATION=1 (needs Docker)"))
 
 
-def _up() -> bool:
-    try:
-        urllib.request.urlopen(ENDPOINT + "/moto-api/", timeout=2)
-        return True
-    except (urllib.error.URLError, OSError):
-        return False
-
-
 @pytest.fixture(scope="session")
 def moto_server():
-    started = False
-    if not _up():
-        subprocess.run(["docker", "compose", "-f", str(COMPOSE), "up", "-d"], check=True)
-        started = True
-        for _ in range(60):
-            if _up():
-                break
-            time.sleep(1)
-        else:
-            pytest.fail("moto did not start on 127.0.0.1:4566")
-    urllib.request.urlopen(urllib.request.Request(ENDPOINT + "/moto-api/reset", method="POST"))
-    yield ENDPOINT
+    started = local.start()
+    local.reset()
+    yield local.ENDPOINT
     if started and os.environ.get("IT_KEEP_STACK") != "1":
-        subprocess.run(["docker", "compose", "-f", str(COMPOSE), "down"], check=False)
+        local.stop()
 
 
 @pytest.fixture(scope="session")
 def aws_env(moto_server):
     """Process env pointing every boto3 client at moto; real credentials removed."""
     saved = dict(os.environ)
-    for name in list(os.environ):
-        if name.startswith("AWS_") or name in ("FISH_AUDIO_API_KEY", "OPENROUTER_API_KEY"):
-            del os.environ[name]
-    os.environ.update(AWS_ENDPOINT_URL=moto_server, AWS_ACCESS_KEY_ID="test", AWS_SECRET_ACCESS_KEY="test",
-                      AWS_DEFAULT_REGION=REGION, AWS_REGION=REGION, AUDIO_BUCKET=BUCKET, RECIPES_TABLE=TABLE,
-                      FRONTEND_ORIGIN=ORIGIN)
+    local.local_env()
     yield
     os.environ.clear()
     os.environ.update(saved)
 
 
-def _zip() -> bytes:
-    sys.path.insert(0, str(ROOT / "infra/local"))
-    try:
-        import build_zip
-    finally:
-        sys.path.pop(0)
-    return build_zip.build(with_fakes=True, out=ROOT / "infra/local/build/worker-it.zip").read_bytes()
-
-
-def _users(cognito):
-    pool = cognito.create_user_pool(PoolName="andaaz-it")["UserPool"]["Id"]
-    client = cognito.create_user_pool_client(
-        UserPoolId=pool, ClientName="web", ExplicitAuthFlows=["ALLOW_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
-    )["UserPoolClient"]["ClientId"]
-    tokens = {}
-    for name in ("cook-a", "cook-b"):
-        cognito.admin_create_user(UserPoolId=pool, Username=name, MessageAction="SUPPRESS")
-        cognito.admin_set_user_password(UserPoolId=pool, Username=name, Password=PASSWORD, Permanent=True)
-        auth = cognito.initiate_auth(ClientId=client, AuthFlow="USER_PASSWORD_AUTH",
-                                     AuthParameters={"USERNAME": name, "PASSWORD": PASSWORD})
-        tokens[name] = auth["AuthenticationResult"]["AccessToken"]
-    return client, tokens
-
-
 @pytest.fixture(scope="session")
 def stack(aws_env):
-    import boto3
-
-    s3 = boto3.client("s3")
-    for name in (BUCKET, CODE_BUCKET):
-        s3.create_bucket(Bucket=name, CreateBucketConfiguration={"LocationConstraint": REGION})
-    s3.put_bucket_versioning(Bucket=BUCKET, VersioningConfiguration={"Status": "Enabled"})
-
-    indexes = [("ownerId", "createdAt"), ("publicFeed", "publishedAt")]
-    boto3.client("dynamodb").create_table(
-        TableName=TABLE, BillingMode="PAY_PER_REQUEST",
-        KeySchema=[dict(AttributeName="recipeId", KeyType="HASH")],
-        AttributeDefinitions=[dict(AttributeName=n, AttributeType="S") for n in ["recipeId", *sum(indexes, ())]],
-        GlobalSecondaryIndexes=[dict(IndexName=k, Projection=dict(ProjectionType="KEYS_ONLY"),
-                                     KeySchema=[dict(AttributeName=k, KeyType="HASH"),
-                                                dict(AttributeName=s, KeyType="RANGE")]) for k, s in indexes])
-
-    client_id, tokens = _users(boto3.client("cognito-idp"))
-    os.environ["COGNITO_CLIENT_ID"] = client_id
-
-    role = boto3.client("iam").create_role(
-        RoleName="AndaazSeWorkerRoleIT", AssumeRolePolicyDocument=json.dumps({
-            "Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
-                                                    "Principal": {"Service": "lambda.amazonaws.com"}}]}))["Role"]["Arn"]
-    s3.put_object(Bucket=CODE_BUCKET, Key="worker.zip", Body=_zip())
-    lam = boto3.client("lambda")
-    arn = lam.create_function(
-        FunctionName=FUNCTION, Runtime="python3.12", Role=role,
-        Handler="backend.functions.audio_received.lambda_handler",
-        Code={"S3Bucket": CODE_BUCKET, "S3Key": "worker.zip"}, Timeout=300, MemorySize=1024,
-        Environment={"Variables": dict(AUDIO_BUCKET=BUCKET, RECIPES_TABLE=TABLE,
-                                       AGENT_HANDLER="it_agent:generate")})["FunctionArn"]
-    # No bucket notification: moto fires it inline BEFORE it stores the object's Content-Type, so
-    # the backend's verify() would see a mismatch that real S3 never shows (S3 notifies after the
-    # object is committed). deliver() sends the same ObjectCreated event right after the upload.
-    return dict(tokens=tokens, arn=arn)
+    return local.create(agent_handler="it_agent:generate", with_fakes=True)
 
 
 class Api:
