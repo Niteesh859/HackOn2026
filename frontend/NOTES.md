@@ -66,7 +66,7 @@ What other folders need to know about this one.
 
 - **Mode selection** (`getApiMode()` in `src/api/client.ts` and `getAuthMode()` in `src/auth/authClient.ts`, same precedence):
   - `VITE_DEMO === 'true'` → demo mode; passes are `demo-a`/`demo-b` as `Authorization: Bearer`; API base defaults to `http://127.0.0.1:5000` (override `VITE_API_BASE_URL`); no password/sign-up.
-  - `VITE_USE_MOCK === 'false'` → AWS/Cognito mode; API base `VITE_API_BASE_URL`; Cognito `VITE_COGNITO_CLIENT_ID` (+ optional region, default `ap-south-1`); no self sign-up.
+  - `VITE_USE_MOCK === 'false'` → AWS/Cognito mode; API base `VITE_API_BASE_URL`; Cognito `VITE_COGNITO_CLIENT_ID` (+ optional region, default `ap-south-1`); email sign-up and password recovery.
   - otherwise → mock mode (default); in-memory `src/api/mockAdapter.ts` + local email/password/self sign-up; no live calls.
 - **Endpoints called** — all in `src/api/client.ts`, `{ "data": ... }` envelope:
   - `createRecipeUpload` — `POST /recipes` — body `{ title?, fileName, contentType, fileSize }` → upload summary + `uploadMethod:"PUT"`, `uploadUrl`, `requiredHeaders` — working
@@ -90,7 +90,7 @@ What an agent with no prior context needs to start work here.
 
 - **Install / run / build:** from `frontend/`: `npm install`, `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`. Docs: `README.md`, `TECHNICAL_DOCUMENTATION.md`, `TESTING_REPORT.md`, `IMPLEMENTATION_STATUS.md`.
 - **Session storage keys:** `andaaz_se_mock_session`, `andaaz_se_demo_session`, `andaaz_se_cognito_session` (mode, user, accessToken, expiresAt, refreshToken in Cognito). `AuthContext` wires token/user providers and a 401 handler into `client.ts`.
-- **Cognito flow:** `InitiateAuth` `USER_PASSWORD_AUTH`; `RespondToAuthChallenge` for `NEW_PASSWORD_REQUIRED` (form validates confirm + ≥8 chars); `InitiateAuth` `REFRESH_TOKEN_AUTH` on refresh or expired token; AccessToken sent to Flask. Pending challenge stays visible after a failed new-password submit.
+- **Cognito flow:** SignUp, ConfirmSignUp, ResendConfirmationCode, ForgotPassword, ConfirmForgotPassword via requestAccount. Existing login via `InitiateAuth` `USER_PASSWORD_AUTH`; `RespondToAuthChallenge` for `NEW_PASSWORD_REQUIRED` (form validates confirm + ≥8 chars); `InitiateAuth` `REFRESH_TOKEN_AUTH` on refresh or expired token; AccessToken sent to Flask. Pending challenge stays visible after a failed new-password submit.
 - **Polling:** `src/utils/useVisiblePolling.ts` default 4000 ms (`VITE_POLL_INTERVAL_MS` override), pauses while `document.hidden`, polls promptly on visible, no overlapping requests, stops when no `AWAITING_UPLOAD`/`PROCESSING` recipes.
 - **Uploads:** `src/features/upload/validation.ts` normalizes MIME (strip params, `audio/x-m4a`→`audio/mp4`, `audio/x-wav`→`audio/wav`, extension fallback only if MIME empty), enforces >0 and ≤ 26,214,400 bytes (25 MiB), accepted `audio/mpeg|audio/wav|audio/mp4|audio/webm`. `UploadPage` keeps the pending record on direct-upload failure, renews `upload-url` once on expiry, refetches/navigates on 412, and omits blank title.
 - **Playback:** lazy `GET /recipes/{id}/audio` on owner request; demo blob URLs revoked on change/unmount; 4xx playback errors trigger detail reload; no timestamp seek UI.
@@ -108,11 +108,18 @@ Rules:
 ## Open
 
 - **Live smoke test pending:** run against Backend A at `http://127.0.0.1:5000` (`VITE_DEMO=true`) or deployed API + real Cognito pool/client (`VITE_USE_MOCK=false`, `VITE_API_BASE_URL`, `VITE_COGNITO_CLIENT_ID`); not possible in this workspace.
-- **Manual device check pending:** phone layout and print preview before demo.
+- **Manual device check pending:** phone layout before demo.
 - **Tests location:** `frontend/src/__tests__/` until edits outside `frontend/` (e.g. `tests/frontend/`) are allowed.
 - **Signed playback URLs:** fetched on demand; no automatic renewal timer while an S3 URL expires.
 
 ## Log
+
+### 2026-12-20 · Email registration and printable recipes
+- Did: CognitoForm, signup, email codes, password reset, A4 print styles
+- Exposes: requestAccount, Print / Save PDF
+- Needs: Cognito self-registration and email verification
+- Affects: existing Cognito app client, no Flask API changes
+- Open: verify inbox delivery with a real mailbox
 
 ### 2026-12-20 · Recipe title search and sign-in guidance
 - Did: shared RecipeSearch and useRecipeSearch for My recipes and Other recipes

@@ -263,7 +263,7 @@ describe('RecipeActions gating and requests', () => {
     )) as HTMLInputElement;
     expect(shareInput.value).toContain('/recipes/rec-dal');
 
-    await user.click(screen.getByRole('button', { name: 'Print' }));
+    await user.click(screen.getByRole('button', { name: 'Print / Save PDF' }));
     expect(printSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -300,7 +300,7 @@ describe('RecipeActions gating and requests', () => {
     expect(screen.queryByRole('button', { name: /Publish|Unpublish/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print / Save PDF' })).toBeInTheDocument();
   });
 });
 

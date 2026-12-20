@@ -183,7 +183,66 @@ describe('Cognito-mode auth', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows password sign-in with self sign-up hidden and completes NEW_PASSWORD_REQUIRED', async () => {
+  it('registers with Cognito, handles a wrong code, resends and confirms before sign-in', async () => {
+    const api = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(jsonResponse({ UserConfirmed: false }))
+      .mockResolvedValueOnce(jsonResponse({ __type: 'CodeMismatchException' }, 400))
+      .mockResolvedValueOnce(jsonResponse({}))
+      .mockResolvedValueOnce(jsonResponse({}));
+    const user = userEvent.setup();
+    renderAppAt('/login');
+    await user.click(await screen.findByRole('button', { name: 'Create an account' }));
+    await user.type(screen.getByLabelText('Email address'), 'Cook@example.com');
+    await user.type(screen.getByLabelText('Password'), 'Test-pass9');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await user.type(await screen.findByLabelText('Email code'), '111111');
+    await user.click(screen.getByRole('button', { name: 'Verify email' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('incorrect');
+    await user.click(screen.getByRole('button', { name: 'Resend code' }));
+    await user.type(screen.getByLabelText('Email code'), '012345');
+    await user.click(screen.getByRole('button', { name: 'Verify email' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Email verified');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(api.mock.calls.map(([, init]) => new Headers(init?.headers).get('X-Amz-Target')?.split('.').pop()))
+      .toEqual(['SignUp', 'ConfirmSignUp', 'ResendConfirmationCode', 'ConfirmSignUp']);
+    expect(JSON.parse(String(api.mock.calls[0][1]?.body))).toEqual({
+      ClientId: 'public-client-id', Username: 'cook@example.com', Password: 'Test-pass9',
+      UserAttributes: [{ Name: 'email', Value: 'cook@example.com' }],
+    });
+    expect(JSON.parse(String(api.mock.calls[3][1]?.body))).toEqual({
+      ClientId: 'public-client-id', Username: 'cook@example.com', ConfirmationCode: '012345',
+    });
+    expect(localStorage.getItem('andaaz_se_cognito_session')).toBeNull();
+  });
+
+  it('recovers an unconfirmed account without creating it again', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({ __type: 'UserNotConfirmedException' }, 400));
+    const user = userEvent.setup();
+    renderAppAt('/login');
+    await user.type(await screen.findByLabelText('Email address'), 'cook@example.com');
+    await user.type(screen.getByLabelText('Password'), 'Test-pass9');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByLabelText('Email code')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Resend code' })).toBeInTheDocument();
+  });
+
+  it('resets the password with an email code and returns to sign-in', async () => {
+    const api = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(jsonResponse({})).mockResolvedValueOnce(jsonResponse({}));
+    const user = userEvent.setup();
+    renderAppAt('/login');
+    await user.click(await screen.findByRole('button', { name: 'Forgot password?' }));
+    await user.type(screen.getByLabelText('Email address'), 'cook@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset code' }));
+    await user.type(await screen.findByLabelText('Email code'), '012345');
+    await user.type(screen.getByLabelText('New password'), 'Changed-pass9');
+    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Password updated');
+    expect(new Headers(api.mock.calls[1][1]?.headers).get('X-Amz-Target')).toContain('ConfirmForgotPassword');
+    expect(JSON.parse(String(api.mock.calls[1][1]?.body))).toMatchObject({ ConfirmationCode: '012345', Password: 'Changed-pass9' });
+  });
+
+  it('offers self sign-up alongside password sign-in and completes NEW_PASSWORD_REQUIRED', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
@@ -217,8 +276,7 @@ describe('Cognito-mode auth', () => {
     );
 
     await screen.findByRole('button', { name: 'Sign in' });
-    expect(screen.queryByRole('button', { name: 'Create an account' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Ask the team for an invitation/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create an account' })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Email address'), 'cook@example.com');
     await user.type(screen.getByLabelText('Password'), 'temp-password');

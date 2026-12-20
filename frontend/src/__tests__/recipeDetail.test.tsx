@@ -60,7 +60,7 @@ describe('RecipeDetailPage', () => {
 
     expect(await screen.findByRole('heading', { name: "Nani's Yellow Dal Tadka" })).toBeInTheDocument();
     expect(screen.getByText('Ready to finalise')).toBeInTheDocument();
-    expect(screen.getByText(/2026/)).toBeInTheDocument();
+    expect(screen.getAllByText(/2026/).map(el => el.closest('.print-only') !== null)).toEqual([true, false]);
     expect(screen.getByText('Private')).toBeInTheDocument();
     expect(screen.getByText('1 uncertain step')).toBeInTheDocument();
     expect(
@@ -183,7 +183,7 @@ describe('RecipeDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Publish|Unpublish/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print / Save PDF' })).toBeInTheDocument();
     // Public content is still readable.
     expect(screen.getByText('Toor dal')).toBeInTheDocument();
     // No signed URL or audio URL exists in the markup.

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandIcon } from '../components/Icons';
 import { DEMO_ACCOUNTS } from './authClient';
+import { CognitoForm } from './CognitoForm';
 import { useAuth } from './AuthContext';
 
 type AuthModeTab = 'signin' | 'signup';
@@ -54,15 +55,12 @@ export function LoginPage() {
     setLocalError(null);
     setSubmitting(true);
     try {
-      if (mode === 'cognito' || tab === 'signin') {
+      if (tab === 'signin') {
         await signIn({ email, password });
       } else {
         await signUp({ name, email, password });
       }
-      // Cognito may have moved to the NEW_PASSWORD_REQUIRED challenge screen.
-      if (mode !== 'cognito' || tab === 'signup') {
-        navigate(redirectTo, { replace: true });
-      }
+      navigate(redirectTo, { replace: true });
     } catch {
       // Error is stored and displayed via AuthContext.
     } finally {
@@ -119,7 +117,9 @@ export function LoginPage() {
           <p className="auth-subtitle">
             {pendingChallenge
               ? 'Your account needs a new password before you can continue.'
-              : mode === 'demo'
+              : mode === 'cognito'
+                ? 'Turn kitchen recordings into recipes you can share.'
+                : mode === 'demo'
                 ? 'Choose a local demo account. Both work only against the demo backend.'
                 : tab === 'signin'
                   ? 'Sign in to turn kitchen recordings into written recipes.'
@@ -127,7 +127,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        {displayedError && (
+        {(pendingChallenge || mode !== 'cognito') && displayedError && (
           <div className="alert alert-error" role="alert">
             {displayedError}
           </div>
@@ -184,6 +184,8 @@ export function LoginPage() {
               Cancel
             </button>
           </form>
+        ) : mode === 'cognito' ? (
+          <CognitoForm />
         ) : mode === 'demo' ? (
           <div className="auth-form">
             {DEMO_ACCOUNTS.map((account) => (
@@ -248,7 +250,7 @@ export function LoginPage() {
                   type="password"
                   className="field-input"
                   autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
-                  placeholder={mode === 'cognito' ? 'Enter your password' : 'At least 6 characters'}
+                  placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -266,7 +268,7 @@ export function LoginPage() {
               </button>
             </form>
 
-            {isSelfSignUpEnabled ? (
+            {isSelfSignUpEnabled && (
               <div className="auth-switch">
                 {tab === 'signin' ? (
                   <>
@@ -284,11 +286,6 @@ export function LoginPage() {
                   </>
                 )}
               </div>
-            ) : (
-              <p className="field-hint">
-                New to Andaaz Se? Ask the team for an invitation. Sign in with your email and
-                temporary password, then choose a new password.
-              </p>
             )}
 
             {isSelfSignUpEnabled && (

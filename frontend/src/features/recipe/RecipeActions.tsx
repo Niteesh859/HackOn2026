@@ -171,7 +171,13 @@ export function RecipeActions({
   };
 
   const handlePrint = () => {
-    window.print();
+    const previous = document.title;
+    document.title = recipe.title + ' - Andaaz Se';
+    try {
+      window.print();
+    } finally {
+      document.title = previous;
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -237,8 +243,8 @@ export function RecipeActions({
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleShare()}>
           Share
         </button>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrint}>
-          Print
+        <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrint} disabled={!recipe.steps?.length || isEditing}>
+          Print / Save PDF
         </button>
 
         {isOwner && (
