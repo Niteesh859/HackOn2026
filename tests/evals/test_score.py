@@ -9,8 +9,10 @@ import pytest
 from evals import build_cases
 from evals.fake import fake_recipe
 from evals.score import (
+    CUE_MIN,
     _canon_text,
     _cue_coverage,
+    _key,
     _names_fixed_topic,
     _num,
     _spoon_words,
@@ -32,6 +34,8 @@ from evals.score import (
     step_similarity,
     tokens,
     is_amount_question,
+    keys,
+    translit,
     says_optional,
     used_not_negated,
 )
@@ -292,7 +296,53 @@ def test_stem(tok, stem):
 def test_tokens_and_norm():
     assert tokens(None) == [] and norm("") == ""
     assert tokens("Full-Cream Milk, 2 cups!") == ["full", "cream", "milk", "cup"]
-    assert tokens("अदरक") == []
+    # behaviour change: Devanagari used to be dropped ([]); it is now transliterated
+    assert tokens("अदरक") == ["adrak"]
+    assert tokens("जीरा crackle होने लगे") == ["jeeraa", "crackle", "hone", "lage"]
+
+
+# ---------- Devanagari -> Roman and the phonetic key ----------
+
+@pytest.mark.parametrize("dev,roman", [
+    ("", ""), ("plain ASCII, 2 cups!", "plain ASCII, 2 cups!"),   # no Devanagari -> unchanged
+    ("जी", "jee"), ("अच्छा", "achchhaa"), ("रंग", "rang"), ("जाएं", "jaaen"), ("दुःख", "duhkh"),
+    ("\u091c\u093c\u0940\u0930\u093e", "zeeraa"),   # ज + combining nukta
+    ("\u095b\u0940\u0930\u093e", "zeeraa"),           # precomposed ज़
+    ("कढ़ाई", "kadhaaee"), ("छोड़ने", "chhodne"),
+    ("फ़्राई", "fraaee"), ("ऊपर", "oopar"), ("तक", "tak"), ("न", "na"), ("गहरा", "gahraa"),
+    ("अदरक", "adrak"), ("खुशबू", "khushboo"), ("दिखने", "dikhne"), ("चावल", "chaaval"),
+    ("२ कप", "2 kap"), ("लगे।", "lage."), ("खिले-खिले", "khile-khile"),
+    ("जीरा crackle होने लगे", "jeeraa crackle hone lage"), ("ि", "i"), ("्", ""),
+])
+def test_translit(dev, roman):
+    assert translit(dev) == roman
+
+
+def test_translit_none():
+    assert translit(None) == ""
+
+
+@pytest.mark.parametrize("a,b", [
+    ("gehra", "gahraa"), ("achha", "achchhaa"), ("paani", "paanee"), ("jaye", "jaae"),
+    ("jayein", "jaaen"), ("jayein", "jaye"), ("dikhen", "dikhe"), ("colour", "color"), ("doh", "do"),
+    ("chawal", "chaaval"), ("halwa", "halvaa"), ("kadhai", "kadhaaee"), ("dhaniya", "dhania"),
+    ("jeera", "zeera"), ("khushboo", "khushbu"), ("ghee", "ghee"), ("golden", "golden"),
+])
+def test_key_folds_spelling_variants(a, b):
+    assert _key(a) == _key(b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("oil", "boil"), ("lemon", "lime"), ("gold", "golden"), ("na", "ne"), ("ka", "ke"),
+    ("crackle", "crack"), ("edge", "egg"), ("tea", "to"),
+])
+def test_key_keeps_different_words_apart(a, b):
+    assert _key(a) != _key(b)
+
+
+def test_keys_same_words_in_both_scripts():
+    assert keys("रंग अच्छा गहरा") == keys("rang achha gehra")
+    assert keys(None) == []
 
 
 def test_contains_keyword_is_word_start():
@@ -517,6 +567,63 @@ def test_cue_coverage():
     assert _cue_coverage(None, "do ubaal aane do") == 0.0
     assert _cue_coverage("do ubaal aane do", "Do ubaal aane do") == 1.0
     assert _cue_coverage("anything", "123") == 0.0
+
+
+# Real pairs from the 2026-12-19 end-to-end samples: the pipeline keeps the cue in the
+# transcript's script (Devanagari + English), the answer key is Roman. Regression: these were
+# all 0 coverage (Devanagari dropped) and showed as "needs a look".
+REAL_CUE_PAIRS = [
+    ("रंग अच्छा गहरा ना हो जाए", "jab tak rang achha gehra na ho jaye"),
+    ("दो उबाल आने दो", "do ubaal aane do"),
+    ("जीरा crackle होने लगे", "jeera crackle hone lage"),
+    ("जब तक पानी absorb ना हो जाए और चावल खिले-खिले ना दिखे",
+     "jab tak paani absorb na ho jaye aur chawal khile khile na dikhen"),
+    ("जब edges golden हो जाएं और ऊपर से गीला ना दिखे", "Jab edges golden ho jayein aur upar se geela na dikhe"),
+    ("raw smell चली ना जाए और color golden ना हो जाए", "jab tak raw smell chali na jaye aur colour golden na ho jaye"),
+    ("जब तक चीनी पूरी dissolve ना हो जाए", "jab tak cheeni poori dissolve na ho jaye"),
+    ("color golden ना हो जाए और roasted खुशबू ना आने लगे",
+     "Jab tak colour golden na ho jaye aur roasted khushboo na aane lage"),
+    ("हलवा कढ़ाई के sides ना छोड़ने लगे और घी उभर ना दिखने लगे",
+     "jab tak halwa kadhai ke sides na chhodne lage aur ghee upar na dikhne lage"),
+    ("जब तक golden ना हो जाए और खुशबू ना आने लगे।", "jab tak golden na ho jaye aur khushboo na aane lage"),
+]
+
+
+@pytest.mark.parametrize("cue,phrase", REAL_CUE_PAIRS)
+def test_cue_coverage_devanagari_cue_vs_roman_key(cue, phrase):
+    assert _cue_coverage(cue, phrase) >= CUE_MIN
+
+
+def test_cue_coverage_unrelated_devanagari_cue_stays_low():
+    assert _cue_coverage("दो उबाल आने दो", "jab tak raw smell chali na jaye") < CUE_MIN
+    assert _cue_coverage("रंग अच्छा गहरा ना हो जाए", "do ubaal aane do") < CUE_MIN
+
+
+def test_keep_cue_catches_a_devanagari_cue(cases):
+    # C01-L3 regression: the cue kept in Devanagari was "needs judge (maybe translated)"
+    c = cases["C01"]
+    r = fake_recipe(c)
+    lab = next(l for l in c["labels"]["labels"] if l["id"] == "C01-L3")
+    st = next(s for s in r["steps"] if lab["segment_id"] in (s.get("from_segments") or []))
+    st["cue"] = "रंग अच्छा गहरा ना हो जाए"
+    res = label(score_case(r, None, c), "C01-L3")
+    assert res["caught"] and not res["needs_judge"]
+
+
+def test_devanagari_text_matches_roman_names_and_aliases():
+    sugar = {"name": "sugar", "aliases": ["cheeni"]}
+    cumin = {"name": "cumin", "aliases": ["jeera"]}
+    assert mentions_ingredient("चीनी डालो", sugar)
+    assert not mentions_ingredient("boil", {"name": "oil"})
+    assert name_similarity("जीरा", cumin) == 1.0
+    assert _canon_text("जीरा डालो", [cumin]) == {"cumin", "daalo"}
+
+
+def test_devanagari_in_keyword_negation_and_amounts():
+    assert contains_keyword("पड़ोसन ने कहा", "padosan")
+    assert not contains_keyword("boil the water", "oil")
+    assert not used_not_negated("add butter, oil नहीं", "oil")
+    assert parse_amount("२ कप") == (2.0, None) and parse_amount("दो") == (2.0, None)
 
 
 def test_hidden_amount_filled_with_another_value_is_still_asked(cases):

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 LABEL_TYPES = ("U", "F", "O", "S", "N", "X")
@@ -58,12 +59,158 @@ def _stem(tok: str) -> str:
 _STOP_STEMS = _STOP | {_stem(w) for w in _STOP}
 
 
+# ---------- Devanagari -> Roman (Hinglish) ----------
+# The answer key is Roman Hinglish; the pipeline keeps cues and titles in the transcript's own
+# script (Devanagari mixed with English words). translit() makes both sides Roman, _key() then
+# folds spelling variants, so 'गहरा' and 'gehra' compare equal.
+
+_DEV_CONS = {
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh",
+    "ञ": "n", "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d",
+    "ध": "dh", "न": "n", "ऩ": "n", "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y",
+    "र": "r", "ऱ": "r", "ल": "l", "ळ": "l", "ऴ": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s",
+    "ह": "h",
+    # precomposed nukta letters U+0958..U+095F (the combining nukta is handled in translit)
+    "\u0958": "q", "\u0959": "kh", "\u095a": "g", "\u095b": "z", "\u095c": "d", "\u095d": "dh",
+    "\u095e": "f", "\u095f": "y",
+}
+_DEV_NUKTA = {"k": "q", "j": "z", "ph": "f"}          # consonant + combining nukta; others unchanged
+_DEV_VOWELS = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ॠ": "ri", "ऌ": "li",
+    "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o", "ऍ": "e", "ऎ": "e", "ऒ": "o",
+}
+_DEV_MATRAS = {
+    "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "ॄ": "ri", "े": "e", "ै": "ai",
+    "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "e", "ॆ": "e", "ॊ": "o",
+}
+_DEV_OTHER = {"।": ".", "॥": ".", "ॐ": "om", "ऽ": "", "\u200c": "", "\u200d": "",
+              **{chr(0x0966 + i): str(i) for i in range(10)}}
+_VIRAMA, _NUKTA = "\u094d", "\u093c"
+_NASALS = {"ं": "n", "ँ": "n", "ः": "h"}         # anusvara, chandrabindu -> n; visarga -> h
+
+
+def _drop_schwas(word: list[list]) -> None:
+    """Delete inherent 'a' in one Devanagari word, in place. Items: ['C', roman, vowel] (vowel None
+    = inherent schwa, '' = none, else a matra), ['V', roman] or ['N', roman].
+
+    Cases: word-final schwa dropped when the word has another syllable ('तक' -> tak); single
+    syllable kept ('न' -> na); medial schwa between a vowel-bearing syllable and consonant+vowel
+    dropped, scanning right to left so two in a row are not both dropped ('गहरा' -> gahraa,
+    'अदरक' -> adrak); schwa before an anusvara kept ('रंग' -> rang); first letter's schwa kept."""
+    syllables = sum(1 for it in word if it[0] == "V" or (it[0] == "C" and it[2] != ""))
+    for i in range(len(word) - 1, -1, -1):
+        it = word[i]
+        if it[0] != "C" or it[2] is not None:
+            continue
+        if i == len(word) - 1:
+            if syllables > 1:
+                it[2] = ""
+            continue
+        if i == 0:
+            continue
+        prev, nxt = word[i - 1], word[i + 1]
+        prev_vowel = prev[0] == "V" or (prev[0] == "C" and prev[2] != "")
+        next_cv = nxt[0] == "C" and nxt[2] != ""
+        if prev_vowel and next_cv:
+            it[2] = ""
+
+
+def translit(text: str | None) -> str:
+    """Devanagari -> lowercase Roman Hinglish; every other character passes through unchanged.
+
+    Cases: None -> ''; no Devanagari -> the text unchanged (byte for byte); consonant + matra
+    ('जी' -> jee); virama joins a conjunct ('अच्छा' -> achchhaa); anusvara / chandrabindu -> n
+    ('रंग' -> rang, 'जाएं' -> jaaen); visarga -> h; nukta, combining or precomposed ('ज़' -> z,
+    'ड़' -> d, 'फ़' -> f); independent vowels ('ऊपर' -> oopar); inherent schwa dropped at word end
+    and in the common medial spot (see _drop_schwas); Devanagari digits -> ASCII digits; danda ->
+    '.'; mixed script ('जीरा crackle होने लगे') keeps the English words as they are; a stray matra
+    or virama with no consonant before it -> its vowel / nothing."""
+    if not text:
+        return ""
+    if not any("\u0900" <= ch <= "\u097f" for ch in text):
+        return text
+    items: list[list] = []
+    for ch in text:
+        last = items[-1] if items else None
+        last_c = last is not None and last[0] == "C"
+        if ch in _DEV_CONS:
+            items.append(["C", _DEV_CONS[ch], None])
+        elif ch == _NUKTA:
+            if last_c:
+                last[1] = _DEV_NUKTA.get(last[1], last[1])
+        elif ch in _DEV_MATRAS:
+            if last_c and last[2] is None:
+                last[2] = _DEV_MATRAS[ch]
+            else:
+                items.append(["V", _DEV_MATRAS[ch]])
+        elif ch == _VIRAMA:
+            if last_c:
+                last[2] = ""
+        elif ch in _NASALS:
+            items.append(["N", _NASALS[ch]])
+        elif ch in _DEV_VOWELS:
+            items.append(["V", _DEV_VOWELS[ch]])
+        else:
+            items.append(["X", _DEV_OTHER.get(ch, ch)])
+    word: list[list] = []
+    for it in [*items, ["X", ""]]:                   # sentinel closes the last word
+        if it[0] == "X":
+            _drop_schwas(word)
+            word = []
+        else:
+            word.append(it)
+    return "".join(it[1] + ("a" if it[2] is None else it[2]) if it[0] == "C" else it[1]
+                   for it in items)
+
+
+_KEY_FOLDS = [
+    ("chchh", "C"), ("cchh", "C"), ("chh", "C"), ("cch", "C"), ("ch", "C"),   # C = the 'ch' sound
+    ("kh", "k"), ("gh", "g"), ("jh", "j"), ("th", "t"), ("dh", "d"), ("ph", "f"), ("bh", "b"),
+    ("sh", "s"), ("ck", "k"), ("q", "k"), ("z", "j"), ("w", "v"),
+    ("eh", "ah"),                                                             # gehra = gahra
+    ("ee", "i"), ("oo", "u"),
+]
+
+
+@lru_cache(maxsize=None)
+def _key(tok: str) -> str:
+    """Phonetic key of one lowercase token, so Hinglish spelling variants compare equal. Used
+    on both sides of every text comparison; English words map to themselves' key the same way.
+
+    Cases: '' -> ''; aspirate and spelling digraphs folded (chh/ch, kh/k, dh/d, sh/s, ph/f, w/v,
+    z/j, q/k); 'eh' -> 'ah' (gehra = gahraa); ee -> i, oo -> u, doubled letters collapsed (paani =
+    paanee = pani, achha = achchhaa); 'y' between vowels dropped (jaye = jaae, dhaniya = dhania);
+    final -en / -ein lose the n (dikhen = dikhe, jayein = jaaen = jaye); then 'ei' -> 'e'; final h
+    after a vowel dropped (doh = do); British -our -> -or (colour = color). Vowels are kept (only
+    folded), so 'oil' != 'boil', 'lemon' != 'lime', 'gold' != 'golden'."""
+    s = tok
+    for a, b in _KEY_FOLDS:
+        s = s.replace(a, b)
+    s = re.sub(r"our$", "or", s)
+    if len(s) > 3:
+        s = re.sub(r"(e|ei)n$", r"\1", s)
+    s = re.sub(r"(?<=[aeiou])h$", "", s)
+    s = re.sub(r"(?<=[aeiou])y(?=[aeiou])", "", s)
+    s = re.sub(r"(.)\1+", r"\1", s)
+    s = s.replace("ei", "e")
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def keys(text: str | None) -> list[str]:
+    """_key of every token. Cases: None or '' -> []; Devanagari and Roman spellings of the same
+    Hindi words give the same list ('रंग अच्छा' == 'rang achha')."""
+    return [_key(t) for t in tokens(text)]
+
+
 def tokens(text: str) -> list[str]:
-    """Lowercase ASCII letter runs, hyphens split, each stemmed.
+    """Lowercase ASCII letter runs, hyphens split, each stemmed. Devanagari is transliterated
+    to Roman first (translit), so it is no longer dropped.
 
     Cases: None or '' -> []; digits and punctuation dropped; 'full-cream' -> ['full', 'cream'];
-    non-Latin script (Devanagari) -> [] (clips are Hinglish in Latin script)."""
-    return [_stem(t) for t in re.findall(r"[a-z]+", (text or "").lower().replace("-", " "))]
+    Devanagari -> Roman words ('अदरक' -> ['adrak']); mixed script keeps both ('जीरा crackle' ->
+    ['jeeraa', 'crackle']); pure ASCII exactly as before."""
+    text = translit(text)
+    return [_stem(t) for t in re.findall(r"[a-z]+", text.lower().replace("-", " "))]
 
 
 def norm(text: str) -> str:
@@ -72,12 +219,17 @@ def norm(text: str) -> str:
 
 
 def contains_keyword(text: str, keyword: str) -> bool:
-    """Word-start substring match, case-insensitive ('neighbo' matches 'neighbour').
+    """Word-start substring match, case-insensitive ('neighbo' matches 'neighbour'), in the text
+    as written or in its Roman transliteration (exact spelling, no _key folding: prefixes are
+    too short to fold safely).
 
     Cases: None text -> False; keyword inside a word -> False ('oil' not in 'boil');
     keyword at a word start -> True ('aunt' in 'aunty'); multi-word keyword ('5 am');
-    regex characters in the keyword are literal."""
-    return re.search(r"\b" + re.escape(keyword.lower()), (text or "").lower()) is not None
+    regex characters in the keyword are literal; Devanagari text whose transliteration starts a
+    word with the keyword -> True ('पड़ोसन' has 'padosan')."""
+    pat = r"\b" + re.escape(keyword.lower())
+    t = (text or "").lower()
+    return re.search(pat, t) is not None or re.search(pat, translit(t)) is not None
 
 
 # ---------- amounts ----------
@@ -148,11 +300,11 @@ def _amount_text(text: str | None) -> str:
     """Normalise free text before reading quantities from it (shared by parse_amount and
     quantity_mentions, so both read the same numbers).
 
-    Cases: None -> ''; lowercase; hyphen -> space ('1-1/2'); spoon words -> tsp/tbsp;
+    Cases: None -> ''; Devanagari transliterated ('२ कप' -> '2 kap'); lowercase; hyphen -> space ('1-1/2'); spoon words -> tsp/tbsp;
     '<n> and a half' -> '<n+0.5>' (digits or words: 'one and a half', '2 and a half');
     'a half' / 'a quarter' -> 'half' / 'quarter' (not 1); 'a few' / 'a little' / 'a bit' ->
     no quantity (not 1)."""
-    s = _spoon_words((text or "").lower().replace("-", " "))
+    s = _spoon_words(translit(text).lower().replace("-", " "))
     s = re.sub(rf"({_NUM_RE}|\b(?:{_WORD_RE})\b)\s+and\s+an?\s+half\b",
                lambda m: f"{_num(m[1]) + 0.5:g}" if _num(m[1]) is not None else m[0], s)
     s = re.sub(r"\ban?\s+(half|quarter)\b", r"\1", s)
@@ -236,13 +388,15 @@ def name_similarity(out_name: str, truth_ing: dict) -> float:
 
     Cases: empty/None output name -> 0.0; truth without 'aliases' key; alias that is only
     descriptors -> skipped; exact alias -> 1.0; plural vs singular -> 1.0 (stemmed);
-    partial overlap ('salt' vs 'black salt' -> 0.5); no overlap -> 0.0."""
+    partial overlap ('salt' vs 'black salt' -> 0.5); no overlap -> 0.0; tokens compared by
+    _key, so spellings and scripts agree ('जीरा' / 'jira' = alias 'jeera')."""
     a = _name_tokens(out_name)
     if not a:
         return 0.0
+    a = {_key(t) for t in a}
     best = 0.0
     for cand in [truth_ing["name"], *truth_ing.get("aliases", [])]:
-        b = _name_tokens(cand)
+        b = {_key(t) for t in _name_tokens(cand)}
         if not b:
             continue
         best = max(best, 1.0 if a == b else len(a & b) / max(len(a), len(b)))
@@ -277,12 +431,14 @@ def match_ingredients(out_ings: list[dict], truth_ings: list[dict]) -> dict[int,
 
 
 def mentions_ingredient(text: str, truth_ing: dict) -> bool:
-    """Whole-word (normalised) mention of the truth name or an alias.
+    """Whole-word mention of the truth name or an alias, compared as _key sequences.
 
     Cases: None/'' text -> False; alias mention ('cheeni' -> sugar); plural ('lemons' -> lemon);
-    name inside a longer word -> False ('oil' in 'boil'); empty alias ignored."""
-    t = f" {norm(text)} "
-    return any(f" {norm(c)} " in t for c in [truth_ing["name"], *truth_ing.get("aliases", [])] if norm(c))
+    name inside a longer word -> False ('oil' in 'boil'); empty alias ignored; Devanagari or
+    other spelling ('चीनी', 'chini' -> alias 'cheeni')."""
+    t = f" {' '.join(keys(text))} "
+    cands = [" ".join(keys(c)) for c in [truth_ing["name"], *truth_ing.get("aliases", [])]]
+    return any(f" {c} " in t for c in cands if c)
 
 
 # ---------- step matching ----------
@@ -294,22 +450,36 @@ STEP_SCORE_MIN = 0.4
 def _canon_text(text: str, truth_ings: list[dict]) -> set[str]:
     """Content tokens, with ingredient aliases rewritten to the truth name ('jeera' -> cumin).
 
+    Aliases are found by _key sequence, so a Devanagari or variant spelling is rewritten too
+    ('जीरा' -> cumin). Words are returned as tokens (not keys); compare them through _key.
+
     Cases: None/'' -> set(); longest alias first ('chai patti' before 'patti'); stop words and
-    generic verbs dropped, also in stemmed form ('this' -> 'thi'); no ingredients -> plain tokens."""
-    t = f" {norm(text)} "
+    generic verbs dropped, also in stemmed form ('this' -> 'thi'); no ingredients -> plain tokens;
+    alias in another script or spelling -> rewritten."""
+    words = tokens(text)
     names = []
     for ing in truth_ings:
-        for c in sorted([ing["name"], *ing.get("aliases", [])], key=len, reverse=True):
+        for c in [ing["name"], *ing.get("aliases", [])]:
             names.append((norm(c), norm(ing["name"])))
     for alias, canon in sorted(names, key=lambda x: len(x[0]), reverse=True):
-        if alias and alias != canon:
-            t = t.replace(f" {alias} ", f" {canon} ")
-    return {w for w in t.split() if w not in _STOP_STEMS}
+        if not alias or alias == canon:
+            continue
+        ak, cw = [_key(w) for w in alias.split()], canon.split()
+        i, out = 0, []
+        while i < len(words):
+            if [_key(w) for w in words[i:i + len(ak)]] == ak:
+                out += cw
+                i += len(ak)
+            else:
+                out.append(words[i])
+                i += 1
+        words = out
+    return {w for w in words if w not in _STOP_STEMS}
 
 
 def step_similarity(out_step: dict, truth_step: dict, truth_ings: list[dict]) -> tuple[float, float, float]:
     """(score, seg, text). seg = share of the truth step's segments in out.from_segments;
-    text = share of the truth step's content tokens found in out.text (+cue).
+    text = share of the truth step's content tokens found in out.text (+cue), compared by _key.
     score = 0.5*seg + 0.5*text.
 
     Cases: truth step with no segments -> seg 0; truth text all stop words -> text 0; output
@@ -318,6 +488,7 @@ def step_similarity(out_step: dict, truth_step: dict, truth_ings: list[dict]) ->
     seg = len(ts & set(out_step.get("from_segments") or [])) / len(ts) if ts else 0.0
     tt = _canon_text(truth_step["text"], truth_ings)
     ot = _canon_text(f"{out_step.get('text') or ''} {out_step.get('cue') or ''}", truth_ings)
+    tt, ot = {_key(w) for w in tt}, {_key(w) for w in ot}
     text = len(tt & ot) / len(tt) if tt else 0.0
     return 0.5 * seg + 0.5 * text, seg, text
 
@@ -474,10 +645,14 @@ def check_ask_question(label: dict, ctx: dict) -> dict:
 
 
 def _cue_coverage(cue: str | None, phrase: str) -> float:
-    """Share of the phrase's words found in the cue (raw words, no stemming).
-    Cases: cue None/'' -> 0; phrase with no letters -> 0; verbatim cue -> 1.0."""
-    p = set(re.findall(r"[a-z]+", phrase.lower()))
-    c = set(re.findall(r"[a-z]+", (cue or "").lower()))
+    """Share of the phrase's distinct words found in the cue, both sides as _key (so a cue kept in
+    Devanagari, as the pipeline does, matches the Roman answer key).
+    Cases: cue None/'' -> 0; phrase with no letters -> 0; verbatim cue -> 1.0; Devanagari cue
+    of the same words -> 1.0 ('दो उबाल आने दो' vs 'do ubaal aane do'); cue that leaves out
+    'jab tak' -> those words count as missing (the real pairs still pass CUE_MIN); unrelated
+    cue -> low."""
+    p = set(keys(phrase))
+    c = set(keys(cue))
     return len(p & c) / len(p) if p else 0.0
 
 
@@ -548,6 +723,10 @@ def _ingredient_texts(ctx: dict, names: list[str]) -> list[str]:
 # after it ('oil nahi'), mean the item is NOT used.
 _NEG_BEFORE = {"not", "no", "without", "instead", "nahi", "nahin", "na", "mat", "never", "except"}
 _NEG_AFTER = {"nahi", "nahin", "na", "mat"}
+# compared as _key, so Devanagari 'नहीं' (-> naheen) and 'ना' (-> naa) count too
+_NEG_BEFORE_KEYS = {_key(w) for w in _NEG_BEFORE}
+_NEG_AFTER_KEYS = {_key(w) for w in _NEG_AFTER}
+_RATHER_THAN = [_key("rather"), _key("than")]
 
 
 def used_not_negated(text: str | None, keyword: str) -> bool:
@@ -557,8 +736,9 @@ def used_not_negated(text: str | None, keyword: str) -> bool:
 
     Cases: None/'' -> False; 'add 1 tbsp oil' -> True; 'add 1 teaspoon butter, not oil.' ->
     False (C05 regression); 'butter instead of oil' / 'no oil' / 'without any oil' / 'rather than
-    oil' / 'oil nahi' -> False; 'not oil ... then add oil' -> True (second use); 'boil' -> False."""
-    t = (text or "").lower()
+    oil' / 'oil nahi' -> False; 'not oil ... then add oil' -> True (second use); 'boil' -> False;
+    Devanagari negation after a Roman word ('oil नहीं' -> 'oil nahin') -> False."""
+    t = translit(text).lower()
     for m in re.finditer(r"\b" + re.escape(keyword.lower()), t):
         before = re.findall(r"[a-z]+", t[:m.start()])[-2:]
         tail = t[m.end():]
@@ -566,7 +746,8 @@ def used_not_negated(text: str | None, keyword: str) -> bool:
         if tail[:1].isalpha():          # still inside the matched word ('oils'): skip its rest
             words_after = words_after[1:]
         after = words_after[:1]
-        negated = bool(_NEG_BEFORE & set(before)) or before == ["rather", "than"] or bool(_NEG_AFTER & set(after))
+        before, after = [_key(w) for w in before], [_key(w) for w in after]
+        negated = bool(_NEG_BEFORE_KEYS & set(before)) or before == _RATHER_THAN or bool(_NEG_AFTER_KEYS & set(after))
         if not negated:
             return True
     return False
