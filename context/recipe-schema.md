@@ -2,6 +2,25 @@ Status: draft
 
 # Andaaz Se | Agent B integration guide
 
+### Mumbai worker · provider setup
+
+The shared Lambda `AndaazSeAudioWorkerDev` stays on `AGENT_HANDLER=test_agent:generate`. Uploading parameters alone never turns on paid calls. Sample mode does not read SSM.
+
+In **Systems Manager → Parameter Store** in **ap-south-1**, create three Standard parameters. Use the default AWS managed SSM key for SecureString.
+
+| Full name | Type | Content |
+|---|---|---|
+| `/andaaz-se/dev/FISH_AUDIO_API_KEY` | SecureString | Fish Audio API key |
+| `/andaaz-se/dev/OPENROUTER_API_KEY` | SecureString | OpenRouter API key |
+| `/andaaz-se/dev/OPENROUTER_MODEL` | String | Tested model ID |
+
+- Worker settings: `AGENT_SSM_PREFIX=/andaaz-se/dev`, `HEAR_PROVIDER=fish_audio`, `MODEL_PROVIDER=openrouter`, 300 s, 512 MB.
+- Role: `ssm:GetParameters` on only those three ARNs. No write, list or history access in the worker policy.
+- After team approval and valid credentials, change only `AGENT_HANDLER` to `agent.pipeline:generate`. Test with one short, consented recording. Audio goes to Fish Audio and text goes to OpenRouter.
+- For sample mode, restore `test_agent:generate`. No ZIP rebuild needed. Missing or invalid settings in live mode fail the job. They never substitute a sample recipe.
+- Local agent work: leave `AGENT_SSM_PREFIX` unset for local provider environment variables. Never put keys in frontend settings or Git.
+
+
 ### Start here · Agent B team
 
 Implement `generate(*, recipeId: str, audioKey: str) -> dict` in `agent/pipeline.py` or provide another importable entry point. A4 calls it directly. There is no callback API. B owns transcription and inference. A owns persistence and answers.
@@ -40,7 +59,7 @@ $env:AGENT_HANDLER = $settings.agent
 $settings
 ```
 
-At handoff the deployed setting is `test_agent:generate`. That module is generated in the fixture ZIP. For local work set `$env:AGENT_HANDLER = 'agent.pipeline:generate'` once your package exists. This does not change Lambda.
+At handoff the deployed setting is `test_agent:generate`. The full worker ZIP includes the sample module and the real pipeline. For local work set `$env:AGENT_HANDLER = 'agent.pipeline:generate'` once your package exists. This does not change Lambda.
 
 <details>
 <summary>Check AWS access and prepare the switch to Agent B</summary>

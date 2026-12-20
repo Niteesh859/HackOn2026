@@ -121,6 +121,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · SSM provider configuration
+- Did: config._provider_values, one decrypted GetParameters batch per settings load
+- Exposes: AGENT_SSM_PREFIX, no secret values in os.environ or settings repr
+- Needs: two SecureString keys and one model ID when prefix configured
+- Affects: Fish Audio and OpenRouter, local env fallback only without prefix
+- Open: live paid provider test after activation
+
 ### 2026-12-20 · Ingredient answer handoff
 - Did: pipeline.to_backend optional ingredientIndex for a single missing amount
 - Exposes: internal zero-based ingredient list position, omitted on merged prompts
@@ -182,10 +189,3 @@ _None yet._
 - Exposes: none (RecipeFile shape unchanged)
 - Affects: tests (suite now 356 tests, above the ~35 target in `context/testing.md`, by request)
 - Open: Python version still an Open decision (3.14 tested)
-
-### 2026-12-18 · Extraction pipeline v0, build steps 1–4
-- Did: `schema.py`, `check.py`, `prompts/extract.py`, `model.py`, `config.py`, `extract.py`, `contracts.py`, `run_local.py` per `context/extraction-pipeline.md`
-- Exposes: `contracts.build_recipe_from_segments` — function — working
-- Needs: Bedrock model id (`BEDROCK_MODEL_ID`) + AWS creds for the baseline eval
-- Affects: evals (`evals/run.py` calls it), tests (`tests/fixtures/recipe_file.json` is the shared sample)
-- Open: build steps 6–8 (prepare, hear, Lambda) wait for the baseline score

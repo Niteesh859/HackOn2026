@@ -125,8 +125,8 @@ Status: `not started | in progress | blocked | working | stable | off`
 ### agent/
 - **Does:** audio in, recipe file v2 (with questions) out, once per recording: hear (Fish Audio ASR) → prepare → extract (one OpenRouter free-model call) → check. Design `context/extraction-pipeline.md`.
 - **Exposes:** `agent.pipeline:generate(*, recipeId, audioKey) -> dict` (the backend's AGENT_HANDLER; returns the `sample-recipe.json` shape, raises `AgentError` with `.error_code`); `agent.contracts.build_recipe_from_segments`; shapes `agent/schema.py`.
-- **Needs:** `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` in the worker Lambda env; Lambda ~5 min timeout (a live run took ~70 s to 3 min), 512 MB+.
-- **Open:** worker not switched on real AWS yet (still `test_agent:generate`, 30 s).
+- **Needs:** Mumbai SSM parameters per [recipe-schema.md](recipe-schema.md), 300 s, 512 MB.
+- **Open:** keep sample mode until the team authorizes live calls, then test a short recording.
 
 ### evals/
 - **Does:** measures recipe quality (extraction) and transcription quality (hearing) on the 12-clip dataset v1 (`evals/dataset/`); end-to-end samples page with pass/fail checks.
@@ -139,7 +139,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Does:** CDK app that creates and wires every AWS resource (not started). Now: `infra/local/`: moto stack (`docker-compose.yml`) and the worker ZIP build (`build_zip.py`, backend worker + agent, Python 3.12 x86_64, ~40 MB zipped / 150 MB unzipped).
 - **Exposes:** `python infra/local/build_zip.py [--with-fakes]`; stack outputs _TBD_; deploy command _TBD_.
 - **Needs:** handler paths, env vars and IAM needs (backend); runtime needs (agent); build output (frontend).
-- **Open:** CDK app; real deploy of the worker ZIP
+- **Open:** CDK app, live provider activation. Combined ZIP includes both sample and real handlers.
 
 ### tests/
 - **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures. `tests/integration/`: backend + agent in one Lambda on the local stack (`RUN_INTEGRATION=1`, needs Docker; `RUN_LIVE=1` adds the real model).
@@ -165,7 +165,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 
 | Date | From | To | Need |
 |---|---|---|---|
-| 2026-12-20 | agent (Niteesh) | backend (Avula Ram Swaroop) | **Switch the real worker** `AndaazSeAudioWorkerDev` to the agent, when the team agrees (paid Fish calls start then): build `python infra/local/build_zip.py` (~40 MB, upload via S3), keep handler `backend.functions.audio_received.lambda_handler`, set `AGENT_HANDLER=agent.pipeline:generate`, Timeout ~300 s (a live run took 70 s to 3 min), Memory 512 MB+, env `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Keep the old ZIP to roll back. First run `RUN_INTEGRATION=1 python -m pytest tests/integration` (Docker) |
+| 2026-12-20 | agent | backend | Keep sample active. After credentials and approval, switch only AGENT_HANDLER per recipe-schema.md and verify paid processing. |
 | 2026-12-20 | agent (Niteesh) | backend + frontend | **Gap (optional):** the agent knows each step's and ingredient's source segments and start second (`from_segments`, `start_seconds`) and which amounts are unknown; the API shape drops them. Would allow "play this step" and marking missing amounts in the list. Contract change |
 
 ## Contract changes

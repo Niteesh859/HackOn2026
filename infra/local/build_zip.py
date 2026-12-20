@@ -58,7 +58,7 @@ def build(with_fakes: bool = False, out: Path = BUILD / "worker.zip") -> Path:
     Cases:
     - dependencies cached in build/deps-<hash of requirements> -> reused, not reinstalled
     - with_fakes -> it_agent.py at the ZIP root and it_data/<clip>.json from evals/samples
-    - without -> no test code in the ZIP
+    - without -> include sample handler, omit integration fakes
     """
     req = ROOT / "agent/requirements.txt"
     deps = BUILD / f"deps-{hashlib.sha256(req.read_bytes()).hexdigest()[:12]}"
@@ -75,6 +75,9 @@ def build(with_fakes: bool = False, out: Path = BUILD / "worker.zip") -> Path:
         for folder in ("backend", "agent"):
             for path in source_files(ROOT / folder):
                 z.write(path, path.relative_to(ROOT).as_posix())
+        # Keep the existing development handler available during rollout and rollback.
+        z.write(ROOT / "infra/local/sample_agent.py", "test_agent.py")
+        z.write(ROOT / "tests/fixtures/sample-recipe.json", "sample-recipe.json")
         if with_fakes:
             for path in FAKES.glob("*.py"):
                 z.write(path, path.name)
