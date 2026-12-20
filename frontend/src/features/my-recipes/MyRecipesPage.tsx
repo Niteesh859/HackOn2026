@@ -1,3 +1,4 @@
+import { RecipeSearch, useRecipeSearch } from '../../components/RecipeSearch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { listMyRecipes } from '../../api/client';
@@ -24,6 +25,7 @@ export function MyRecipesPage() {
   }, [location.key]);
 
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
+  const { matches, searchProps } = useRecipeSearch(recipes);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pollError, setPollError] = useState<string | null>(null);
@@ -165,6 +167,7 @@ export function MyRecipesPage() {
         </div>
       )}
 
+      {recipes.length > 0 && <RecipeSearch {...searchProps} />}
       {recipes.length === 0 ? (
         <EmptyState
           title="No recipes yet"
@@ -175,9 +178,9 @@ export function MyRecipesPage() {
             </Link>
           }
         />
-      ) : (
+      ) : matches.length > 0 ? (
         <ul className="recipe-grid" aria-label="My recipes list">
-          {recipes.map((recipe) => (
+          {matches.map((recipe) => (
             <li key={recipe.recipeId}>
               <Link
                 to={`/recipes/${encodeURIComponent(recipe.recipeId)}`}
@@ -210,7 +213,7 @@ export function MyRecipesPage() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
     </section>
   );
 }

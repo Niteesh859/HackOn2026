@@ -1397,3 +1397,29 @@ a {
     padding: 0;
   }
 }
+
+.recipe-search { margin-bottom: 1.25rem; }
+.recipe-search-field { position: relative; max-width: 34rem; }
+.recipe-search-field svg {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.recipe-search-field input { min-height: 46px; padding: 0.75rem 4rem 0.75rem 2.65rem; }
+.recipe-search-field input::-webkit-search-cancel-button { display: none; }
+.recipe-search-field button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  padding-inline: 0.85rem;
+  background: transparent;
+  color: var(--color-primary);
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.recipe-search .field-hint:empty { display: none; }

@@ -1,3 +1,4 @@
+import { RecipeSearch, useRecipeSearch } from '../../components/RecipeSearch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listPublicRecipes } from '../../api/client';
@@ -13,6 +14,7 @@ function sortNewestPublishedFirst(recipes: RecipeSummary[]): RecipeSummary[] {
 
 export function PublicRecipesPage() {
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
+  const { matches, searchProps } = useRecipeSearch(recipes);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const isMountedRef = useRef(true);
@@ -87,14 +89,15 @@ export function PublicRecipesPage() {
         </div>
       </div>
 
+      {recipes.length > 0 && <RecipeSearch {...searchProps} />}
       {recipes.length === 0 ? (
         <EmptyState
           title="No public recipes yet"
           description="When cooks publish a recipe publicly, it will appear here."
         />
-      ) : (
+      ) : matches.length > 0 ? (
         <ul className="recipe-grid" aria-label="Other recipes list">
-          {recipes.map((recipe) => (
+          {matches.map((recipe) => (
             <li key={recipe.recipeId}>
               <Link
                 to={`/recipes/${encodeURIComponent(recipe.recipeId)}`}
@@ -123,7 +126,7 @@ export function PublicRecipesPage() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -148,10 +148,14 @@ export function LoginPage() {
                 className="field-input"
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
+                aria-describedby="new-password-hint"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
               />
+              <p className="field-hint" id="new-password-hint">
+                Use at least 8 characters with uppercase and lowercase letters, a number and a symbol.
+              </p>
             </div>
             <div className="field">
               <label htmlFor="auth-confirm-password" className="field-label">
@@ -244,7 +248,7 @@ export function LoginPage() {
                   type="password"
                   className="field-input"
                   autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
-                  placeholder="At least 6 characters"
+                  placeholder={mode === 'cognito' ? 'Enter your password' : 'At least 6 characters'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -282,8 +286,8 @@ export function LoginPage() {
               </div>
             ) : (
               <p className="field-hint">
-                Use the account created for you by the project owner. Self sign-up is disabled in
-                this mode.
+                New to Andaaz Se? Ask the team for an invitation. Sign in with your email and
+                temporary password, then choose a new password.
               </p>
             )}
 
