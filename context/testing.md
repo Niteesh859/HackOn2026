@@ -87,5 +87,7 @@ Before you write an API or a logic function:
 | `tests/agent/` | B3 and B5 unit tests |
 | `tests/frontend/` | `client.ts` tests and the recipe page render test |
 | `tests/fixtures/` | `recipe_file.json` and other shared samples |
+| `tests/integration/` | Backend worker + agent in one Lambda on the local moto stack (`infra/local/`); hearing and model replayed. `RUN_INTEGRATION=1`, needs Docker |
+| `tests/infra/` | What goes into the worker ZIP |
 | `tests/smoke/` | The after-deploy smoke check. It isn't part of the suite, because it hits the real stack |
 | `tests/demo-checklist.md` | The manual demo checklist |

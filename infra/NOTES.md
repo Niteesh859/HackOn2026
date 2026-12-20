@@ -1,7 +1,7 @@
 # infra/ notes
 
 **What it is for:** Creates every AWS resource and wires them together. If it is wrong, nothing runs or permissions fail.
-**Owner:** _unassigned_ · **Last updated:** _never_
+**Owner:** _unassigned_ · **Last updated:** 2026-12-20
 
 ## Instructions for agents
 
@@ -46,6 +46,8 @@ Status: `decided | likely | TBD`. Add a row for every library or tool you introd
 | Node.js | _TBD_ | _TBD_ | decided | the CDK CLI needs it |
 | Flask API hosting | _TBD_ | | TBD | decided in `backend/NOTES.md` |
 | Frontend hosting | _TBD_ | | TBD | e.g. S3 + CloudFront or Amplify Hosting |
+| Local AWS | moto server (Docker) | 5.2.7 | decided | `infra/local/docker-compose.yml`; LocalStack needs an account token since 2026 |
+| Local Lambda image | ghcr.io/shogo82148/lambda-python | 3.12 | decided | moto runs each invocation in it |
 
 ## Handoff
 What other folders need to know about this one.
@@ -61,7 +63,8 @@ What an agent with no prior context needs to start work here.
 
 - **First-time setup:** _TBD_ (bootstrap command, AWS profile name)
 - **Stages:** _TBD_ (e.g. dev, prod)
-- **Packaging:** _TBD_ (how each Lambda is bundled, including `agent/` into `run_agent`)
+- **Packaging:** worker = one ZIP: `python infra/local/build_zip.py` → `infra/local/build/worker.zip` (backend + agent + `agent/requirements.txt` deps for manylinux x86_64 CPython 3.12; ~40 MB zipped, 150 MB unzipped, so upload through S3, not direct). Handler `backend.functions.audio_received.lambda_handler`, `AGENT_HANDLER=agent.pipeline:generate`. `--with-fakes` adds the test agent, local stack only
+- **Local stack:** `docker compose -f infra/local/docker-compose.yml up -d`, then `RUN_INTEGRATION=1 python -m pytest tests/integration` (~2 min; `IT_KEEP_STACK=1` keeps moto running; `RUN_LIVE=1` adds the real model, ~3 min)
 - **Deployed now:** _TBD_ (stage, date, smoke check pass or fail)
 - **Idle cost:** _TBD_ (resources that cost money while unused)
 
@@ -76,4 +79,9 @@ _None yet._
 
 ## Log
 
-_No entries yet._
+### 2026-12-20 · Local stack and worker ZIP
+- Did: `infra/local/docker-compose.yml` (moto on 127.0.0.1:4566 with the Docker socket), `infra/local/build_zip.py`; tests `tests/infra/`, `tests/integration/`; CI jobs `backend`, `integration`
+- Exposes: worker ZIP build command
+- Needs: Docker for the local stack
+- Affects: backend, agent (both run inside the ZIP)
+- Open: CDK app; real worker deploy needs Timeout ~300 s, 512 MB+, FISH_AUDIO_API_KEY, OPENROUTER_API_KEY, OPENROUTER_MODEL

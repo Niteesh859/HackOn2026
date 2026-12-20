@@ -124,6 +124,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · Agent error codes
+- Did: `jobs.process` copies an agent exception's `error_code` into `errorCode` when it is NO_SPEECH, NOT_A_RECIPE or INVALID_AGENT_OUTPUT; anything else stays PROCESSING_FAILED (`AGENT_ERROR_CODES`); tests `tests/backend/test_agent_errors.py`
+- Exposes: two new FAILED codes (frontend shows errorCode as-is, no change needed)
+- Needs: owner review (change made from the agent branch, `context/decisions.md` 2026-12-20)
+- Affects: frontend (new codes only), agent
+- Open: none
+
 ### 2026-12-20 · Backend A handoff
 - Did: Flask API, storage, processing worker, questions and 73 offline tests
 - Exposes: [nine routes](../context/api-contract.md) and [agent interface](../context/recipe-schema.md)

@@ -121,6 +121,13 @@ _None yet._
 
 ## Log
 
+### 2026-12-20 · Backend entry point `agent/pipeline.py`
+- Did: `generate(*, recipeId, audioKey)` for AGENT_HANDLER: reads `audio/<32 hex>` from AUDIO_BUCKET, Fish filename extension from the object's Content-Type, runs hear → prepare → extract → check, returns the backend shape; writes nothing
+- Exposes: `agent.pipeline:generate`, `to_backend(RecipeFile)`, `AgentError(reason).error_code` (no_speech → NO_SPEECH, not_a_recipe → NOT_A_RECIPE, model_output_invalid → INVALID_AGENT_OUTPUT, transcription_failed → PROCESSING_FAILED)
+- Needs: backend `jobs.process` reads `error_code` (done, same branch)
+- Affects: backend, infra (worker ZIP), tests/integration
+- Open: HEAR_PROVIDER=transcribe not supported by generate (key has no extension) → ConfigError
+
 ### 2026-12-20 · Merged dev, PR to dev
 - Did: merged `dev` (frontend PR #2, backend PR #4) into `feature/agent-pipeline-v0`, no conflicts; whole suite 968 passed (agent 449, evals 446, backend 73 with `backend/requirements-dev.txt`)
 - Did: `ci.yml` agent job also installs `evals/requirements.txt` (hearing tests import `indic_transliteration`)

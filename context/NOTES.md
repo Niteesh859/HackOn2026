@@ -85,11 +85,8 @@ The full plan is in `context/testing.md`. In short:
 
 - **File:** `.github/workflows/ci.yml` (GitHub Actions).
 - **Runs on:** every PR to `dev` or `main`, and every push to them.
-- **Now:** a placeholder. It runs, but checks nothing yet.
-- **Later:** one job per folder, added in the PR that adds that folder's first tests:
-  - backend: `pytest tests/backend`
-  - agent: `pytest tests/agent`
-  - frontend: type check, build, `tests/frontend/`
+- **Now:** `agent` (tests/agent, tests/evals, Python 3.14), `backend` (tests/backend, tests/infra, Python 3.12), `integration` (tests/integration on the moto stack, Docker).
+- **Later:** frontend: type check, build, vitest (85 tests pass locally, 2026-12-20).
 - **Rules:**
   - CI runs the same commands as the folder's "before you open a PR" step, and nothing extra.
   - No secrets, real AWS or LLM calls in CI (`context/testing.md`, rule 1).
@@ -121,13 +118,14 @@ Status: `not started | in progress | blocked | working | stable | off`
 - Flask A1–A5, Cognito, DynamoDB, S3 and Lambda fixture worker
 - Nine routes and frontend quick start in [api-contract.md](api-contract.md)
 - Worker contract and validation in [recipe-schema.md](recipe-schema.md)
-- Open work: shared API hosting, alignment with Agent B on audio keys and callable signature
+- Agent errors: `jobs.process` records `NO_SPEECH`, `NOT_A_RECIPE`, `INVALID_AGENT_OUTPUT` from the agent's `error_code` (2026-12-20, needs owner review)
+- Open work: shared API hosting
 
 ### agent/
 - **Does:** audio in, recipe file v2 (with questions) out, once per recording: hear (Fish Audio ASR) → prepare → extract (one OpenRouter free-model call) → check. Design `context/extraction-pipeline.md`.
-- **Exposes:** `agent.contracts.build_recipe(AudioRef, recipe_id) -> PipelineResult`, `build_recipe_from_segments`; shapes `agent/schema.py`; sample `tests/fixtures/recipe_file.json`.
-- **Needs:** `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY` (env/secret); Lambda ~5 min timeout, 512 MB+ (infra/backend).
-- **Open:** backend wants `generate(recipeId, audioKey)` returning `tests/fixtures/sample-recipe.json`'s shape (`context/recipe-schema.md`, draft); adapter not written yet (Open decisions).
+- **Exposes:** `agent.pipeline:generate(*, recipeId, audioKey) -> dict` (the backend's AGENT_HANDLER; returns the `sample-recipe.json` shape, raises `AgentError` with `.error_code`); `agent.contracts.build_recipe_from_segments`; shapes `agent/schema.py`.
+- **Needs:** `FISH_AUDIO_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` in the worker Lambda env; Lambda ~5 min timeout (a live run took ~70 s to 3 min), 512 MB+.
+- **Open:** worker not switched on real AWS yet (still `test_agent:generate`, 30 s).
 
 ### evals/
 - **Does:** measures recipe quality (extraction) and transcription quality (hearing) on the 12-clip dataset v1 (`evals/dataset/`); end-to-end samples page with pass/fail checks.
@@ -136,13 +134,13 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Open:** latest: recipe eval 43/45 traps (reference transcript), end-to-end 42/45; report `evals/reports/2026-12-19-tech-report.md`.
 
 ### infra/
-- **Does:** CDK app that creates and wires every AWS resource.
-- **Exposes:** stack outputs (API URL, Cognito IDs, bucket, table) _TBD_; deploy command _TBD_.
+- **Does:** CDK app that creates and wires every AWS resource (not started). Now: `infra/local/`: moto stack (`docker-compose.yml`) and the worker ZIP build (`build_zip.py`, backend worker + agent, Python 3.12 x86_64, ~40 MB zipped / 150 MB unzipped).
+- **Exposes:** `python infra/local/build_zip.py [--with-fakes]`; stack outputs _TBD_; deploy command _TBD_.
 - **Needs:** handler paths, env vars and IAM needs (backend); runtime needs (agent); build output (frontend).
-- **Open:** none
+- **Open:** CDK app; real deploy of the worker ZIP
 
 ### tests/
-- **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures.
+- **Does:** runs the plan in `context/testing.md`: backend, agent and frontend tests, shared fixtures. `tests/integration/`: backend + agent in one Lambda on the local stack (`RUN_INTEGRATION=1`, needs Docker; `RUN_LIVE=1` adds the real model).
 - **Exposes:** run commands _TBD_; `tests/fixtures/recipe_file.json` _TBD_.
 - **Needs:** stable interfaces from agent and backend; `recipe-schema.md`.
 - **Open:** none
@@ -159,7 +157,6 @@ Status: `not started | in progress | blocked | working | stable | off`
 - **Who owns transcription:** the overview puts it in B1 (agent), but the folder plan has `backend/functions/start_transcription/`
 - **Who owns `apply_answer()`:** the overview says answers are A5 (backend) and nothing in B runs on answers, but the folder plan has it in `agent/contracts.py`
 - **Agent input:** the raw audio location, or a transcript
-- **Agent result shape:** `context/recipe-schema.md` (draft, backend) asks for `generate(recipeId, audioKey)` returning the `sample-recipe.json` shape (string ingredients, highlights, `{answer}` templates); the agent produces recipe file v2 (`agent/schema.py`). Plan: an adapter in `agent/`, unless the backend takes v2
 - API Gateway type: REST or HTTP API (depends on Flask hosting)
 
 ## Requests
