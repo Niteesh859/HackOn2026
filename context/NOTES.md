@@ -109,7 +109,7 @@ Status: `not started | in progress | blocked | working | stable | off`
 ## Folder blocks
 
 ### frontend/
-- Title search in both recipe lists, invite-only Cognito sign-in with first-login guidance.
+- Title search in both recipe lists, Cognito email signup, verification, password recovery and first-login challenges, A4 recipe printing.
 - **Does:** React app: app shell, my recipes, other recipes, upload, recipe page with the questions panel and actions.
 - **Exposes:** nothing to other folders; build output for `infra/` _TBD_.
 - **Needs:** the 7 endpoints listed in `overview.md`; infra outputs (API URL, Cognito IDs).

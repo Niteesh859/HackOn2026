@@ -218,12 +218,25 @@ export function RecipeDetailPage() {
   const isOwner = !isReadOnly;
 
   return (
-    <article>
+    <article className="recipe-sheet">
       <Link to={backHref} className="back-link no-print">
         {backLabel}
       </Link>
 
       <header className="recipe-hero">
+        <div className="print-only print-masthead">
+          <span>Andaaz Se</span>
+          <span>Kitchen notebook</span>
+          <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>
+        </div>
+        <svg className="print-only print-bowl" aria-hidden="true" viewBox="0 0 132 96"
+          fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 47H111Q105 82 66 82Q27 82 21 47ZM25 58H107M49 80L45 86H87L83 80" />
+          <path d="M21 49C1 34 2 62 27 62M111 49C131 34 130 62 105 62" />
+          <path d="M42 65Q66 83 90 65" strokeDasharray="1 6" />
+          <path d="M47 39C34 29 57 25 45 15M65 38C49 26 76 21 63 6M82 37C71 30 89 24 82 18" />
+          <path d="M91 46L113 17Q119 11 121 19L99 46" />
+        </svg>
         <div className="recipe-hero-top">
           <h1 className="page-title">{recipe.title}</h1>
           <div className="recipe-hero-badges">
@@ -238,6 +251,11 @@ export function RecipeDetailPage() {
           </div>
         </div>
 
+        <div className="print-only print-summary">
+          <span>{ingredients?.length ?? 0} {ingredients?.length === 1 ? 'ingredient' : 'ingredients'}</span>
+          <span>{steps?.length ?? 0} {steps?.length === 1 ? 'step' : 'steps'}</span>
+          {uncertainCount > 0 && <span>Check marked steps</span>}
+        </div>
         <div className="recipe-hero-meta">
           <span>
             Created <time dateTime={recipe.createdAt}>{formatRecipeDate(recipe.createdAt)}</time>

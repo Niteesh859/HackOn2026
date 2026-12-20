@@ -7,8 +7,7 @@
  *               USER_PASSWORD_AUTH, NEW_PASSWORD_REQUIRED challenge,
  *               REFRESH_TOKEN_AUTH, and the AccessToken sent to Flask.
  *
- * Accounts in the shared AWS pool are administrator-created, so self sign-up is
- * hidden in cognito mode.
+ * Cognito accounts use email verification or an invitation password.
  *
  * No secrets live here; pool/client IDs are public SPA configuration.
  */
@@ -54,9 +53,9 @@ export function getAuthMode(): AuthMode {
   return 'mock';
 }
 
-/** Self-service sign-up exists only in local mock mode. */
+/** Demo accounts are fixed. Cognito registration requires email confirmation. */
 export function isSelfSignUpEnabled(): boolean {
-  return getAuthMode() === 'mock';
+  return getAuthMode() !== 'demo';
 }
 
 export function isMockAuthEnabled(): boolean {
@@ -209,6 +208,7 @@ interface CognitoAuthResult {
 }
 
 interface CognitoResponse {
+  UserConfirmed?: boolean;
   AuthenticationResult?: CognitoAuthResult;
   ChallengeName?: string;
   Session?: string;
@@ -227,6 +227,14 @@ function getCognitoConfig(): CognitoConfig | null {
 function cognitoErrorMessage(type: string | undefined, message: string | undefined, fallback: string): string {
   const short = type?.split('#').pop() ?? '';
   switch (short) {
+    case 'UsernameExistsException':
+      return 'Try signing in, verifying your email or resetting your password.';
+    case 'CodeMismatchException':
+      return 'That code is incorrect. Try the latest code in your email.';
+    case 'ExpiredCodeException':
+      return 'That code has expired. Request a new code.';
+    case 'CodeDeliveryFailureException':
+      return 'We could not send the email. Check the address and try again later.';
     case 'NotAuthorizedException':
     case 'UserNotFoundException':
       return 'Incorrect email or password.';
@@ -247,7 +255,7 @@ function cognitoErrorMessage(type: string | undefined, message: string | undefin
 }
 
 async function cognitoCall(
-  target: 'InitiateAuth' | 'RespondToAuthChallenge',
+  target: 'InitiateAuth' | 'RespondToAuthChallenge' | AccountAction,
   body: Record<string, unknown>,
 ): Promise<CognitoResponse> {
   const config = getCognitoConfig();
@@ -273,7 +281,7 @@ async function cognitoCall(
   if (!response.ok) {
     const type = typeof payload.__type === 'string' ? payload.__type : undefined;
     const message = typeof payload.message === 'string' ? payload.message : undefined;
-    throw new AuthError(cognitoErrorMessage(type, message, 'Sign-in failed.'), type);
+    throw new AuthError(cognitoErrorMessage(type, message, 'Request failed. Please try again.'), type?.split('#').pop());
   }
   return payload as CognitoResponse;
 }
@@ -456,4 +464,24 @@ export async function signOutCurrentUser(): Promise<void> {
   clearStoredSession('mock');
   clearStoredSession('demo');
   clearStoredSession('cognito');
+}
+
+
+type AccountRequest =
+  | { action: 'SignUp'; password: string }
+  | { action: 'ConfirmSignUp'; code: string }
+  | { action: 'ResendConfirmationCode' | 'ForgotPassword' }
+  | { action: 'ConfirmForgotPassword'; code: string; password: string };
+type AccountAction = AccountRequest['action'];
+
+export async function requestAccount(email: string, request: AccountRequest) {
+  const config = getCognitoConfig();
+  if (!config || getAuthMode() !== 'cognito') throw new AuthError('Cognito is not configured.');
+  return cognitoCall(request.action, {
+    ClientId: config.clientId,
+    Username: email.trim().toLowerCase(),
+    ...(request.action === 'SignUp' ? { UserAttributes: [{ Name: 'email', Value: email.trim().toLowerCase() }] } : {}),
+    ...('password' in request ? { Password: request.password } : {}),
+    ...('code' in request ? { ConfirmationCode: request.code.trim() } : {}),
+  });
 }

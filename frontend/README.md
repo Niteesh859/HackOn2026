@@ -24,7 +24,7 @@ The mode is chosen in this order (see `getApiMode()` in `src/api/client.ts` and 
 |---|---|---|---|
 | **Mock** (default) | No env, or `VITE_USE_MOCK` is anything other than `false`, and `VITE_DEMO` is not `true` | Local email/password + **Create an account** (mock session only, no server) | In-memory `src/api/mockAdapter.ts` mirroring Backend A rules (amber "Mock data mode" banner) |
 | **Demo** | `VITE_DEMO=true` | Two buttons: **Continue as Demo Cook A** (`demo-a`) and **Continue as Demo Cook B** (`demo-b`); no password, no sign-up | Local Flask demo backend at `http://127.0.0.1:5000` (override with `VITE_API_BASE_URL`) |
-| **AWS / Cognito** | `VITE_USE_MOCK=false` and `VITE_DEMO` is not `true` | Amazon Cognito with `VITE_COGNITO_CLIENT_ID` (region defaults to `ap-south-1`), AccessToken Bearer, refresh, `NEW_PASSWORD_REQUIRED`; no self sign-up | Deployed Backend A via `VITE_API_BASE_URL` |
+| **AWS / Cognito** | `VITE_USE_MOCK=false` and `VITE_DEMO` is not `true` | Amazon Cognito with `VITE_COGNITO_CLIENT_ID` (region defaults to `ap-south-1`), AccessToken Bearer, refresh, `NEW_PASSWORD_REQUIRED`; email sign-up and password recovery | Deployed Backend A via `VITE_API_BASE_URL` |
 
 ## Environment Variables
 
@@ -66,10 +66,14 @@ Open the URL Vite prints (default `http://localhost:5173`).
 ### AWS / Cognito mode (`VITE_USE_MOCK=false`)
 
 1. Set `VITE_API_BASE_URL`, `VITE_COGNITO_CLIENT_ID`, and optionally `VITE_COGNITO_REGION` in `.env.local` (or deployment config).
-2. Accounts are created by an administrator in the shared Cognito user pool; self sign-up is hidden in this mode.
-3. Sign in with the temporary password. If Cognito returns `NEW_PASSWORD_REQUIRED`, the app asks for a new password (minimum 8 characters, entered twice) before continuing.
+2. Choose **Create an account**, enter an email and password, verify the emailed code, then sign in. Use **Resend code** if needed or **Forgot password?** for recovery.
+3. Invited users can still sign in with a temporary password. If Cognito returns `NEW_PASSWORD_REQUIRED`, the app asks for a new password (minimum 8 characters, entered twice) before continuing.
 4. Access tokens are sent as `Authorization: Bearer <accessToken>`. A 401 triggers one refresh (`REFRESH_TOKEN_AUTH`) and one request retry; a failed refresh signs the user out.
 5. Upload URLs are S3 presigned `PUT` URLs: send exactly the backend's `requiredHeaders` (`Content-Type`, `If-None-Match: *`), never the API token.
+
+## Save a recipe
+
+Open a recipe with steps, finish editing, then choose **Print / Save PDF**. Select **Save as PDF** and disable browser headers and footers. The A4 layout includes ingredients, steps, uncertainty flags and highlights. It omits the recording, account and questions.
 
 ## What the Screens Support
 
